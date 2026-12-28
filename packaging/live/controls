@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+set -eu
+case "${1:-}" in
+  network) exec foot --title="Network" /usr/bin/nmtui-connect ;;
+  power)
+    zenity --question --title='Shut down' --text='Shut down this computer? Wait until it turns off before removing the USB drive.' --ok-label='Shut down' && systemctl poweroff
+    ;;
+  *) exit 2 ;;
+esac

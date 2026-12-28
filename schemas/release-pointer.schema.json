@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReleasePointer",
+  "description": "`latest.json`: a channel's pointer to its newest release (spec F17, D-F17-22).\n\nIt is not signed and need not be: everything it names is verified against the two signed\ndocuments. (Not the knowledge base's pointer, `kb::LatestPointer`, which has its own shape.)",
+  "type": "object",
+  "properties": {
+    "bundles_sha256": {
+      "description": "The SHA-256 of that release's `bundles.json`.",
+      "type": "string"
+    },
+    "channel": {
+      "description": "The channel it is the pointer of.",
+      "$ref": "#/$defs/Channel"
+    },
+    "product": {
+      "description": "Always `ever-fire`.",
+      "type": "string"
+    },
+    "release_sha256": {
+      "description": "The SHA-256 of that release's `release.json`.",
+      "type": "string"
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "sequence": {
+      "description": "The newest release's sequence.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "tag": {
+      "description": "The tag of the release that holds its files, `fire-<channel>-<sequence>`.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The newest release's version.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "product",
+    "channel",
+    "sequence",
+    "version",
+    "tag",
+    "release_sha256",
+    "bundles_sha256"
+  ],
+  "$defs": {
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    }
+  }
+}

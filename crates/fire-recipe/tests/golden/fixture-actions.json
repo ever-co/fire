@@ -1,0 +1,4538 @@
+{
+  "edge-368 eval/apple-16gb.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "bc622e3ae862d159c698eb95c003f128f0d9eb1859eabd71b2f49492ee63c488",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-16gb.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-16gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "4df7ec0d9e1e447b1c446714b7349bc1399fa4eb7be5ed170e0f6e95a48082f0",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-16gb.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "fbf5aecf591539272a5b07ea759b8d5ff2c45f5c4f9ae7bac83a644b4cc23322",
+    "variant": "macos-universal"
+  },
+  "edge-368 eval/apple-16gb.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7ba61d04619d481bbf8549720b1afe3485b47c8360c115e9ce5bfaebf62c6972",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-16gb.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json engine.tensorfold/install": {
+    "actions": 4,
+    "sha256": "b196570e3f7850f42dc3824e9b648db26162285b73bfbe97859a937e7fc38c10",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-16gb.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-368 eval/apple-16gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-16gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "bc622e3ae862d159c698eb95c003f128f0d9eb1859eabd71b2f49492ee63c488",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "4df7ec0d9e1e447b1c446714b7349bc1399fa4eb7be5ed170e0f6e95a48082f0",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "fbf5aecf591539272a5b07ea759b8d5ff2c45f5c4f9ae7bac83a644b4cc23322",
+    "variant": "macos-universal"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7ba61d04619d481bbf8549720b1afe3485b47c8360c115e9ce5bfaebf62c6972",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.tensorfold/install": {
+    "actions": 4,
+    "sha256": "b196570e3f7850f42dc3824e9b648db26162285b73bfbe97859a937e7fc38c10",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-64gb-on-mains.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "bc622e3ae862d159c698eb95c003f128f0d9eb1859eabd71b2f49492ee63c488",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-8gb.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-8gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "4df7ec0d9e1e447b1c446714b7349bc1399fa4eb7be5ed170e0f6e95a48082f0",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-8gb.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "fbf5aecf591539272a5b07ea759b8d5ff2c45f5c4f9ae7bac83a644b4cc23322",
+    "variant": "macos-universal"
+  },
+  "edge-368 eval/apple-8gb.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7ba61d04619d481bbf8549720b1afe3485b47c8360c115e9ce5bfaebf62c6972",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-8gb.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json engine.tensorfold/install": {
+    "actions": 4,
+    "sha256": "b196570e3f7850f42dc3824e9b648db26162285b73bfbe97859a937e7fc38c10",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-8gb.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-368 eval/apple-8gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-8gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "bc622e3ae862d159c698eb95c003f128f0d9eb1859eabd71b2f49492ee63c488",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "4df7ec0d9e1e447b1c446714b7349bc1399fa4eb7be5ed170e0f6e95a48082f0",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "fbf5aecf591539272a5b07ea759b8d5ff2c45f5c4f9ae7bac83a644b4cc23322",
+    "variant": "macos-universal"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7ba61d04619d481bbf8549720b1afe3485b47c8360c115e9ce5bfaebf62c6972",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.tensorfold/install": {
+    "actions": 4,
+    "sha256": "b196570e3f7850f42dc3824e9b648db26162285b73bfbe97859a937e7fc38c10",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-368 eval/apple-silicon-laptop.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/apple-silicon-laptop.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.colibri/install": {
+    "actions": 3,
+    "sha256": "be5db2332a9646913d764da32adb784f729eefc548f833e171de9e4fdf117ab1",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "b16a70491c11cab78e0a66981b199b7e6b29c90a37a82ac1154845f749855650",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.stable-diffusion-cpp/install": {
+    "actions": 3,
+    "sha256": "94b15926a07b4fd4d6f11f08bb6c2367e936022d3e93fac52be1672cd066503a",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "8dd1d92b9c3ab2800ad1be22f94b906fcbd75fcd1e4aaec1376301d95191048d",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-16gb.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-16gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "b16a70491c11cab78e0a66981b199b7e6b29c90a37a82ac1154845f749855650",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-16gb.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/desktop-16gb.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json engine.stable-diffusion-cpp/install": {
+    "actions": 3,
+    "sha256": "94b15926a07b4fd4d6f11f08bb6c2367e936022d3e93fac52be1672cd066503a",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-16gb.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "8dd1d92b9c3ab2800ad1be22f94b906fcbd75fcd1e4aaec1376301d95191048d",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-16gb.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/desktop-16gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-16gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-64gb.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-64gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "b16a70491c11cab78e0a66981b199b7e6b29c90a37a82ac1154845f749855650",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-64gb.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/desktop-64gb.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json engine.stable-diffusion-cpp/install": {
+    "actions": 3,
+    "sha256": "94b15926a07b4fd4d6f11f08bb6c2367e936022d3e93fac52be1672cd066503a",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-64gb.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "8dd1d92b9c3ab2800ad1be22f94b906fcbd75fcd1e4aaec1376301d95191048d",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-64gb.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/desktop-64gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-64gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-8gb.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-8gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "b16a70491c11cab78e0a66981b199b7e6b29c90a37a82ac1154845f749855650",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-8gb.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/desktop-8gb.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json engine.stable-diffusion-cpp/install": {
+    "actions": 3,
+    "sha256": "94b15926a07b4fd4d6f11f08bb6c2367e936022d3e93fac52be1672cd066503a",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-8gb.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "8dd1d92b9c3ab2800ad1be22f94b906fcbd75fcd1e4aaec1376301d95191048d",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-8gb.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/desktop-8gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-8gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "b16a70491c11cab78e0a66981b199b7e6b29c90a37a82ac1154845f749855650",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.stable-diffusion-cpp/install": {
+    "actions": 3,
+    "sha256": "94b15926a07b4fd4d6f11f08bb6c2367e936022d3e93fac52be1672cd066503a",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "8dd1d92b9c3ab2800ad1be22f94b906fcbd75fcd1e4aaec1376301d95191048d",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-full-disk.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/desktop-full-disk.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-full-disk.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "b16a70491c11cab78e0a66981b199b7e6b29c90a37a82ac1154845f749855650",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.stable-diffusion-cpp/install": {
+    "actions": 3,
+    "sha256": "94b15926a07b4fd4d6f11f08bb6c2367e936022d3e93fac52be1672cd066503a",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "8dd1d92b9c3ab2800ad1be22f94b906fcbd75fcd1e4aaec1376301d95191048d",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/desktop-models-volume.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/desktop-models-volume.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/desktop-models-volume.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json driver.intel.windows/verify": {
+    "actions": 2,
+    "sha256": "9918892dff54d03ffa233ba9899679c6ea68ec2064fbb9437de4d5b7fc2e1f83",
+    "variant": "any"
+  },
+  "edge-368 eval/laptop-16gb.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/laptop-16gb.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "c912674dfb234e1e28a407782f910932d24961cbb0f224f91f37558b5cec5e02",
+    "variant": "windows-x64-cpu-beside-card"
+  },
+  "edge-368 eval/laptop-16gb.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/laptop-16gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-16gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json engine.colibri/install": {
+    "actions": 3,
+    "sha256": "be5db2332a9646913d764da32adb784f729eefc548f833e171de9e4fdf117ab1",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-4gb.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-4gb.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-4gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "b16a70491c11cab78e0a66981b199b7e6b29c90a37a82ac1154845f749855650",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-4gb.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/laptop-4gb.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json engine.stable-diffusion-cpp/install": {
+    "actions": 3,
+    "sha256": "94b15926a07b4fd4d6f11f08bb6c2367e936022d3e93fac52be1672cd066503a",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-4gb.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "8dd1d92b9c3ab2800ad1be22f94b906fcbd75fcd1e4aaec1376301d95191048d",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-4gb.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/laptop-4gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-4gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.colibri/install": {
+    "actions": 3,
+    "sha256": "be5db2332a9646913d764da32adb784f729eefc548f833e171de9e4fdf117ab1",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "b16a70491c11cab78e0a66981b199b7e6b29c90a37a82ac1154845f749855650",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.stable-diffusion-cpp/install": {
+    "actions": 3,
+    "sha256": "94b15926a07b4fd4d6f11f08bb6c2367e936022d3e93fac52be1672cd066503a",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "8dd1d92b9c3ab2800ad1be22f94b906fcbd75fcd1e4aaec1376301d95191048d",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-8gb-nothing-open.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.colibri/install": {
+    "actions": 3,
+    "sha256": "be5db2332a9646913d764da32adb784f729eefc548f833e171de9e4fdf117ab1",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "b16a70491c11cab78e0a66981b199b7e6b29c90a37a82ac1154845f749855650",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.stable-diffusion-cpp/install": {
+    "actions": 3,
+    "sha256": "94b15926a07b4fd4d6f11f08bb6c2367e936022d3e93fac52be1672cd066503a",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "8dd1d92b9c3ab2800ad1be22f94b906fcbd75fcd1e4aaec1376301d95191048d",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/laptop-on-battery.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/laptop-on-battery.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/laptop-on-battery.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json driver.amd.linux/verify": {
+    "actions": 3,
+    "sha256": "2bb607e89bbaa25aed90b23ee4da2070fcefa1d0f6d78ab5656d0b21d2f0379a",
+    "variant": "any"
+  },
+  "edge-368 eval/linux-amd-rocm.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "ce02b11df30bb844cda0947f89c1230fffc88aa91b4f20da6ab4b6464bf5aa90",
+    "variant": "linux-x64-vulkan"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "linux-x64-vulkan"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "8f8d54487add06c0ae89952a45a89796e2568c283f6328c438f6e60c7040fdaa",
+    "variant": "linux-x64-vulkan"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "f14177773ce56a0498908cc75e11cbd840c5b98483f0dd509ab9bdc3916d4f26",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "e815437b85200f9c8ce6505c296b033f456921c79afd0c1b85dfc7a18db18387",
+    "variant": "linux-ubuntu24-x64"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "93988a4f0722f25fbdf236e7c81e1cf594c0be217d60b6f54d5b7622b27b2590",
+    "variant": "linux-x64-hip-rx7900"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/linux-amd-rocm.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-rocm.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json driver.amd.linux/verify": {
+    "actions": 3,
+    "sha256": "2bb607e89bbaa25aed90b23ee4da2070fcefa1d0f6d78ab5656d0b21d2f0379a",
+    "variant": "any"
+  },
+  "edge-368 eval/linux-amd-vulkan.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "ce02b11df30bb844cda0947f89c1230fffc88aa91b4f20da6ab4b6464bf5aa90",
+    "variant": "linux-x64-vulkan"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "linux-x64-vulkan"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "8f8d54487add06c0ae89952a45a89796e2568c283f6328c438f6e60c7040fdaa",
+    "variant": "linux-x64-vulkan"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "f14177773ce56a0498908cc75e11cbd840c5b98483f0dd509ab9bdc3916d4f26",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "e815437b85200f9c8ce6505c296b033f456921c79afd0c1b85dfc7a18db18387",
+    "variant": "linux-ubuntu24-x64"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/linux-amd-vulkan.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-amd-vulkan.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json driver.intel.linux/verify": {
+    "actions": 4,
+    "sha256": "51d4da76795dfd9805f010bd4ea8e68ad9cfcec654f766d5e2083ab206b7c235",
+    "variant": "card"
+  },
+  "edge-368 eval/linux-intel-arc.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "ce02b11df30bb844cda0947f89c1230fffc88aa91b4f20da6ab4b6464bf5aa90",
+    "variant": "linux-x64-vulkan"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "linux-x64-vulkan"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "8f8d54487add06c0ae89952a45a89796e2568c283f6328c438f6e60c7040fdaa",
+    "variant": "linux-x64-vulkan"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "f14177773ce56a0498908cc75e11cbd840c5b98483f0dd509ab9bdc3916d4f26",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "e815437b85200f9c8ce6505c296b033f456921c79afd0c1b85dfc7a18db18387",
+    "variant": "linux-ubuntu24-x64"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "cf91e7f9369505bdf24277fdaabcc3677f77e23e2fe97d0dfa062b2fcca78cf8",
+    "variant": "linux-x64-sycl"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/linux-intel-arc.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-intel-arc.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json driver.nvidia.linux/verify": {
+    "actions": 3,
+    "sha256": "54fda4c82fc0b29a2daacd8809e305ce6e20d4d5eec0a9b87fcce84f0da7d95c",
+    "variant": "cuda12"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "f14177773ce56a0498908cc75e11cbd840c5b98483f0dd509ab9bdc3916d4f26",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "e815437b85200f9c8ce6505c296b033f456921c79afd0c1b85dfc7a18db18387",
+    "variant": "linux-ubuntu24-x64"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-legacy.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json driver.nvidia.linux/verify": {
+    "actions": 3,
+    "sha256": "5cd74c89addd931168b202633ccf82e00cf8b247f18820c7caead94d4aea39bc",
+    "variant": "cuda13"
+  },
+  "edge-368 eval/linux-nvidia-server.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.llama-cpp/install": {
+    "actions": 5,
+    "sha256": "963c40c55a8430f1ca824e1ce916529dd806c42c5030d8ed1c19400eb6ce2658",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "f4c3b520eb6b16d5fadd9d14184d9ad55dd0fecf8a474808dffb7c5f94c8294d",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "f14177773ce56a0498908cc75e11cbd840c5b98483f0dd509ab9bdc3916d4f26",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "e815437b85200f9c8ce6505c296b033f456921c79afd0c1b85dfc7a18db18387",
+    "variant": "linux-ubuntu24-x64"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7bf06b8ce9b7988549c666041fb37a16eeba61f3bc979528deef264e1adbed72",
+    "variant": "linux-x64-cuda13"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/linux-nvidia-server.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-server.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json driver.nvidia.linux/verify": {
+    "actions": 3,
+    "sha256": "5cd74c89addd931168b202633ccf82e00cf8b247f18820c7caead94d4aea39bc",
+    "variant": "cuda13"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.llama-cpp/install": {
+    "actions": 5,
+    "sha256": "963c40c55a8430f1ca824e1ce916529dd806c42c5030d8ed1c19400eb6ce2658",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "f4c3b520eb6b16d5fadd9d14184d9ad55dd0fecf8a474808dffb7c5f94c8294d",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "f14177773ce56a0498908cc75e11cbd840c5b98483f0dd509ab9bdc3916d4f26",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "e815437b85200f9c8ce6505c296b033f456921c79afd0c1b85dfc7a18db18387",
+    "variant": "linux-ubuntu24-x64"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7bf06b8ce9b7988549c666041fb37a16eeba61f3bc979528deef264e1adbed72",
+    "variant": "linux-x64-cuda13"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/linux-nvidia-wsl2.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json driver.nvidia.linux/verify": {
+    "actions": 3,
+    "sha256": "5cd74c89addd931168b202633ccf82e00cf8b247f18820c7caead94d4aea39bc",
+    "variant": "cuda13"
+  },
+  "edge-368 eval/server-256gb-no-swap.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.llama-cpp/install": {
+    "actions": 5,
+    "sha256": "963c40c55a8430f1ca824e1ce916529dd806c42c5030d8ed1c19400eb6ce2658",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "f4c3b520eb6b16d5fadd9d14184d9ad55dd0fecf8a474808dffb7c5f94c8294d",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "f14177773ce56a0498908cc75e11cbd840c5b98483f0dd509ab9bdc3916d4f26",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "e815437b85200f9c8ce6505c296b033f456921c79afd0c1b85dfc7a18db18387",
+    "variant": "linux-ubuntu24-x64"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7bf06b8ce9b7988549c666041fb37a16eeba61f3bc979528deef264e1adbed72",
+    "variant": "linux-x64-cuda13"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/server-256gb-no-swap.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-256gb-no-swap.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json driver.nvidia.linux/verify": {
+    "actions": 3,
+    "sha256": "5cd74c89addd931168b202633ccf82e00cf8b247f18820c7caead94d4aea39bc",
+    "variant": "cuda13"
+  },
+  "edge-368 eval/server-busy-cards.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json engine.llama-cpp/install": {
+    "actions": 5,
+    "sha256": "963c40c55a8430f1ca824e1ce916529dd806c42c5030d8ed1c19400eb6ce2658",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-busy-cards.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-busy-cards.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "f4c3b520eb6b16d5fadd9d14184d9ad55dd0fecf8a474808dffb7c5f94c8294d",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-busy-cards.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "f14177773ce56a0498908cc75e11cbd840c5b98483f0dd509ab9bdc3916d4f26",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/server-busy-cards.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "e815437b85200f9c8ce6505c296b033f456921c79afd0c1b85dfc7a18db18387",
+    "variant": "linux-ubuntu24-x64"
+  },
+  "edge-368 eval/server-busy-cards.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7bf06b8ce9b7988549c666041fb37a16eeba61f3bc979528deef264e1adbed72",
+    "variant": "linux-x64-cuda13"
+  },
+  "edge-368 eval/server-busy-cards.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/server-busy-cards.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-busy-cards.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json driver.nvidia.linux/verify": {
+    "actions": 3,
+    "sha256": "5cd74c89addd931168b202633ccf82e00cf8b247f18820c7caead94d4aea39bc",
+    "variant": "cuda13"
+  },
+  "edge-368 eval/server-small-models-volume.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.llama-cpp/install": {
+    "actions": 5,
+    "sha256": "963c40c55a8430f1ca824e1ce916529dd806c42c5030d8ed1c19400eb6ce2658",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "f4c3b520eb6b16d5fadd9d14184d9ad55dd0fecf8a474808dffb7c5f94c8294d",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "f14177773ce56a0498908cc75e11cbd840c5b98483f0dd509ab9bdc3916d4f26",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "e815437b85200f9c8ce6505c296b033f456921c79afd0c1b85dfc7a18db18387",
+    "variant": "linux-ubuntu24-x64"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7bf06b8ce9b7988549c666041fb37a16eeba61f3bc979528deef264e1adbed72",
+    "variant": "linux-x64-cuda13"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/server-small-models-volume.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-small-models-volume.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json driver.nvidia.linux/verify": {
+    "actions": 3,
+    "sha256": "5cd74c89addd931168b202633ccf82e00cf8b247f18820c7caead94d4aea39bc",
+    "variant": "cuda13"
+  },
+  "edge-368 eval/server-two-12gb-cards.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.llama-cpp/install": {
+    "actions": 5,
+    "sha256": "963c40c55a8430f1ca824e1ce916529dd806c42c5030d8ed1c19400eb6ce2658",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "f4c3b520eb6b16d5fadd9d14184d9ad55dd0fecf8a474808dffb7c5f94c8294d",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "f14177773ce56a0498908cc75e11cbd840c5b98483f0dd509ab9bdc3916d4f26",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "e815437b85200f9c8ce6505c296b033f456921c79afd0c1b85dfc7a18db18387",
+    "variant": "linux-ubuntu24-x64"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7bf06b8ce9b7988549c666041fb37a16eeba61f3bc979528deef264e1adbed72",
+    "variant": "linux-x64-cuda13"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/server-two-12gb-cards.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-12gb-cards.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json driver.nvidia.linux/verify": {
+    "actions": 3,
+    "sha256": "5cd74c89addd931168b202633ccf82e00cf8b247f18820c7caead94d4aea39bc",
+    "variant": "cuda13"
+  },
+  "edge-368 eval/server-two-24gb-cards.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.llama-cpp/install": {
+    "actions": 5,
+    "sha256": "963c40c55a8430f1ca824e1ce916529dd806c42c5030d8ed1c19400eb6ce2658",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "f4c3b520eb6b16d5fadd9d14184d9ad55dd0fecf8a474808dffb7c5f94c8294d",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "f14177773ce56a0498908cc75e11cbd840c5b98483f0dd509ab9bdc3916d4f26",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "e815437b85200f9c8ce6505c296b033f456921c79afd0c1b85dfc7a18db18387",
+    "variant": "linux-ubuntu24-x64"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7bf06b8ce9b7988549c666041fb37a16eeba61f3bc979528deef264e1adbed72",
+    "variant": "linux-x64-cuda13"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/server-two-24gb-cards.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-24gb-cards.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json driver.nvidia.linux/verify": {
+    "actions": 3,
+    "sha256": "5cd74c89addd931168b202633ccf82e00cf8b247f18820c7caead94d4aea39bc",
+    "variant": "cuda13"
+  },
+  "edge-368 eval/server-two-8gb-cards.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.llama-cpp/install": {
+    "actions": 5,
+    "sha256": "963c40c55a8430f1ca824e1ce916529dd806c42c5030d8ed1c19400eb6ce2658",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "f4c3b520eb6b16d5fadd9d14184d9ad55dd0fecf8a474808dffb7c5f94c8294d",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "f14177773ce56a0498908cc75e11cbd840c5b98483f0dd509ab9bdc3916d4f26",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "e815437b85200f9c8ce6505c296b033f456921c79afd0c1b85dfc7a18db18387",
+    "variant": "linux-ubuntu24-x64"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7bf06b8ce9b7988549c666041fb37a16eeba61f3bc979528deef264e1adbed72",
+    "variant": "linux-x64-cuda13"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-368 eval/server-two-8gb-cards.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/server-two-8gb-cards.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/this-machine-full.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/this-machine-full.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "b16a70491c11cab78e0a66981b199b7e6b29c90a37a82ac1154845f749855650",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/this-machine-full.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/this-machine-full.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json engine.stable-diffusion-cpp/install": {
+    "actions": 3,
+    "sha256": "94b15926a07b4fd4d6f11f08bb6c2367e936022d3e93fac52be1672cd066503a",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/this-machine-full.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "8dd1d92b9c3ab2800ad1be22f94b906fcbd75fcd1e4aaec1376301d95191048d",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/this-machine-full.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/this-machine-full.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine-full.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/this-machine.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/this-machine.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "b16a70491c11cab78e0a66981b199b7e6b29c90a37a82ac1154845f749855650",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/this-machine.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/this-machine.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "0ec4e09c4b6c5bab197e73d1fae0ee1c4274e3789b11e1d6cdfb00e33a64014f",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/this-machine.json engine.stable-diffusion-cpp/install": {
+    "actions": 3,
+    "sha256": "94b15926a07b4fd4d6f11f08bb6c2367e936022d3e93fac52be1672cd066503a",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/this-machine.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "8dd1d92b9c3ab2800ad1be22f94b906fcbd75fcd1e4aaec1376301d95191048d",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 eval/this-machine.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json runtime.llama-server-sidecar/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/this-machine.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "c0944e9fea6eef88d1af5fcf2c77037c96cb7e140ade1a6130bb4c6c541f92a3",
+    "variant": "windows-arm64-cpu"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-arm64-cpu"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "d176b41f9ee44fab3c8d488fbf3245b211d3670153445870d8a81ebe1ee6ecf5",
+    "variant": "windows-arm64-cpu"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "7f0841550905a2922906e7253fc5a50cf173aedb553533af5b1fac30f153a412",
+    "variant": "windows-arm64"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "509bab35529cd8f11266931bea2fedb511ccd1cd2524b69c0f90dcb73bdd21b5",
+    "variant": "windows-arm64-cpu"
+  },
+  "edge-368 eval/windows-arm64-laptop.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "d07987078e1680129b057afe3c733a888d12edf24cfe6909052a9865ebd230b2",
+    "variant": "windows-arm64"
+  },
+  "edge-368 eval/windows-arm64-laptop.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-arm64-laptop.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json driver.nvidia.windows/verify": {
+    "actions": 2,
+    "sha256": "d469f7a9817dcda7e099e5c8930820f30b2b95b12750e461cd6350ea3f9afcf1",
+    "variant": "cuda13"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.colibri/install": {
+    "actions": 3,
+    "sha256": "c35711b8699b42f73014fdd8c1f29e26d6220f0ff4a7631ce91017f92392e9c5",
+    "variant": "windows-x64-vulkan"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "41fd96c82b3c353357ebdaa93a5876b2668c9c0f50f7c78e114a5a7e142da703",
+    "variant": "windows-x64-vulkan"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-vulkan"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "9790484e45d884afc7049f211010d36fdd0e8250ef7ad2e5d546033cdf141274",
+    "variant": "windows-x64-vulkan"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.stable-diffusion-cpp/install": {
+    "actions": 4,
+    "sha256": "6b440e88537e74bdbb6061ac9f62efb3c55ca60fb531531df1b8d9af82765c85",
+    "variant": "windows-x64-vulkan"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "878e3cb4e0b18f818186fd61fa4292a8b8bfeb23fb313cb00108f0711a623c30",
+    "variant": "windows-x64-cuda13"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "c912674dfb234e1e28a407782f910932d24961cbb0f224f91f37558b5cec5e02",
+    "variant": "windows-x64-cpu-beside-card"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-nvidia-12gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json driver.amd.windows/verify": {
+    "actions": 2,
+    "sha256": "78699d6636168b6f24379670f333ba2cef82845dba3d8be1e869c3d70df63b3d",
+    "variant": "any"
+  },
+  "edge-368 eval/windows-strix-apu.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.colibri/install": {
+    "actions": 3,
+    "sha256": "c35711b8699b42f73014fdd8c1f29e26d6220f0ff4a7631ce91017f92392e9c5",
+    "variant": "windows-x64-vulkan"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "41fd96c82b3c353357ebdaa93a5876b2668c9c0f50f7c78e114a5a7e142da703",
+    "variant": "windows-x64-vulkan"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-vulkan"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "9790484e45d884afc7049f211010d36fdd0e8250ef7ad2e5d546033cdf141274",
+    "variant": "windows-x64-vulkan"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.stable-diffusion-cpp/install": {
+    "actions": 4,
+    "sha256": "6b440e88537e74bdbb6061ac9f62efb3c55ca60fb531531df1b8d9af82765c85",
+    "variant": "windows-x64-vulkan"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "36e68a20054c0f2377490aa8ff78075d3b72b8ac2bc5c4baabf81f937af027d4",
+    "variant": "windows-x64-hip-rdna3"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "c912674dfb234e1e28a407782f910932d24961cbb0f224f91f37558b5cec5e02",
+    "variant": "windows-x64-cpu-beside-card"
+  },
+  "edge-368 eval/windows-strix-apu.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 eval/windows-strix-apu.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 eval/windows-strix-apu.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "bc622e3ae862d159c698eb95c003f128f0d9eb1859eabd71b2f49492ee63c488",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "4df7ec0d9e1e447b1c446714b7349bc1399fa4eb7be5ed170e0f6e95a48082f0",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "fbf5aecf591539272a5b07ea759b8d5ff2c45f5c4f9ae7bac83a644b4cc23322",
+    "variant": "macos-universal"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7ba61d04619d481bbf8549720b1afe3485b47c8360c115e9ce5bfaebf62c6972",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.tensorfold/install": {
+    "actions": 4,
+    "sha256": "b196570e3f7850f42dc3824e9b648db26162285b73bfbe97859a937e7fc38c10",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-368 probe/apple-silicon-laptop.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/apple-silicon-laptop.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.colibri/install": {
+    "actions": 3,
+    "sha256": "be5db2332a9646913d764da32adb784f729eefc548f833e171de9e4fdf117ab1",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "b16a70491c11cab78e0a66981b199b7e6b29c90a37a82ac1154845f749855650",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.openvino-model-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.stable-diffusion-cpp/install": {
+    "actions": 3,
+    "sha256": "94b15926a07b4fd4d6f11f08bb6c2367e936022d3e93fac52be1672cd066503a",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "8dd1d92b9c3ab2800ad1be22f94b906fcbd75fcd1e4aaec1376301d95191048d",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json driver.nvidia.linux/verify": {
+    "actions": 3,
+    "sha256": "5cd74c89addd931168b202633ccf82e00cf8b247f18820c7caead94d4aea39bc",
+    "variant": "cuda13"
+  },
+  "edge-368 probe/linux-nvidia-server.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.llama-cpp/install": {
+    "actions": 5,
+    "sha256": "963c40c55a8430f1ca824e1ce916529dd806c42c5030d8ed1c19400eb6ce2658",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "f4c3b520eb6b16d5fadd9d14184d9ad55dd0fecf8a474808dffb7c5f94c8294d",
+    "variant": "linux-x64-cuda12"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "f14177773ce56a0498908cc75e11cbd840c5b98483f0dd509ab9bdc3916d4f26",
+    "variant": "linux-x64"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "e815437b85200f9c8ce6505c296b033f456921c79afd0c1b85dfc7a18db18387",
+    "variant": "linux-ubuntu24-x64"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.stable-diffusion-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.strata/install": {
+    "actions": 3,
+    "sha256": "7bf06b8ce9b7988549c666041fb37a16eeba61f3bc979528deef264e1adbed72",
+    "variant": "linux-x64-cuda13"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.whisper-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-368 probe/linux-nvidia-server.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/linux-nvidia-server.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json driver.amd.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json driver.amd.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json driver.intel.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json driver.intel.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json driver.nvidia.linux/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json driver.nvidia.windows/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json engine.colibri/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json engine.faster-whisper-server/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json engine.hipfire/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 probe/this-machine.json engine.llama-cpp/serve": {
+    "refused": "ParamUnresolved",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 probe/this-machine.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "b16a70491c11cab78e0a66981b199b7e6b29c90a37a82ac1154845f749855650",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 probe/this-machine.json engine.ollama/adopt": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json engine.ollama/install": {
+    "actions": 3,
+    "sha256": "9991fa024a2dac63f7acf271ba189e9c012b5b8e5e86e91da3eaedba0ba049bc",
+    "variant": "windows-x64"
+  },
+  "edge-368 probe/this-machine.json engine.openvino-model-server/install": {
+    "actions": 3,
+    "sha256": "0ec4e09c4b6c5bab197e73d1fae0ee1c4274e3789b11e1d6cdfb00e33a64014f",
+    "variant": "windows-x64"
+  },
+  "edge-368 probe/this-machine.json engine.stable-diffusion-cpp/install": {
+    "actions": 3,
+    "sha256": "94b15926a07b4fd4d6f11f08bb6c2367e936022d3e93fac52be1672cd066503a",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 probe/this-machine.json engine.stable-diffusion-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json engine.strata/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json engine.tei/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json engine.vllm/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json engine.whisper-cpp/install": {
+    "actions": 3,
+    "sha256": "8dd1d92b9c3ab2800ad1be22f94b906fcbd75fcd1e4aaec1376301d95191048d",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-368 probe/this-machine.json engine.whisper-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json runtime.llama-server-sidecar/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-368 probe/this-machine.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-16gb.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-16gb.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-16gb.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-16gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-66 eval/apple-16gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-16gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-64gb-on-mains.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-64gb-on-mains.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-64gb-on-mains.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-64gb-on-mains.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-66 eval/apple-64gb-on-mains.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-64gb-on-mains.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-8gb.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-8gb.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-8gb.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-8gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-66 eval/apple-8gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-8gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-silicon-laptop.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-silicon-laptop.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-silicon-laptop.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-silicon-laptop.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-66 eval/apple-silicon-laptop.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/apple-silicon-laptop.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/cpu-only-8gb-laptop.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/cpu-only-8gb-laptop.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "13557bccbd739a40dac404515330784b0db748f432e7f8e80662ed5a989ef861",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/cpu-only-8gb-laptop.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-66 eval/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/desktop-16gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-16gb.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "acaf8b3ed1338dd198c0d3cd8bae6c874d7202a207c905b2a35a27085cbc576c",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-16gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-16gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-66 eval/desktop-16gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/desktop-16gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/desktop-64gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-64gb.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "acaf8b3ed1338dd198c0d3cd8bae6c874d7202a207c905b2a35a27085cbc576c",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-64gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-64gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-66 eval/desktop-64gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/desktop-64gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/desktop-8gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-8gb.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "acaf8b3ed1338dd198c0d3cd8bae6c874d7202a207c905b2a35a27085cbc576c",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-8gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-8gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-66 eval/desktop-8gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/desktop-8gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/desktop-full-disk.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-full-disk.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "acaf8b3ed1338dd198c0d3cd8bae6c874d7202a207c905b2a35a27085cbc576c",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-full-disk.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-full-disk.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-66 eval/desktop-full-disk.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/desktop-full-disk.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/desktop-models-volume.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-models-volume.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "acaf8b3ed1338dd198c0d3cd8bae6c874d7202a207c905b2a35a27085cbc576c",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-models-volume.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/desktop-models-volume.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-66 eval/desktop-models-volume.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/desktop-models-volume.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/laptop-16gb.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/laptop-16gb.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/laptop-16gb.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/laptop-16gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-66 eval/laptop-16gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/laptop-16gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/laptop-4gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/laptop-4gb.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "13557bccbd739a40dac404515330784b0db748f432e7f8e80662ed5a989ef861",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/laptop-4gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/laptop-4gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-66 eval/laptop-4gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/laptop-4gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/laptop-8gb-nothing-open.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/laptop-8gb-nothing-open.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "13557bccbd739a40dac404515330784b0db748f432e7f8e80662ed5a989ef861",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/laptop-8gb-nothing-open.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/laptop-8gb-nothing-open.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-66 eval/laptop-8gb-nothing-open.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/laptop-8gb-nothing-open.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/laptop-on-battery.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/laptop-on-battery.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "13557bccbd739a40dac404515330784b0db748f432e7f8e80662ed5a989ef861",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/laptop-on-battery.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/laptop-on-battery.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-66 eval/laptop-on-battery.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/laptop-on-battery.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/linux-nvidia-server.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/linux-nvidia-server.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/linux-nvidia-server.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/linux-nvidia-server.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-66 eval/linux-nvidia-server.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/linux-nvidia-server.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-256gb-no-swap.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-256gb-no-swap.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-256gb-no-swap.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-256gb-no-swap.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-66 eval/server-256gb-no-swap.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-256gb-no-swap.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-busy-cards.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-busy-cards.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-busy-cards.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-busy-cards.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-66 eval/server-busy-cards.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-busy-cards.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-small-models-volume.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-small-models-volume.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-small-models-volume.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-small-models-volume.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-66 eval/server-small-models-volume.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-small-models-volume.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-12gb-cards.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-12gb-cards.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-12gb-cards.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-12gb-cards.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-66 eval/server-two-12gb-cards.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-12gb-cards.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-24gb-cards.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-24gb-cards.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-24gb-cards.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-24gb-cards.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-66 eval/server-two-24gb-cards.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-24gb-cards.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-8gb-cards.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-8gb-cards.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-8gb-cards.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-8gb-cards.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-66 eval/server-two-8gb-cards.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/server-two-8gb-cards.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/this-machine-full.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/this-machine-full.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "acaf8b3ed1338dd198c0d3cd8bae6c874d7202a207c905b2a35a27085cbc576c",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/this-machine-full.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/this-machine-full.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-66 eval/this-machine-full.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/this-machine-full.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/this-machine.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/this-machine.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "acaf8b3ed1338dd198c0d3cd8bae6c874d7202a207c905b2a35a27085cbc576c",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/this-machine.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 eval/this-machine.json runtime.llama-server-sidecar/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/this-machine.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 eval/this-machine.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/apple-silicon-laptop.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/apple-silicon-laptop.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/apple-silicon-laptop.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/apple-silicon-laptop.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-66 probe/apple-silicon-laptop.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/apple-silicon-laptop.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/cpu-only-8gb-laptop.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 probe/cpu-only-8gb-laptop.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "13557bccbd739a40dac404515330784b0db748f432e7f8e80662ed5a989ef861",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 probe/cpu-only-8gb-laptop.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 probe/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-66 probe/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/linux-nvidia-server.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/linux-nvidia-server.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/linux-nvidia-server.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/linux-nvidia-server.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-66 probe/linux-nvidia-server.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/linux-nvidia-server.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/this-machine.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 probe/this-machine.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "acaf8b3ed1338dd198c0d3cd8bae6c874d7202a207c905b2a35a27085cbc576c",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 probe/this-machine.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-66 probe/this-machine.json runtime.llama-server-sidecar/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/this-machine.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-66 probe/this-machine.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-16gb.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-16gb.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-16gb.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-16gb.json engine.tensorfold/install": {
+    "actions": 4,
+    "sha256": "3e6a48626d3afe10a53d662edb4564a6ebe8e4948dff0a43b079b851e8a281d2",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-75 eval/apple-16gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-75 eval/apple-16gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-16gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-64gb-on-mains.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-64gb-on-mains.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-64gb-on-mains.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-64gb-on-mains.json engine.tensorfold/install": {
+    "actions": 4,
+    "sha256": "3e6a48626d3afe10a53d662edb4564a6ebe8e4948dff0a43b079b851e8a281d2",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-75 eval/apple-64gb-on-mains.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-75 eval/apple-64gb-on-mains.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-64gb-on-mains.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-8gb.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-8gb.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-8gb.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-8gb.json engine.tensorfold/install": {
+    "actions": 4,
+    "sha256": "3e6a48626d3afe10a53d662edb4564a6ebe8e4948dff0a43b079b851e8a281d2",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-75 eval/apple-8gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-75 eval/apple-8gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-8gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-silicon-laptop.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-silicon-laptop.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-silicon-laptop.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-silicon-laptop.json engine.tensorfold/install": {
+    "actions": 4,
+    "sha256": "3e6a48626d3afe10a53d662edb4564a6ebe8e4948dff0a43b079b851e8a281d2",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-75 eval/apple-silicon-laptop.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-75 eval/apple-silicon-laptop.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/apple-silicon-laptop.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/cpu-only-8gb-laptop.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/cpu-only-8gb-laptop.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "523db3170301e1f68d22cd11f12599f8241ddd8e9106d8eb5f819fc9a6fe5a80",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/cpu-only-8gb-laptop.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/cpu-only-8gb-laptop.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-75 eval/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-16gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-16gb.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "e95986c5300832d3cbfd349242e0cbda15a00b9c19f859dedf1b501ecb52a8f0",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-16gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-16gb.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-16gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-75 eval/desktop-16gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-16gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-64gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-64gb.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "e95986c5300832d3cbfd349242e0cbda15a00b9c19f859dedf1b501ecb52a8f0",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-64gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-64gb.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-64gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-75 eval/desktop-64gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-64gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-8gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-8gb.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "e95986c5300832d3cbfd349242e0cbda15a00b9c19f859dedf1b501ecb52a8f0",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-8gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-8gb.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-8gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-75 eval/desktop-8gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-8gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-full-disk.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-full-disk.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "e95986c5300832d3cbfd349242e0cbda15a00b9c19f859dedf1b501ecb52a8f0",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-full-disk.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-full-disk.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-full-disk.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-75 eval/desktop-full-disk.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-full-disk.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-models-volume.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-models-volume.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "e95986c5300832d3cbfd349242e0cbda15a00b9c19f859dedf1b501ecb52a8f0",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-models-volume.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/desktop-models-volume.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-models-volume.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-75 eval/desktop-models-volume.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/desktop-models-volume.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-16gb.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-16gb.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-16gb.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-16gb.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-16gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-75 eval/laptop-16gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-16gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-4gb.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/laptop-4gb.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "523db3170301e1f68d22cd11f12599f8241ddd8e9106d8eb5f819fc9a6fe5a80",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/laptop-4gb.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/laptop-4gb.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-4gb.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-75 eval/laptop-4gb.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-4gb.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-8gb-nothing-open.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/laptop-8gb-nothing-open.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "523db3170301e1f68d22cd11f12599f8241ddd8e9106d8eb5f819fc9a6fe5a80",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/laptop-8gb-nothing-open.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/laptop-8gb-nothing-open.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-8gb-nothing-open.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-75 eval/laptop-8gb-nothing-open.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-8gb-nothing-open.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-on-battery.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/laptop-on-battery.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "523db3170301e1f68d22cd11f12599f8241ddd8e9106d8eb5f819fc9a6fe5a80",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/laptop-on-battery.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/laptop-on-battery.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-on-battery.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-75 eval/laptop-on-battery.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/laptop-on-battery.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/linux-nvidia-server.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/linux-nvidia-server.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/linux-nvidia-server.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/linux-nvidia-server.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/linux-nvidia-server.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-75 eval/linux-nvidia-server.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/linux-nvidia-server.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-256gb-no-swap.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-256gb-no-swap.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-256gb-no-swap.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-256gb-no-swap.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-256gb-no-swap.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-75 eval/server-256gb-no-swap.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-256gb-no-swap.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-busy-cards.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-busy-cards.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-busy-cards.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-busy-cards.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-busy-cards.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-75 eval/server-busy-cards.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-busy-cards.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-small-models-volume.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-small-models-volume.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-small-models-volume.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-small-models-volume.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-small-models-volume.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-75 eval/server-small-models-volume.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-small-models-volume.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-12gb-cards.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-12gb-cards.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-12gb-cards.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-12gb-cards.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-12gb-cards.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-75 eval/server-two-12gb-cards.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-12gb-cards.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-24gb-cards.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-24gb-cards.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-24gb-cards.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-24gb-cards.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-24gb-cards.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-75 eval/server-two-24gb-cards.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-24gb-cards.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-8gb-cards.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-8gb-cards.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-8gb-cards.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-8gb-cards.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-8gb-cards.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-75 eval/server-two-8gb-cards.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/server-two-8gb-cards.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/this-machine-full.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/this-machine-full.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "e95986c5300832d3cbfd349242e0cbda15a00b9c19f859dedf1b501ecb52a8f0",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/this-machine-full.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/this-machine-full.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/this-machine-full.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-75 eval/this-machine-full.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/this-machine-full.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/this-machine.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/this-machine.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "e95986c5300832d3cbfd349242e0cbda15a00b9c19f859dedf1b501ecb52a8f0",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/this-machine.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 eval/this-machine.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/this-machine.json runtime.llama-server-sidecar/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/this-machine.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 eval/this-machine.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/apple-silicon-laptop.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/apple-silicon-laptop.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/apple-silicon-laptop.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/apple-silicon-laptop.json engine.tensorfold/install": {
+    "actions": 4,
+    "sha256": "3e6a48626d3afe10a53d662edb4564a6ebe8e4948dff0a43b079b851e8a281d2",
+    "variant": "macos-arm64-metal"
+  },
+  "edge-75 probe/apple-silicon-laptop.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "874c5085f3570647dea2c8e3586df87f52a5bca266027b2e1b0fa0d29c3f091e",
+    "variant": "macos-arm64"
+  },
+  "edge-75 probe/apple-silicon-laptop.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/apple-silicon-laptop.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/cpu-only-8gb-laptop.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 probe/cpu-only-8gb-laptop.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "523db3170301e1f68d22cd11f12599f8241ddd8e9106d8eb5f819fc9a6fe5a80",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 probe/cpu-only-8gb-laptop.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 probe/cpu-only-8gb-laptop.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "9c46cd92ffd7bb5461d0422c4a59955fe6938214a714059bd5f37afe25e61e7e",
+    "variant": "windows-x64"
+  },
+  "edge-75 probe/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/cpu-only-8gb-laptop.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/linux-nvidia-server.json engine.llama-cpp/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/linux-nvidia-server.json engine.llama-cpp/serve": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/linux-nvidia-server.json engine.llama-cpp/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/linux-nvidia-server.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/linux-nvidia-server.json runtime.llama-server-sidecar/install": {
+    "actions": 4,
+    "sha256": "1e8c45c4d1bb7720a7358a179b8cb05055e27a789f4dc3962bf5fb0838dfbaee",
+    "variant": "linux-x64"
+  },
+  "edge-75 probe/linux-nvidia-server.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/linux-nvidia-server.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/this-machine.json engine.llama-cpp/install": {
+    "actions": 4,
+    "sha256": "849f9c409b6eb5c23bcaa842e158e4b6e958a44040678f065e4ce75dc980edfc",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 probe/this-machine.json engine.llama-cpp/serve": {
+    "actions": 4,
+    "sha256": "e95986c5300832d3cbfd349242e0cbda15a00b9c19f859dedf1b501ecb52a8f0",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 probe/this-machine.json engine.llama-cpp/verify": {
+    "actions": 4,
+    "sha256": "a19ef70898e44f4a37019e8fb8992c210f61b49f8ae3158bde87283f7e275094",
+    "variant": "windows-x64-cpu"
+  },
+  "edge-75 probe/this-machine.json engine.tensorfold/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/this-machine.json runtime.llama-server-sidecar/install": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/this-machine.json runtime.llama-server-sidecar/uninstall": {
+    "select": "Some(VariantNone)"
+  },
+  "edge-75 probe/this-machine.json runtime.llama-server-sidecar/verify": {
+    "select": "Some(VariantNone)"
+  }
+}

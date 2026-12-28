@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Minute",
+  "description": "One minute (D-F18-3): the samples of the minute summarised, and the requests per model.\nOne line of `telemetry/minutes/<yyyy-mm-dd>.jsonl`.",
+  "type": "object",
+  "properties": {
+    "at": {
+      "description": "The minute's first instant.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "cpu": {
+      "description": "The processor: the mean of the samples that gave it. Absent: none did.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CpuReading"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "devices": {
+      "description": "Each device's means, by its stable id. Empty: no sample gave one.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DeviceReading"
+      }
+    },
+    "memory": {
+      "description": "Main memory: the mean available, the last total. Absent: no sample gave it.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MemoryReading"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "samples": {
+      "description": "How many samples it summarises. `0`: none was taken in it.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "storage": {
+      "description": "The model store's volume: the last reading. Absent: none was read.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StorageReading"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "usage": {
+      "description": "Requests per model, in the order the models were first seen in the minute. Empty: none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ModelMinute"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "at",
+    "samples"
+  ],
+  "$defs": {
+    "Buckets": {
+      "description": "Counts in fixed buckets (D-F18-3): one count per bound of [`TIME_BUCKETS_MS`] or\n[`SPEED_BUCKETS_TPS`], at or below that bound and above the one before, and one last count\nfor everything above the last bound.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0
+      }
+    },
+    "CpuReading": {
+      "description": "The processor's figures.",
+      "type": "object",
+      "properties": {
+        "busy_percent": {
+          "description": "The share of all logical processors' time that was not idle, 0 to 100. Absent: not read.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DeviceId": {
+      "description": "A stable identifier for one device of the machine (spec F02, D-F02-8).\n\nNever an enumeration index: the same device has different indices in different interfaces.",
+      "type": "string"
+    },
+    "DeviceReading": {
+      "description": "One graphics processor's figures.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "F02's id of the device.",
+          "$ref": "#/$defs/DeviceId"
+        },
+        "id_not_stable": {
+          "description": "`true`: the id is not stable across starts (`DEVICE_ID_NOT_STABLE`, D-F02-8), so no\nseries is keyed on it. Absent: it is stable.",
+          "type": "boolean"
+        },
+        "memory_total_bytes": {
+          "description": "Its own memory, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "memory_used_bytes": {
+          "description": "Its own memory in use, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "power_watts": {
+          "description": "What it drew, in watts. Absent: not read.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "temperature_celsius": {
+          "description": "Its temperature, in degrees Celsius. Absent: not read.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "utilization_percent": {
+          "description": "How busy it was, 0 to 100. Absent: not read.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "MemoryReading": {
+      "description": "Main memory's figures.",
+      "type": "object",
+      "properties": {
+        "available_bytes": {
+          "description": "What the system calls available, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "total_bytes": {
+          "description": "Installed, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "ModelMinute": {
+      "description": "One model's requests in one minute (D-F18-3).",
+      "type": "object",
+      "properties": {
+        "completion_tokens": {
+          "description": "The completion tokens the engine stated, summed. Absent: no answer stated a count.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "first_byte_ms": {
+          "description": "From sending to the engine to its first byte, in [`TIME_BUCKETS_MS`].",
+          "$ref": "#/$defs/Buckets"
+        },
+        "generation_tps": {
+          "description": "Generation speed, in [`SPEED_BUCKETS_TPS`]: only answers that generate text and state\ntheir count.",
+          "$ref": "#/$defs/Buckets"
+        },
+        "in_flight_max": {
+          "description": "The most requests the instance was serving at once when one arrived. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "model": {
+          "description": "The id the model is served under.",
+          "type": "string"
+        },
+        "prompt_tokens": {
+          "description": "The prompt tokens the engine stated, summed. Absent: no answer stated a count.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "queued_ms": {
+          "description": "The time requests waited before they reached the engine, in [`TIME_BUCKETS_MS`].",
+          "$ref": "#/$defs/Buckets"
+        },
+        "requests": {
+          "description": "Requests, by the class of their answer.",
+          "$ref": "#/$defs/StatusCounts"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "requests",
+        "first_byte_ms",
+        "queued_ms",
+        "generation_tps"
+      ]
+    },
+    "StatusCounts": {
+      "description": "Requests by the class of their answer.",
+      "type": "object",
+      "properties": {
+        "2xx": {
+          "description": "Answered with a status of 200 to 299 that the engine did not write as an error.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "4xx": {
+          "description": "Refused as the client's fault: 400 to 499.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "5xx": {
+          "description": "Failed at Fire: 500 to 599.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "upstream": {
+          "description": "Answers the engine wrote with an error.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "2xx",
+        "4xx",
+        "5xx",
+        "upstream"
+      ]
+    },
+    "StorageReading": {
+      "description": "The model store's volume.",
+      "type": "object",
+      "properties": {
+        "models_free_bytes": {
+          "description": "Its free space, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

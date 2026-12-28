@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KeyStore",
+  "description": "`keys.json`: every data-plane key that was ever made, revoked ones included. **The file\nabsent means no key was ever made.** Readable only by its owner.",
+  "type": "object",
+  "properties": {
+    "keys": {
+      "description": "The keys, in the order they were made.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/KeyRecord"
+      }
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "ActedBy": {
+      "description": "Which token made a change: the admin token's holder or the controller.",
+      "oneOf": [
+        {
+          "description": "The admin token: the person, or whoever holds the root's token.",
+          "type": "string",
+          "const": "admin"
+        },
+        {
+          "description": "The controller token.",
+          "type": "string",
+          "const": "controller"
+        }
+      ]
+    },
+    "AttachmentId": {
+      "type": "string",
+      "pattern": "^att_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "KeyId": {
+      "type": "string",
+      "pattern": "^key_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "KeyRecord": {
+      "description": "One data-plane key as stored. **The key itself is not in it**, and no field of this type\ncould hold it.",
+      "type": "object",
+      "properties": {
+        "attachment_id": {
+          "description": "The attachment whose controller token made it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttachmentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created": {
+          "description": "When it was made.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "key_id": {
+          "description": "The key's id. A revoked key keeps it, so that it is never given to another.",
+          "$ref": "#/$defs/KeyId"
+        },
+        "made_by": {
+          "description": "Which token made it (spec F19, `AR-F11-F19-1`): the controller's keys are revoked when it\ndetaches (D-F19-26). Absent: the admin token, or a key made before M8.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ActedBy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "description": "The name the user gave it.",
+          "type": "string"
+        },
+        "revoked": {
+          "description": "When it was revoked. Absent: the key is live.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sha256": {
+          "description": "The SHA-256 of the key's text, as 64 lower-case hexadecimal characters.",
+          "$ref": "#/$defs/Sha256Hex"
+        }
+      },
+      "required": [
+        "key_id",
+        "name",
+        "sha256",
+        "created"
+      ]
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

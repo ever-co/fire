@@ -1,0 +1,51 @@
+[package]
+name = "fire-probe"
+description = "Reads what this machine is: hardware and operating-system facts, quick measurements, and the engines and model files already on it (spec F02)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fire-types = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+# The vendors' libraries, opened by name at run time and never linked (spec F02, D-F02-38).
+libloading = { workspace = true }
+
+# The instruction-set and hypervisor leaves of an x86 processor. Pure Rust, x86 only.
+[target.'cfg(any(target_arch = "x86", target_arch = "x86_64"))'.dependencies]
+raw-cpuid = { workspace = true }
+
+# The NVIDIA management library, loaded at run time: initialisation simply fails on a machine
+# without it, so the dependency costs nothing at link time and nothing on other vendors' machines
+# (spec F02, D-F02-28).
+[target.'cfg(any(target_os = "windows", target_os = "linux"))'.dependencies]
+nvml-wrapper = { workspace = true }
+# Memory and volumes, on Windows and Linux **only**. On macOS this library is built on Apple's
+# frameworks, which cannot be linked when Fire is cross-built from Linux (spec F17, D-F17-4), so
+# there it is not a dependency at all and a use of it does not compile (spec F02, D-F02-34).
+sysinfo = { workspace = true }
+
+# Graphics-adapter enumeration and memory budget, the logical-processor relationship, the power
+# status, the firmware table, the registry, and unbuffered file reads. The binding ships its own
+# import libraries, so no development kit is needed to cross-build (D-F17-4).
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true }
+
+# `sysctl`, `statvfs` and the cache-bypass flags. Declarations only.
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }
+
+[dev-dependencies]
+fire-kb = { workspace = true }
+jsonschema = { workspace = true }
+tempfile = { workspace = true }

@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SeriesDocument",
+  "description": "`GET /fire/v1/telemetry/series` (D-F18-7).",
+  "type": "object",
+  "properties": {
+    "key": {
+      "description": "The device or the model the series is of. Absent: the metric is the machine's.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "metric": {
+      "description": "The metric.",
+      "$ref": "#/$defs/SeriesMetric"
+    },
+    "points": {
+      "description": "`[moment, value]`, oldest first; a moment with no figure is left out, never set to 0.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "$ref": "#/$defs/Timestamp"
+          },
+          {
+            "type": "number",
+            "format": "double"
+          }
+        ]
+      }
+    },
+    "source": {
+      "description": "What the points were read from.",
+      "$ref": "#/$defs/SeriesSource"
+    },
+    "step_s": {
+      "description": "The step between points, in seconds.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "metric",
+    "step_s",
+    "source",
+    "points"
+  ],
+  "$defs": {
+    "SeriesMetric": {
+      "description": "The figures a series can be of (D-F18-7, D-F18-23).",
+      "oneOf": [
+        {
+          "description": "The processor, busy per cent.",
+          "type": "string",
+          "const": "cpu.busy_percent"
+        },
+        {
+          "description": "Main memory available, in bytes.",
+          "type": "string",
+          "const": "memory.available_bytes"
+        },
+        {
+          "description": "Main memory installed, in bytes.",
+          "type": "string",
+          "const": "memory.total_bytes"
+        },
+        {
+          "description": "A device, busy per cent; keyed by the device's id.",
+          "type": "string",
+          "const": "device.utilization_percent"
+        },
+        {
+          "description": "A device's memory in use, in bytes; keyed by its id.",
+          "type": "string",
+          "const": "device.memory_used_bytes"
+        },
+        {
+          "description": "A device's memory, in bytes; keyed by its id.",
+          "type": "string",
+          "const": "device.memory_total_bytes"
+        },
+        {
+          "description": "A device's temperature, in degrees Celsius; keyed by its id.",
+          "type": "string",
+          "const": "device.temperature_celsius"
+        },
+        {
+          "description": "What a device drew, in watts; keyed by its id.",
+          "type": "string",
+          "const": "device.power_watts"
+        },
+        {
+          "description": "The model store's volume, free bytes.",
+          "type": "string",
+          "const": "storage.models_free_bytes"
+        },
+        {
+          "description": "Requests per minute; keyed by the model.",
+          "type": "string",
+          "const": "usage.requests"
+        },
+        {
+          "description": "Completion tokens per minute; keyed by the model.",
+          "type": "string",
+          "const": "usage.completion_tokens"
+        },
+        {
+          "description": "The median time to the engine's first byte, in milliseconds; keyed by the model.",
+          "type": "string",
+          "const": "usage.first_byte_ms.p50"
+        },
+        {
+          "description": "The median generation speed, in tokens per second; keyed by the model.",
+          "type": "string",
+          "const": "usage.generation_tps.p50"
+        }
+      ]
+    },
+    "SeriesSource": {
+      "description": "What a series was read from (D-F18-7).",
+      "oneOf": [
+        {
+          "description": "The samples: the range lies inside their window and spans at most two hours.",
+          "type": "string",
+          "const": "samples"
+        },
+        {
+          "description": "The minutes.",
+          "type": "string",
+          "const": "minutes"
+        },
+        {
+          "description": "The minutes' buckets: each point a quantile read from them, so a bucket's bound.",
+          "type": "string",
+          "const": "minute_buckets"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "ever-fire",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Ever Fire™ — makes one machine run AI inference the best possible way. Website fire.ever.co, docs fire-docs.ever.co.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ever-co/fire.git"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "build:docs": "turbo run build --filter=ever-fire-docs",
+    "dev:docs": "turbo run dev --filter=ever-fire-docs",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.17"
+  },
+  "pnpm": {
+    "overrides": {
+      "websocket-driver": "^0.8.3",
+      "sockjs>uuid": "^11.1.1",
+      "tinypool": "^2.1.2",
+      "serialize-javascript": "^7.1.3",
+      "parse5": "^8.1.1",
+      "css-what": "^8.1.0"
+    }
+  }
+}

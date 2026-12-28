@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Written by Ever Fire (`fire service install --scope system`); `fire service uninstall --scope system` removes it. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>co.ever.fire</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/fire</string>
+    <string>serve</string>
+    <string>--service</string>
+    <string>--scope</string>
+    <string>system</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>ProcessType</key>
+  <string>Interactive</string>
+  <key>AbandonProcessGroup</key>
+  <true/>
+</dict>
+</plist>

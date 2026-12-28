@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!--
+  Ever Fire's helper (spec F17, D-F17-15). The package fills in @HELPER@ with the helper's place,
+  /usr/libexec/ever-fire/fire-helper (D-F17-13).
+
+  pkexec uses this action, and its message, only for the program the annotation below names
+  exactly; for any other program it uses the system's generic action. Every default asks for an
+  administrator's password, every time: nothing is kept between two calls (spec F04, D-F04-73).
+-->
+<policyconfig>
+  <vendor>Ever</vendor>
+  <vendor_url>https://fire.ever.co</vendor_url>
+  <action id="co.ever.fire.helper">
+    <description>Make one change to this machine that an Ever Fire setup asked for</description>
+    <message>Ever Fire needs an administrator to make one change to this machine</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@HELPER@</annotate>
+  </action>
+</policyconfig>

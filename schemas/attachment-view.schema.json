@@ -1,0 +1,607 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AttachmentView",
+  "description": "The public view of the attachment (D-F19-8): `GET /fire/v1/attachment`, `Status.attachment`\nand the `attachment` event. Never the token or its digest. Without an attachment only\n`attached: false` and the policy in force.",
+  "type": "object",
+  "properties": {
+    "attached": {
+      "description": "Whether the machine is attached.",
+      "type": "boolean"
+    },
+    "attached_at": {
+      "description": "When it was attached.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "attachment_id": {
+      "description": "The attachment.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AttachmentId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "changed_at": {
+      "description": "When it last changed.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "changed_by": {
+      "description": "Which token made the last change.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ActedBy"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "controller": {
+      "description": "The controller.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Controller"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "controller_policy": {
+      "description": "The controller's own policy, as it states it (the parts it leaves out are absent).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ControllerPolicy"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "labels": {
+      "description": "The controller's labels.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "listen_extra": {
+      "description": "The extra address and where its listener stands.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ListenExtraView"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "machine_id": {
+      "description": "The machine.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MachineId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "policy": {
+      "description": "The policy in force, each part with its source.",
+      "$ref": "#/$defs/EffectivePolicy"
+    },
+    "revision": {
+      "description": "Its revision.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "telemetry_to_controller": {
+      "description": "Whether the controller may read the metrics and the telemetry.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "attached",
+    "policy"
+  ],
+  "$defs": {
+    "ActedBy": {
+      "description": "Which token made a change: the admin token's holder or the controller.",
+      "oneOf": [
+        {
+          "description": "The admin token: the person, or whoever holds the root's token.",
+          "type": "string",
+          "const": "admin"
+        },
+        {
+          "description": "The controller token.",
+          "type": "string",
+          "const": "controller"
+        }
+      ]
+    },
+    "AttachmentId": {
+      "type": "string",
+      "pattern": "^att_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "Controller": {
+      "description": "The controller as the attachment names it. Shown to the person, never interpreted.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "1 to 64 printable characters.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "ControllerPolicy": {
+      "description": "The controller's policy (D-F19-4). Each part absent means \"the person's setting applies\".",
+      "type": "object",
+      "properties": {
+        "licences": {
+          "description": "The licences the controller accepts on the operator's behalf (D-F19-13).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LicencePolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reboot": {
+          "description": "Restarts: asked for, made by Fire, or left to the controller (D-F19-16, D-F19-17).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RebootPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "risky_steps": {
+          "description": "Steps of class S3 and S4: asked for, or approved by the policy (D-F19-11).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskySteps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "share_results": {
+          "description": "Whether anonymous results are shared while attached (D-F19-25).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "updates": {
+          "description": "Who applies a release of Fire (D-F19-18).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UpdatesPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Effective": {
+      "description": "One part of the policy in force, with where it came from.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "Where it came from.",
+          "$ref": "#/$defs/PolicySource"
+        },
+        "value": {
+          "description": "The value in force.",
+          "$ref": "#/$defs/RiskySteps"
+        }
+      },
+      "required": [
+        "value",
+        "source"
+      ]
+    },
+    "Effective2": {
+      "description": "One part of the policy in force, with where it came from.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "Where it came from.",
+          "$ref": "#/$defs/PolicySource"
+        },
+        "value": {
+          "description": "The value in force.",
+          "$ref": "#/$defs/RebootPolicy"
+        }
+      },
+      "required": [
+        "value",
+        "source"
+      ]
+    },
+    "Effective3": {
+      "description": "One part of the policy in force, with where it came from.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "Where it came from.",
+          "$ref": "#/$defs/PolicySource"
+        },
+        "value": {
+          "description": "The value in force.",
+          "$ref": "#/$defs/UpdateMode"
+        }
+      },
+      "required": [
+        "value",
+        "source"
+      ]
+    },
+    "Effective4": {
+      "description": "One part of the policy in force, with where it came from.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "Where it came from.",
+          "$ref": "#/$defs/PolicySource"
+        },
+        "value": {
+          "description": "The value in force.",
+          "$ref": "#/$defs/LicencePolicy"
+        }
+      },
+      "required": [
+        "value",
+        "source"
+      ]
+    },
+    "Effective5": {
+      "description": "One part of the policy in force, with where it came from.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "Where it came from.",
+          "$ref": "#/$defs/PolicySource"
+        },
+        "value": {
+          "description": "The value in force.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "value",
+        "source"
+      ]
+    },
+    "EffectivePolicy": {
+      "description": "The policy in force (D-F19-4): what the server, the command line, the dashboard and a\ncontroller read.",
+      "type": "object",
+      "properties": {
+        "licences": {
+          "description": "The licences a policy accepts.",
+          "$ref": "#/$defs/Effective4"
+        },
+        "reboot": {
+          "description": "Restarts.",
+          "$ref": "#/$defs/Effective2"
+        },
+        "risky_steps": {
+          "description": "Steps of class S3 and S4.",
+          "$ref": "#/$defs/Effective"
+        },
+        "share_results": {
+          "description": "Whether anonymous results are shared.",
+          "$ref": "#/$defs/Effective5"
+        },
+        "updates": {
+          "description": "Who applies a release of Fire.",
+          "$ref": "#/$defs/Effective3"
+        }
+      },
+      "required": [
+        "risky_steps",
+        "reboot",
+        "updates",
+        "licences",
+        "share_results"
+      ]
+    },
+    "LicencePolicy": {
+      "description": "Licences in the policy (D-F19-13).",
+      "type": "object",
+      "properties": {
+        "accept": {
+          "description": "Plain licences are accepted on the operator's behalf: the consent `licence` is the\npolicy's to give.",
+          "type": "boolean"
+        },
+        "restrictions": {
+          "description": "The restrictions a model's licence may carry and still be planned, and for which the\nconsent `restricted_licence` is the policy's to give. Never `none`.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Restriction"
+          }
+        }
+      },
+      "required": [
+        "accept"
+      ]
+    },
+    "ListenExtraView": {
+      "description": "The extra address as the view shows it: the attachment's, with where the listener stands.",
+      "type": "object",
+      "properties": {
+        "address": {
+          "description": "The address.",
+          "type": "string",
+          "format": "ip"
+        },
+        "hostnames": {
+          "description": "The host names it answers to.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "port": {
+          "description": "The port in use: the attachment's, or the main listener's.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "reason": {
+          "description": "Why it failed, when it did.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ListenReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "description": "Where it stands.",
+          "$ref": "#/$defs/ListenState"
+        },
+        "tls_spki_sha256": {
+          "description": "The base64 SHA-256 of the certificate's public-key information: what a client pins\n(D-F19-23). Absent until the listener has a certificate.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "address",
+        "state"
+      ]
+    },
+    "ListenReason": {
+      "description": "Why the extra listener could not open (D-F19-22, D-F19-31).",
+      "oneOf": [
+        {
+          "description": "The machine does not hold the address.",
+          "type": "string",
+          "const": "ADDRESS_NOT_HELD"
+        },
+        {
+          "description": "Something else listens on the address and port.",
+          "type": "string",
+          "const": "ADDRESS_IN_USE"
+        },
+        {
+          "description": "The certificate could not be made from the machine key.",
+          "type": "string",
+          "const": "TLS_FAILED"
+        }
+      ]
+    },
+    "ListenState": {
+      "description": "Where the extra listener stands (D-F19-8).",
+      "oneOf": [
+        {
+          "description": "It accepts connections.",
+          "type": "string",
+          "const": "listening"
+        },
+        {
+          "description": "It could not open: `reason` says why. Tried again at the next start of the server.",
+          "type": "string",
+          "const": "failed"
+        },
+        {
+          "description": "It is not open: no server runs, or it was closed.",
+          "type": "string",
+          "const": "closed"
+        }
+      ]
+    },
+    "MachineId": {
+      "type": "string",
+      "pattern": "^mch_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "PolicySource": {
+      "description": "Where a part of the policy in force comes from.",
+      "oneOf": [
+        {
+          "description": "The person's settings, `config.json`.",
+          "type": "string",
+          "const": "settings"
+        },
+        {
+          "description": "The attachment's policy.",
+          "type": "string",
+          "const": "attachment"
+        }
+      ]
+    },
+    "RebootPolicy": {
+      "description": "What happens when a reboot is needed.",
+      "oneOf": [
+        {
+          "description": "Ask the user: now or later.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Fire reboots the machine itself.",
+          "type": "string",
+          "const": "self"
+        },
+        {
+          "description": "Report that a reboot is needed and let a controller do it.",
+          "type": "string",
+          "const": "delegate"
+        }
+      ]
+    },
+    "Restriction": {
+      "description": "What a licence restricts.",
+      "oneOf": [
+        {
+          "description": "Nothing that affects a local install.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Commercial use below a revenue or user threshold only.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "Nothing for whoever installs and runs it; duties for whoever passes it on or changes it.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use for what the publisher's use policy names is excluded, and the policy passes on with\nthe model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use by a named kind of business is excluded without a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only.",
+          "type": "string",
+          "const": "research-only"
+        },
+        {
+          "description": "A restriction this Fire has no word for. Fire's own word, which no knowledge base writes:\na model's entry that states its restriction in a word of a newer knowledge base is read\nwith this in its place, so that the model is kept out by name and for that reason (spec\nF03, D-F03-53). No class of a licences policy is ever the class of it.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "RiskySteps": {
+      "description": "What happens when a step needs elevation or disrupts the machine.",
+      "oneOf": [
+        {
+          "description": "One click per step group, at the moment it runs.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Runs without a click. Still reviewed recipes only.",
+          "type": "string",
+          "const": "auto"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "UpdateMode": {
+      "description": "Who applies a new release of Fire.",
+      "oneOf": [
+        {
+          "description": "Every update asks first.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Patch releases install by themselves; others ask.",
+          "type": "string",
+          "const": "auto_patch"
+        },
+        {
+          "description": "Only a controller applies a release.",
+          "type": "string",
+          "const": "managed"
+        }
+      ]
+    },
+    "UpdatesPolicy": {
+      "description": "Who applies a release while attached.",
+      "oneOf": [
+        {
+          "description": "The person's own `updates.mode` applies.",
+          "type": "string",
+          "const": "self"
+        },
+        {
+          "description": "Only the controller applies a release (D-F19-18).",
+          "type": "string",
+          "const": "managed"
+        }
+      ]
+    }
+  }
+}

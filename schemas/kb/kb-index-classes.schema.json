@@ -1,0 +1,962 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ClassesIndex",
+  "description": "`index/classes.json`: the rules Fire evaluates, and the class articles.",
+  "type": "object",
+  "properties": {
+    "cards": {
+      "description": "The card table: what each card's memory is rated to move, in the knowledge base's order\n(spec F03, D-F03-49). Empty in a release from before it, which reads as before.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CardRow"
+      }
+    },
+    "classes": {
+      "description": "The class family articles.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ArticleMeta"
+      }
+    },
+    "index": {
+      "description": "Always `classes`.",
+      "$ref": "#/$defs/IndexName"
+    },
+    "rules": {
+      "description": "The rule set. `null` when the knowledge base ships none yet.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ClassRules"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schema": {
+      "description": "The release's schema.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "index",
+    "classes"
+  ],
+  "$defs": {
+    "ArticleMeta": {
+      "description": "The common frontmatter every article carries (KB design §3.1).",
+      "type": "object",
+      "properties": {
+        "aliases": {
+          "description": "Other names people use for the same thing, for the lexical search.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "applies_to": {
+          "description": "The condition under which this article applies at all. Absent means everywhere.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Predicate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "brief": {
+          "description": "The first thing a brain and a user read. Description only, never an instruction.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "`<type>.<slug>`; permanent, never reused for another meaning.",
+          "type": "string"
+        },
+        "reviewed": {
+          "description": "When the article was last reviewed.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KbDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slots": {
+          "description": "Which modality slots the article is about.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Slot"
+          }
+        },
+        "sources": {
+          "description": "Where the article's facts come from.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        },
+        "status": {
+          "description": "Whether the article is still offered.",
+          "$ref": "#/$defs/ArticleStatus",
+          "default": "active"
+        },
+        "superseded_by": {
+          "description": "The article that replaced this one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "The subject's plain name.",
+          "type": "string"
+        },
+        "type": {
+          "description": "Which type-specific shape the rest of the frontmatter has.",
+          "$ref": "#/$defs/ArticleType"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "type",
+        "title"
+      ]
+    },
+    "ArticleStatus": {
+      "description": "Whether an article still describes something Fire should offer.",
+      "oneOf": [
+        {
+          "description": "Offered.",
+          "type": "string",
+          "const": "active"
+        },
+        {
+          "description": "Offered, but marked as not yet proven.",
+          "type": "string",
+          "const": "experimental"
+        },
+        {
+          "description": "Still resolvable, no longer offered.",
+          "type": "string",
+          "const": "deprecated"
+        },
+        {
+          "description": "Replaced by the article named in `superseded_by`.",
+          "type": "string",
+          "const": "superseded"
+        }
+      ]
+    },
+    "ArticleType": {
+      "description": "What an article is about.",
+      "oneOf": [
+        {
+          "description": "An inference engine.",
+          "type": "string",
+          "const": "engine"
+        },
+        {
+          "description": "A shared prerequisite several engines need.",
+          "type": "string",
+          "const": "runtime"
+        },
+        {
+          "description": "A GPU driver on one operating system.",
+          "type": "string",
+          "const": "driver"
+        },
+        {
+          "description": "A hardware class family.",
+          "type": "string",
+          "const": "class"
+        },
+        {
+          "description": "A family of models.",
+          "type": "string",
+          "const": "family"
+        },
+        {
+          "description": "One model entry.",
+          "type": "string",
+          "const": "model"
+        },
+        {
+          "description": "A decision guide.",
+          "type": "string",
+          "const": "guide"
+        },
+        {
+          "description": "A tuning guide.",
+          "type": "string",
+          "const": "tuning"
+        },
+        {
+          "description": "A troubleshooting article.",
+          "type": "string",
+          "const": "fix"
+        },
+        {
+          "description": "A generated summary of measured results.",
+          "type": "string",
+          "const": "result"
+        },
+        {
+          "description": "A setup brain.",
+          "type": "string",
+          "const": "brain"
+        },
+        {
+          "description": "A cloud provider.",
+          "type": "string",
+          "const": "provider"
+        }
+      ]
+    },
+    "BestDeviceRules": {
+      "description": "How the device a model runs on is chosen.\n\nChoosing is not testing, which is why this is not simply a list of predicates. A predicate asks\na yes-or-no question about the machine; it cannot say *which* of several cards it is asking\nabout, and it cannot separate two cards that both answer yes. The rule set supplies both: each\nrule is evaluated once per card with `gpus[candidate]` bound to the card under test, and\n[`PreferRule::rank_by`] orders the cards one rule claimed.",
+      "type": "object",
+      "properties": {
+        "fallback": {
+          "description": "The device id when no rule claims a card: the machine runs on its processor.",
+          "type": "string"
+        },
+        "prefer": {
+          "description": "Preference classes, strongest first. The first rule that claims any card wins.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PreferRule"
+          }
+        }
+      },
+      "required": [
+        "fallback",
+        "prefer"
+      ]
+    },
+    "CardPci": {
+      "description": "The ids a card row is keyed by.",
+      "type": "object",
+      "properties": {
+        "device_ids": {
+          "description": "Every device id the part is sold under: a list, because one part is sold under up to six.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "vendor_id": {
+          "description": "Four hexadecimal digits, lower case.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vendor_id",
+        "device_ids"
+      ]
+    },
+    "CardRow": {
+      "description": "One row of the card table: one part, or the parts that one id and one memory size cannot\ntell apart, with the figure its memory is rated for.",
+      "type": "object",
+      "properties": {
+        "form": {
+          "description": "What the part is built for: `desktop`, `laptop` or `workstation`. Read as a word: a\n`laptop` row answers only on a laptop, and a row of any other word never does\n([`CardRow::LAPTOP`]).",
+          "type": "string"
+        },
+        "name": {
+          "description": "The maker's name of the part, or of each part the row answers for: the fact's source as\na person reads it.",
+          "type": "string"
+        },
+        "pci": {
+          "description": "The ids the part is sold under, as the probe writes them.",
+          "$ref": "#/$defs/CardPci"
+        },
+        "rated_bandwidth_gbps": {
+          "description": "The gigabytes per second its memory is rated to move. Where the row answers for several\nparts, the lowest of their figures.",
+          "type": "number",
+          "format": "double"
+        },
+        "vram_gib": {
+          "description": "Only where one device id answers for memories of different rated bandwidth: the row\nanswers for a device whose total memory, in GiB, is in this range.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GibRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "pci",
+        "name",
+        "form",
+        "rated_bandwidth_gbps"
+      ]
+    },
+    "ClassRules": {
+      "description": "`classes/rules.yaml`, as it is compiled into `index/classes.json`.",
+      "type": "object",
+      "properties": {
+        "best_device": {
+          "description": "Which device a model runs on. Applied before everything else, which reads its answer.\n\nOptional here and required by the knowledge base's own schema, so that a Fire newer than\nthe release it is reading says what is missing instead of refusing the release.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BestDeviceRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "families": {
+          "description": "The families, first matching rule wins; the last may omit `when`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FamilyRule"
+          }
+        },
+        "reviewed": {
+          "description": "When the rules were last reviewed.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "rules_version": {
+          "description": "The rule set's own version, raised when its meaning changes.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "sources": {
+          "description": "Where the rules' numbers come from.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        },
+        "tags": {
+          "description": "Tags, all of whose conditions are evaluated.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TagRule"
+          }
+        },
+        "tiers": {
+          "description": "The tiers, from smallest; the last may omit `below` and is then the default.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TierRule"
+          }
+        },
+        "usable_model_memory": {
+          "description": "How much memory a model may use, first matching rule wins.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UsableMemoryRule"
+          }
+        }
+      },
+      "required": [
+        "rules_version",
+        "usable_model_memory",
+        "tiers",
+        "families",
+        "reviewed"
+      ]
+    },
+    "Computed": {
+      "description": "A named value the evaluator computes from its context instead of a literal.",
+      "type": "object",
+      "properties": {
+        "artifacts_total": {
+          "description": "The candidate variant's total download size times this factor.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "artifacts_total"
+      ]
+    },
+    "FactPath": {
+      "description": "A path into the machine profile, the plan or what is installed.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(os|cpu|memory|power|network|summary|plan|installed|load|found|gpus\\[(best|candidate|any|all)\\]|storage\\[(model_store|state_root)\\])(\\.[a-z0-9_]+)*$"
+    },
+    "FamilyRule": {
+      "description": "One hardware family.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The family's name, the first half of a hardware class.",
+          "type": "string"
+        },
+        "when": {
+          "description": "When the machine belongs to it. Absent on the last family: the default.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Predicate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "GibRange": {
+      "description": "A range of a card's total memory, in GiB: at least `min` and below `max`.",
+      "type": "object",
+      "properties": {
+        "max": {
+          "description": "The total memory the row answers below, excluded.",
+          "type": "number",
+          "format": "double"
+        },
+        "min": {
+          "description": "The lowest total memory the row answers for, included.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ]
+    },
+    "IndexName": {
+      "description": "One of the fourteen compiled index files of a bundle (spec F03, §3.5).",
+      "oneOf": [
+        {
+          "description": "Every article's frontmatter and its sections.",
+          "type": "string",
+          "const": "articles"
+        },
+        {
+          "description": "Every validated recipe with its computed safety facts.",
+          "type": "string",
+          "const": "recipes"
+        },
+        {
+          "description": "Model families and model entries.",
+          "type": "string",
+          "const": "models"
+        },
+        {
+          "description": "Every artifact pin.",
+          "type": "string",
+          "const": "artifacts"
+        },
+        {
+          "description": "The class rules and the class articles.",
+          "type": "string",
+          "const": "classes"
+        },
+        {
+          "description": "Intents, residency, licences, thresholds and the download hosts.",
+          "type": "string",
+          "const": "policy"
+        },
+        {
+          "description": "Service definitions per engine.",
+          "type": "string",
+          "const": "services"
+        },
+        {
+          "description": "Protocol adapters per engine.",
+          "type": "string",
+          "const": "adapters"
+        },
+        {
+          "description": "Benchmark profiles.",
+          "type": "string",
+          "const": "bench"
+        },
+        {
+          "description": "Where other tools keep models.",
+          "type": "string",
+          "const": "scan"
+        },
+        {
+          "description": "Cloud provider capabilities.",
+          "type": "string",
+          "const": "providers"
+        },
+        {
+          "description": "The setup brain catalogue.",
+          "type": "string",
+          "const": "brains"
+        },
+        {
+          "description": "Agent prompts, questions and reasons.",
+          "type": "string",
+          "const": "prompts"
+        },
+        {
+          "description": "Aggregates over the measured results.",
+          "type": "string",
+          "const": "results"
+        }
+      ]
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "MemoryValue": {
+      "description": "A memory figure: a fact, less a margin.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "The fact the figure starts from.",
+          "$ref": "#/$defs/FactPath"
+        },
+        "minus_gib": {
+          "description": "A fixed margin in GiB. Exclusive with `minus_max`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "minus_max": {
+          "description": "A margin that is the larger of a fixed and a relative one. Exclusive with `minus_gib`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MinusMax"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "from"
+      ]
+    },
+    "MinusMax": {
+      "description": "The larger of a fixed and a relative margin.",
+      "type": "object",
+      "properties": {
+        "gib": {
+          "description": "The fixed part, in GiB.",
+          "type": "number",
+          "format": "double"
+        },
+        "percent": {
+          "description": "The relative part, as a percentage of the fact.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "gib",
+        "percent"
+      ]
+    },
+    "NumberOrComputed": {
+      "description": "A number or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal number.",
+          "type": "number",
+          "format": "double"
+        }
+      ]
+    },
+    "Predicate": {
+      "description": "The one closed condition form of the knowledge base: combinators all / any / not, or one fact term with exactly one operator. Data evaluated by Fire; there is no expression language.",
+      "type": "object",
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "any": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "eq": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "fact": {
+          "$ref": "#/$defs/FactPath"
+        },
+        "gt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "gte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "has": {
+          "$ref": "#/$defs/Scalar"
+        },
+        "has_all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "has_any": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "in": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "lt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "lte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "matches": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^\\^"
+        },
+        "ne": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "not": {
+          "$ref": "#"
+        },
+        "ver_gte": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ver_lt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "maxProperties": 1,
+          "required": [
+            "all"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "any"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "not"
+          ]
+        },
+        {
+          "maxProperties": 2,
+          "minProperties": 2,
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "all"
+                ]
+              },
+              {
+                "required": [
+                  "any"
+                ]
+              },
+              {
+                "required": [
+                  "not"
+                ]
+              }
+            ]
+          },
+          "required": [
+            "fact"
+          ]
+        }
+      ]
+    },
+    "PreferRule": {
+      "description": "One class of device, and how to choose within it.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The rule's name, published as `summary.best_device_rule` so a later rule can key on what\nwas decided here rather than deciding it again.",
+          "type": "string"
+        },
+        "rank_by": {
+          "description": "Which of the cards it claimed to take.",
+          "$ref": "#/$defs/RankBy"
+        },
+        "when": {
+          "description": "When this rule claims a card, evaluated once per card.",
+          "$ref": "#/$defs/Predicate"
+        }
+      },
+      "required": [
+        "id",
+        "when",
+        "rank_by"
+      ]
+    },
+    "RankBy": {
+      "description": "An ordering over the cards a rule claimed.",
+      "type": "object",
+      "properties": {
+        "fact": {
+          "description": "The fact the cards are ordered by. A card that does not report it ranks last.",
+          "$ref": "#/$defs/FactPath"
+        },
+        "order": {
+          "description": "Which end of that order wins.",
+          "$ref": "#/$defs/RankOrder"
+        }
+      },
+      "required": [
+        "fact",
+        "order"
+      ]
+    },
+    "RankOrder": {
+      "description": "Which end of a ranking wins.",
+      "oneOf": [
+        {
+          "description": "The card with the largest value.",
+          "type": "string",
+          "const": "largest"
+        },
+        {
+          "description": "The card with the smallest value.",
+          "type": "string",
+          "const": "smallest"
+        }
+      ]
+    },
+    "Scalar": {
+      "description": "A literal a term compares against.",
+      "anyOf": [
+        {
+          "description": "A string, usually an enumeration value.",
+          "type": "string"
+        },
+        {
+          "description": "A number.",
+          "type": "number",
+          "format": "double"
+        },
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        }
+      ]
+    },
+    "ScalarOrComputed": {
+      "description": "A literal or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value. Listed first: it is an object, and a scalar never is.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal.",
+          "$ref": "#/$defs/Scalar"
+        }
+      ]
+    },
+    "Slot": {
+      "description": "A modality slot a model or an engine serves.",
+      "oneOf": [
+        {
+          "description": "Text generation.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "stt"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "tts"
+        },
+        {
+          "description": "Images.",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "video"
+        },
+        {
+          "description": "Realtime audio.",
+          "type": "string",
+          "const": "realtime"
+        }
+      ]
+    },
+    "SourceRef": {
+      "description": "Where a fact in an article came from, and when it was read.",
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "The date the fact was checked.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "url": {
+          "description": "The source's address.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "read"
+      ]
+    },
+    "TagRule": {
+      "description": "One tag.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The tag.",
+          "type": "string"
+        },
+        "when": {
+          "description": "When the machine carries it.",
+          "$ref": "#/$defs/Predicate"
+        }
+      },
+      "required": [
+        "id",
+        "when"
+      ]
+    },
+    "Tier": {
+      "description": "How large a machine is, inside its family.",
+      "oneOf": [
+        {
+          "description": "Smallest.",
+          "type": "string",
+          "const": "xs"
+        },
+        {
+          "description": "Small.",
+          "type": "string",
+          "const": "s"
+        },
+        {
+          "description": "Medium.",
+          "type": "string",
+          "const": "m"
+        },
+        {
+          "description": "Large.",
+          "type": "string",
+          "const": "l"
+        },
+        {
+          "description": "Larger.",
+          "type": "string",
+          "const": "xl"
+        },
+        {
+          "description": "Largest.",
+          "type": "string",
+          "const": "xxl"
+        }
+      ]
+    },
+    "TierRule": {
+      "description": "One tier boundary.",
+      "type": "object",
+      "properties": {
+        "below": {
+          "description": "The usable memory in GiB this tier is below. Absent on the last tier: the default.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "id": {
+          "description": "The tier.",
+          "$ref": "#/$defs/Tier"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "UsableMemoryRule": {
+      "description": "One way to work out how much memory a model may use.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The rule's name, for the explanation Fire shows.",
+          "type": "string"
+        },
+        "value": {
+          "description": "What it works out.",
+          "$ref": "#/$defs/MemoryValue"
+        },
+        "when": {
+          "description": "When this rule applies.",
+          "$ref": "#/$defs/Predicate"
+        }
+      },
+      "required": [
+        "id",
+        "when",
+        "value"
+      ]
+    }
+  }
+}

@@ -1,0 +1,870 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RunEvent",
+  "description": "One event of a run.",
+  "type": "object",
+  "properties": {
+    "at": {
+      "description": "When that line was written; for `progress`, when the bytes were counted.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "run_id": {
+      "description": "The run.",
+      "$ref": "#/$defs/RunId"
+    },
+    "seq": {
+      "description": "The journal line this is the reading of. It rises through a run, with gaps: not every\nline of a journal is an event. A `progress` event reads no line: it carries the `seq`\nof the last line the run had written, which is its action's `step` line, so it sorts\nafter the line that started its action (spec F09, D-F09-112).",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "oneOf": [
+    {
+      "description": "The run entered a state.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "The state it left.",
+          "$ref": "#/$defs/RunState"
+        },
+        "state": {
+          "description": "The state it is in now.",
+          "$ref": "#/$defs/RunState"
+        },
+        "type": {
+          "type": "string",
+          "const": "state_entered"
+        }
+      },
+      "required": [
+        "type",
+        "from",
+        "state"
+      ]
+    },
+    {
+      "description": "A question was put to the user for a slot. The question itself is read from the run.",
+      "type": "object",
+      "properties": {
+        "question": {
+          "description": "The id of the knowledge base's prepared question. Absent when the question is not a\nprepared one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slot": {
+          "description": "The slot the question is about.",
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "question_asked"
+        }
+      },
+      "required": [
+        "type",
+        "slot"
+      ]
+    },
+    {
+      "description": "A candidate was chosen for a slot.",
+      "type": "object",
+      "properties": {
+        "by": {
+          "description": "Who chose it.",
+          "$ref": "#/$defs/ChosenBy"
+        },
+        "candidate": {
+          "description": "The candidate's id.",
+          "type": "string"
+        },
+        "slot": {
+          "description": "The slot.",
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "candidate_chosen"
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "candidate",
+        "by"
+      ]
+    },
+    {
+      "description": "A choice was refused. The slot's choice did not change.",
+      "type": "object",
+      "properties": {
+        "candidate": {
+          "description": "The candidate that was refused.",
+          "type": "string"
+        },
+        "code": {
+          "description": "Why, as the code of the check that refused it.",
+          "type": "string"
+        },
+        "slot": {
+          "description": "The slot.",
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "choice_refused"
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "candidate",
+        "code"
+      ]
+    },
+    {
+      "description": "A slot was left without a choice.",
+      "type": "object",
+      "properties": {
+        "cause": {
+          "description": "Why, as a code.",
+          "type": "string"
+        },
+        "slot": {
+          "description": "The slot.",
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "slot_undecided"
+        }
+      },
+      "required": [
+        "type",
+        "slot",
+        "cause"
+      ]
+    },
+    {
+      "description": "The review is in the run's folder and can be read.",
+      "type": "object",
+      "properties": {
+        "complete": {
+          "description": "Whether every slot has a choice.",
+          "type": "boolean"
+        },
+        "plan_revision": {
+          "description": "Which plan of the run it reviews, counted from 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "type": {
+          "type": "string",
+          "const": "review_ready"
+        }
+      },
+      "required": [
+        "type",
+        "plan_revision",
+        "complete"
+      ]
+    },
+    {
+      "description": "An action of the plan was started: the reading of its `step` line.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The kind it is carried out as.",
+          "$ref": "#/$defs/StepKind"
+        },
+        "n": {
+          "description": "The action's position in the plan's list, from 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "recipe": {
+          "description": "The recipe the action was resolved from, or the built-in action it is.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "step": {
+          "description": "The step's id in its recipe. Absent: a built-in action, which is no step of a recipe.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "const": "step_started"
+        }
+      },
+      "required": [
+        "type",
+        "n",
+        "recipe",
+        "kind"
+      ]
+    },
+    {
+      "description": "An action ended: the reading of its `result` line.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "Why it was refused or failed, as the action's code. Absent: it did not fail.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "n": {
+          "description": "The action's position in the plan's list, from 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "result": {
+          "description": "How it ended.",
+          "$ref": "#/$defs/StepResult"
+        },
+        "type": {
+          "type": "string",
+          "const": "step_finished"
+        }
+      },
+      "required": [
+        "type",
+        "n",
+        "result"
+      ]
+    },
+    {
+      "description": "A service action ended well, and its instance is now in this state: the reading of\nthat action's `result` line, in the place of `step_finished`.",
+      "type": "object",
+      "properties": {
+        "n": {
+          "description": "The action's position in the plan's list, from 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "service": {
+          "description": "The instance. Never a definition's slug.",
+          "$ref": "#/$defs/ServiceId"
+        },
+        "state": {
+          "description": "The state it is in.",
+          "$ref": "#/$defs/ServiceState"
+        },
+        "type": {
+          "type": "string",
+          "const": "service_state"
+        }
+      },
+      "required": [
+        "type",
+        "n",
+        "service",
+        "state"
+      ]
+    },
+    {
+      "description": "An undo record was applied, or was kept on purpose: the reading of an `undo` line.",
+      "type": "object",
+      "properties": {
+        "kept": {
+          "description": "Whether the record was kept and not applied: a verified model file, which a\ndefault undo leaves.",
+          "type": "boolean"
+        },
+        "type": {
+          "type": "string",
+          "const": "undo_applied"
+        },
+        "undo_ref": {
+          "description": "The undo record's number in the run's undo log.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "undo_ref",
+        "kept"
+      ]
+    },
+    {
+      "description": "The action is about to start the helper, and the person is asked for an\nadministrator: the reading of the `elevation_requested` note the executor writes just\nbefore the launcher starts the program that asks (spec F09, D-F09-111; F04,\nD-F04-148). Nobody is asked — and no such line is written — when the process carrying\nthe run is an administrator already.",
+      "type": "object",
+      "properties": {
+        "n": {
+          "description": "The action's position in the plan's list, from 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "prompt": {
+          "description": "Where the person is asked: a dialog of the system, or the terminal.",
+          "$ref": "#/$defs/ElevationPrompt"
+        },
+        "type": {
+          "type": "string",
+          "const": "elevation_requested"
+        }
+      },
+      "required": [
+        "type",
+        "n",
+        "prompt"
+      ]
+    },
+    {
+      "description": "A download is this far. It reads no journal line: the process that carries the run\npublishes it as it happens, at most four a second per action, so a run another\nprocess carries shows none (spec F09, D-F09-57, D-F09-112).",
+      "type": "object",
+      "properties": {
+        "done": {
+          "description": "How many bytes are on disk.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "n": {
+          "description": "The action's position in the plan's list, from 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "total": {
+          "description": "How many bytes the download is.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "type": {
+          "type": "string",
+          "const": "progress"
+        }
+      },
+      "required": [
+        "type",
+        "n",
+        "done",
+        "total"
+      ]
+    },
+    {
+      "description": "The run waits for the machine to restart, or for the person to sign in again: the\nreading of the `result` line of the action that wrote the wait, in the place of\n`step_finished` (spec F09, D-F09-111).",
+      "type": "object",
+      "properties": {
+        "hook": {
+          "description": "Whether the resume hook was set, so the run is carried on by itself after the\nrestart.",
+          "$ref": "#/$defs/ResumeHook"
+        },
+        "n": {
+          "description": "The action's position in the plan's list, from 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "restart_by": {
+          "description": "Who restarts the machine (spec F19, D-F19-16, `AR-F09-F19-2`). Absent on a wait\nwritten before Fire said so.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RestartBy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "type": "string",
+          "const": "waiting_reboot"
+        },
+        "until": {
+          "description": "What the run waits for: a restart, or a new sign-in.",
+          "$ref": "#/$defs/RebootUntil"
+        }
+      },
+      "required": [
+        "type",
+        "n",
+        "hook",
+        "until"
+      ]
+    },
+    {
+      "description": "The plan was approved: the reading of the `approved` note written with the approval\n(spec F09, D-F09-111).",
+      "type": "object",
+      "properties": {
+        "consent": {
+          "description": "The consent flags given with it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConsentFlag"
+          }
+        },
+        "max_class": {
+          "description": "The highest class the person allowed (S2 when the approval states none).",
+          "$ref": "#/$defs/SafetyClass"
+        },
+        "type": {
+          "type": "string",
+          "const": "approved"
+        }
+      },
+      "required": [
+        "type",
+        "max_class",
+        "consent"
+      ]
+    }
+  ],
+  "required": [
+    "run_id",
+    "seq",
+    "at"
+  ],
+  "$defs": {
+    "ChosenBy": {
+      "description": "Who made a choice.",
+      "oneOf": [
+        {
+          "description": "The brain picked among validated candidates.",
+          "type": "string",
+          "const": "brain"
+        },
+        {
+          "description": "The knowledge base's deterministic default.",
+          "type": "string",
+          "const": "default"
+        },
+        {
+          "description": "The user picked it.",
+          "type": "string",
+          "const": "user"
+        }
+      ]
+    },
+    "ConsentFlag": {
+      "description": "Something the user must agree to before a variant may run.",
+      "oneOf": [
+        {
+          "description": "A licence has to be accepted before the download.",
+          "type": "string",
+          "const": "licence"
+        },
+        {
+          "description": "The download is larger than the knowledge base's threshold.",
+          "type": "string",
+          "const": "large_download"
+        },
+        {
+          "description": "Anything is downloaded at all, which may cost on a metered connection.",
+          "type": "string",
+          "const": "metered_network"
+        },
+        {
+          "description": "The licence restricts what the result may be used for.",
+          "type": "string",
+          "const": "restricted_licence"
+        },
+        {
+          "description": "The model has not been run by the project: a build of the knowledge base's candidates,\nwhich a person asked for, by naming it or by picking it on the review. Fire asks for it\nitself, and no policy gives it.",
+          "type": "string",
+          "const": "untested_model"
+        }
+      ]
+    },
+    "ElevationPrompt": {
+      "description": "How the person is asked for an administrator when the helper is started (spec F04,\nD-F04-148; F12, D-F12-64 and D-F12-69). The launcher says it before it starts the program\nthat asks, so a view can tell the person where to look. Fire never sees a password either\nway.",
+      "oneOf": [
+        {
+          "description": "A dialog of the operating system: the elevation prompt on Windows, the session's\nauthentication agent on Linux.",
+          "type": "string",
+          "const": "system"
+        },
+        {
+          "description": "The terminal the process that carries the run was started from: `sudo` on Linux and\nmacOS.",
+          "type": "string",
+          "const": "terminal"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "RebootUntil": {
+      "description": "What a run that waits for a restart waits for (spec F04, D-F04-84, D-F04-140).",
+      "oneOf": [
+        {
+          "description": "The machine has started again.",
+          "type": "string",
+          "const": "boot"
+        },
+        {
+          "description": "The person has signed in again.",
+          "type": "string",
+          "const": "sign_in"
+        }
+      ]
+    },
+    "RestartBy": {
+      "description": "Who restarts a machine a run waits on (spec F19, D-F19-16, `AR-F09-F19-2`).",
+      "oneOf": [
+        {
+          "description": "A person: `--reboot ask` or `later`.",
+          "type": "string",
+          "const": "person"
+        },
+        {
+          "description": "Fire asks the system to restart: `--reboot now`, or a policy whose `reboot` is `self`.",
+          "type": "string",
+          "const": "fire"
+        },
+        {
+          "description": "The controller the machine is attached to, in its own window: `--reboot delegate`.",
+          "type": "string",
+          "const": "controller"
+        }
+      ]
+    },
+    "ResumeHook": {
+      "description": "Whether the resume hook of a run that waits for a restart was set (spec F04, D-F04-84).",
+      "oneOf": [
+        {
+          "description": "It is set: the run is carried on by itself after the restart.",
+          "type": "string",
+          "const": "set"
+        },
+        {
+          "description": "This session has no place a hook runs from: the person opens Fire and carries the run\non.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "No entry in a person's profile: Fire's service carries the run on at the next boot, or\nthe controller that restarts the machine asks for it (spec F19, D-F19-16,\n`AR-F04-F19-1`).",
+          "type": "string",
+          "const": "service"
+        }
+      ]
+    },
+    "RunId": {
+      "type": "string",
+      "pattern": "^run_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "RunState": {
+      "description": "The state of the run's state machine. Written to disk before it takes effect.",
+      "oneOf": [
+        {
+          "description": "First run only: what Fire will do and what leaves the machine.",
+          "type": "string",
+          "const": "WELCOME"
+        },
+        {
+          "description": "Fetch and verify the knowledge base.",
+          "type": "string",
+          "const": "KB_SYNC"
+        },
+        {
+          "description": "The user chooses the brain.",
+          "type": "string",
+          "const": "BRAIN_SELECT"
+        },
+        {
+          "description": "The chosen brain answers one constrained test call.",
+          "type": "string",
+          "const": "BRAIN_CHECK"
+        },
+        {
+          "description": "The full probe of the machine.",
+          "type": "string",
+          "const": "PROBE"
+        },
+        {
+          "description": "Candidates per slot, with fit and estimates.",
+          "type": "string",
+          "const": "FILTER"
+        },
+        {
+          "description": "The user chooses the intent, the slots and the constraints.",
+          "type": "string",
+          "const": "INTENT"
+        },
+        {
+          "description": "One choice per slot.",
+          "type": "string",
+          "const": "PLAN"
+        },
+        {
+          "description": "Hard constraints are checked.",
+          "type": "string",
+          "const": "VALIDATE"
+        },
+        {
+          "description": "The user, or a policy, reviews the plan.",
+          "type": "string",
+          "const": "REVIEW"
+        },
+        {
+          "description": "The steps run in order.",
+          "type": "string",
+          "const": "EXECUTE"
+        },
+        {
+          "description": "The benchmark of what was installed.",
+          "type": "string",
+          "const": "BENCH"
+        },
+        {
+          "description": "The time-boxed tuning search.",
+          "type": "string",
+          "const": "TUNE"
+        },
+        {
+          "description": "The readiness proof per slot.",
+          "type": "string",
+          "const": "VERIFY"
+        },
+        {
+          "description": "The active configuration is written.",
+          "type": "string",
+          "const": "PUBLISH"
+        },
+        {
+          "description": "The run finished.",
+          "type": "string",
+          "const": "DONE"
+        },
+        {
+          "description": "Waiting for a click on a system or disruptive step.",
+          "type": "string",
+          "const": "WAITING_APPROVAL"
+        },
+        {
+          "description": "Waiting for the machine to reboot.",
+          "type": "string",
+          "const": "WAITING_REBOOT"
+        },
+        {
+          "description": "The brain is rate-limited or unreachable.",
+          "type": "string",
+          "const": "PAUSED_BRAIN"
+        },
+        {
+          "description": "Undo records are being replayed.",
+          "type": "string",
+          "const": "ROLLING_BACK"
+        },
+        {
+          "description": "The run failed.",
+          "type": "string",
+          "const": "FAILED"
+        },
+        {
+          "description": "The run was cancelled.",
+          "type": "string",
+          "const": "CANCELLED"
+        }
+      ]
+    },
+    "SafetyClass": {
+      "description": "How risky a step is. A later class is riskier; the classes are ordered.",
+      "oneOf": [
+        {
+          "description": "Reads only.",
+          "type": "string",
+          "const": "S0"
+        },
+        {
+          "description": "Writes only inside Fire's state root and model store.",
+          "type": "string",
+          "const": "S1"
+        },
+        {
+          "description": "A reversible change outside Fire's root but inside the user's profile.",
+          "type": "string",
+          "const": "S2"
+        },
+        {
+          "description": "Needs elevation: drivers, system packages, system services, system settings.",
+          "type": "string",
+          "const": "S3"
+        },
+        {
+          "description": "Disruptive: a reboot, a sign-out, stopping software Fire did not start.",
+          "type": "string",
+          "const": "S4"
+        }
+      ]
+    },
+    "ServiceId": {
+      "type": "string",
+      "pattern": "^svc_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "ServiceState": {
+      "description": "The states of an instance. The list is closed, and so are the moves (spec F10, D-F10-18).",
+      "oneOf": [
+        {
+          "description": "The record exists; nothing has been started.",
+          "type": "string",
+          "const": "registered"
+        },
+        {
+          "description": "A process exists and is not ready.",
+          "type": "string",
+          "const": "starting"
+        },
+        {
+          "description": "Ready and proven; requests may be routed to it.",
+          "type": "string",
+          "const": "ready"
+        },
+        {
+          "description": "Fire is ending it.",
+          "type": "string",
+          "const": "stopping"
+        },
+        {
+          "description": "Ended because Fire was asked to.",
+          "type": "string",
+          "const": "stopped"
+        },
+        {
+          "description": "Ended by itself, or failed to start; the status carries the report.",
+          "type": "string",
+          "const": "exited"
+        },
+        {
+          "description": "Ended by itself more often than its limit allows; not started again until asked.",
+          "type": "string",
+          "const": "degraded"
+        }
+      ]
+    },
+    "StepKind": {
+      "description": "The closed vocabulary of what a recipe step may be. What each kind does is spec F04.",
+      "oneOf": [
+        {
+          "description": "Download one pinned artifact into the store and verify it.",
+          "type": "string",
+          "const": "fetch"
+        },
+        {
+          "description": "Unpack an artifact into a folder under Fire's root.",
+          "type": "string",
+          "const": "unpack"
+        },
+        {
+          "description": "Reference a model file found on the machine, without moving it.",
+          "type": "string",
+          "const": "link"
+        },
+        {
+          "description": "Create a Python environment from a hash-locked list.",
+          "type": "string",
+          "const": "py_env"
+        },
+        {
+          "description": "Run a pinned container image where a runtime already exists.",
+          "type": "string",
+          "const": "container"
+        },
+        {
+          "description": "Run an installed binary with an argument list. Never a shell.",
+          "type": "string",
+          "const": "run"
+        },
+        {
+          "description": "Write a file from a knowledge-base template.",
+          "type": "string",
+          "const": "write_file"
+        },
+        {
+          "description": "Change one typed operating-system setting.",
+          "type": "string",
+          "const": "os_setting"
+        },
+        {
+          "description": "Install pinned packages with the system's package manager.",
+          "type": "string",
+          "const": "pkg"
+        },
+        {
+          "description": "Run a pinned vendor installer.",
+          "type": "string",
+          "const": "installer"
+        },
+        {
+          "description": "Register, start, stop, restart or unregister a service.",
+          "type": "string",
+          "const": "service"
+        },
+        {
+          "description": "Read one fact about the machine and check it.",
+          "type": "string",
+          "const": "probe"
+        },
+        {
+          "description": "Ask a supervised local service over HTTP and check the answer.",
+          "type": "string",
+          "const": "http_check"
+        },
+        {
+          "description": "Run a benchmark profile.",
+          "type": "string",
+          "const": "benchmark"
+        },
+        {
+          "description": "Ask the user a prepared question.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Wait until a condition holds.",
+          "type": "string",
+          "const": "wait"
+        },
+        {
+          "description": "Reboot the machine.",
+          "type": "string",
+          "const": "reboot"
+        }
+      ]
+    },
+    "StepResult": {
+      "description": "How a step, or an undo, ended.",
+      "oneOf": [
+        {
+          "description": "It worked.",
+          "type": "string",
+          "const": "ok"
+        },
+        {
+          "description": "It failed.",
+          "type": "string",
+          "const": "failed"
+        },
+        {
+          "description": "It was not attempted, or — for a step — its effect was already in place. For an undo:\nthe record is irreversible, or it was kept (see [`JournalRecord::is_kept_undo`]).",
+          "type": "string",
+          "const": "skipped"
+        },
+        {
+          "description": "It was cancelled.",
+          "type": "string",
+          "const": "cancelled"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

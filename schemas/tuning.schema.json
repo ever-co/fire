@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tuning",
+  "description": "What a tuning did.",
+  "type": "object",
+  "properties": {
+    "base": {
+      "description": "The configuration the engine was started with before the tuning: the plan's.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "base_value": {
+      "description": "What the base measured before the tuning, in `unit`: the figure a configuration must\nbeat to be kept. Absent: it was not measured, or its measurement did not count.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "budget_seconds": {
+      "description": "The time the tuning was given, in seconds. Absent: none was stated — not by the\ntuning article and not by the policy — and then nothing is tuned.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "engine": {
+      "description": "The engine that was tuned.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "kept": {
+      "description": "The configuration kept, by its position in `rows`. Absent: none was kept, and the\nengine stays as the plan started it.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "metric": {
+      "description": "What each configuration is judged by, by the result row's name of the test (`tg`:\ngeneration, in tokens per second). Higher is better.",
+      "type": "string"
+    },
+    "rows": {
+      "description": "Every configuration tried, in the order it was tried.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/TuningRow"
+      }
+    },
+    "run_id": {
+      "description": "The run.",
+      "$ref": "#/$defs/RunId"
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "status": {
+      "description": "Where the tuning stands, or how it ended.",
+      "$ref": "#/$defs/TuningStatus"
+    },
+    "unit": {
+      "description": "The metric's unit.",
+      "type": "string"
+    },
+    "updated": {
+      "description": "When the document was last replaced.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "why": {
+      "description": "Why that one was kept, or why none was.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "engine",
+    "metric",
+    "unit",
+    "base",
+    "status",
+    "why",
+    "updated"
+  ],
+  "$defs": {
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "LoadSample": {
+      "description": "What the machine was doing over a stated window.\n\nThere is no field that says \"busy\": whether twenty per cent is busy is a threshold, and\nthresholds are knowledge-base data. These are the `load.*` facts a benchmark profile's\n`require` reads.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When the window ended.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "cpu_busy_percent": {
+          "description": "The share of all logical processors' time that was not idle, by every program on the\nmachine, the engine included: per cent, 0 to 100. Absent: the counter could not be\nread, or the window was too short to mean anything.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "cpu_other_percent": {
+          "description": "The same, less the share the named instance's own processes used in that window: per\ncent, 0 to 100, never below nought. Absent: no instance was named, its processor time\ncould not be read, or `cpu_busy_percent` is absent.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "logical_processors": {
+          "description": "How many logical processors the percentages are of.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "memory_available_bytes": {
+          "description": "What the system says a new program could take without pushing others out, in bytes: the\nprobe's own reading. Absent: the system did not give it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "memory_total_bytes": {
+          "description": "System memory installed, in bytes: the probe's own reading. Absent: the system did not\ngive it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "window_ms": {
+          "description": "The length of time the sample covers, in milliseconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "at",
+        "window_ms",
+        "logical_processors"
+      ]
+    },
+    "RunId": {
+      "type": "string",
+      "pattern": "^run_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "TrialOutcome": {
+      "description": "What became of a configuration.",
+      "oneOf": [
+        {
+          "description": "It was measured and is the one kept.",
+          "type": "string",
+          "const": "kept"
+        },
+        {
+          "description": "It was measured and another was better, or its measurement does not count.",
+          "type": "string",
+          "const": "rejected"
+        },
+        {
+          "description": "It did not load or did not verify: it has no value.",
+          "type": "string",
+          "const": "failed"
+        },
+        {
+          "description": "The time box ended while it was being tried.",
+          "type": "string",
+          "const": "cut"
+        }
+      ]
+    },
+    "TuningRow": {
+      "description": "One configuration that was tried.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "Why it failed or was cut, as the code the caller gave. Absent otherwise.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "elapsed_ms": {
+          "description": "How long the trial took, in milliseconds on the tuning's clock.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "knobs": {
+          "description": "The value of every knob.",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "load": {
+          "description": "What the machine was doing while it was measured. Absent: nothing was measured.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LoadSample"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "description": "What became of it.",
+          "$ref": "#/$defs/TrialOutcome"
+        },
+        "position": {
+          "description": "Its position, from nought, in the order tried.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "record_id": {
+          "description": "The benchmark record it was measured in. Absent: none was made.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "require_held": {
+          "description": "Whether the benchmark profile's requirement of the machine held. Absent: nothing was\nmeasured, or it could not be judged. A value measured when it did not hold is kept here\nand can never be the one kept.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "The measured value, in `unit`. Absent: the configuration did not load, did not verify,\nwas cut by the time box before anything was measured, or the engine counted nothing —\nnever nought.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "position",
+        "knobs",
+        "outcome",
+        "elapsed_ms"
+      ]
+    },
+    "TuningStatus": {
+      "description": "Where a tuning stands.",
+      "oneOf": [
+        {
+          "description": "Configurations are being tried.",
+          "type": "string",
+          "const": "RUNNING"
+        },
+        {
+          "description": "Every configuration was tried.",
+          "type": "string",
+          "const": "DONE"
+        },
+        {
+          "description": "The time box ended: what was finished stands.",
+          "type": "string",
+          "const": "BUDGET_ENDED"
+        },
+        {
+          "description": "The last configuration that was measured gained less than the stop rule asks, so the\nrest were not tried.",
+          "type": "string",
+          "const": "STOPPED_NO_GAIN"
+        },
+        {
+          "description": "No time was stated for a tuning: nothing was tuned.",
+          "type": "string",
+          "const": "NO_BUDGET"
+        },
+        {
+          "description": "There was nothing to vary: the release states no knob that can be tried.",
+          "type": "string",
+          "const": "NOTHING_TO_TUNE"
+        },
+        {
+          "description": "The run was cancelled.",
+          "type": "string",
+          "const": "CANCELLED"
+        }
+      ]
+    }
+  }
+}

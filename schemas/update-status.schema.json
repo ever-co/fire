@@ -1,0 +1,598 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UpdateStatus",
+  "description": "`GET /fire/v1/update`: what an update stands at (spec F17, D-F17-46; F14's `AR-F12-F14-9`).",
+  "type": "object",
+  "properties": {
+    "available": {
+      "description": "The newest release verified, and what applies to it.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AvailableRelease"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "channel": {
+      "description": "The channel followed.",
+      "$ref": "#/$defs/Channel"
+    },
+    "checks": {
+      "description": "Whether the server checks by itself (`updates.check`).",
+      "type": "boolean"
+    },
+    "helper": {
+      "description": "The helper, against this release's.",
+      "$ref": "#/$defs/HelperSummary"
+    },
+    "in_progress": {
+      "description": "An update being carried out.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UpdateProgress"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "install": {
+      "description": "How this install was made, and whether it may update itself.",
+      "$ref": "#/$defs/InstallSummary"
+    },
+    "last_check": {
+      "description": "When the last check ended.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "last_error": {
+      "description": "Why the last check failed, when it did.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UpdateFailure"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "last_outcome": {
+      "description": "How the last attempt ended.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UpdateHistoryLine"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mode": {
+      "description": "Who applies a new release.",
+      "$ref": "#/$defs/UpdateMode"
+    },
+    "next_check": {
+      "description": "When the next check is due, when the server checks by itself.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "offers": {
+      "description": "What may be asked now, in this order: `check`, `apply`, `channel`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/UpdateOffer"
+      }
+    },
+    "running": {
+      "description": "The release running now.",
+      "$ref": "#/$defs/RunningRelease"
+    }
+  },
+  "required": [
+    "mode",
+    "channel",
+    "checks",
+    "running",
+    "install",
+    "helper",
+    "offers"
+  ],
+  "$defs": {
+    "AvailableRelease": {
+      "description": "`update/available.json`: the newest release verified, and what applies to it (D-F17-45).",
+      "type": "object",
+      "properties": {
+        "applies": {
+          "description": "What applies to it here.",
+          "$ref": "#/$defs/UpdateApplies"
+        },
+        "channel": {
+          "description": "The channel it is on.",
+          "$ref": "#/$defs/Channel"
+        },
+        "checked_at": {
+          "description": "When it was verified.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "layout_version": {
+          "description": "The layout it writes.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "reason": {
+          "description": "Why, when it is a notice or refused: a reason code of spec F17 §9.6.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema_version": {
+          "description": "Schema major of this document.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 1,
+          "minimum": 0
+        },
+        "sequence": {
+          "description": "Its sequence.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "trust": {
+          "description": "How its documents were trusted.",
+          "$ref": "#/$defs/ReleaseTrust"
+        },
+        "version": {
+          "description": "Its version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel",
+        "sequence",
+        "version",
+        "layout_version",
+        "trust",
+        "checked_at",
+        "applies"
+      ]
+    },
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    },
+    "HelperSummary": {
+      "description": "The helper, against this release's (D-F17-44).",
+      "type": "object",
+      "properties": {
+        "current": {
+          "description": "Whether it is this release's: same digest, or at least the same protocol.",
+          "type": "boolean"
+        },
+        "placed": {
+          "description": "Whether a helper is placed where Fire looks for it.",
+          "type": "boolean"
+        },
+        "protocol": {
+          "description": "The protocol it speaks, when it is placed and answered.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "placed",
+        "current"
+      ]
+    },
+    "InstallMethod": {
+      "description": "How an install was made (D-F17-29).",
+      "oneOf": [
+        {
+          "description": "The one-line installers, or the installer inside a package.",
+          "type": "string",
+          "const": "script"
+        },
+        {
+          "description": "A desktop bundle: the Windows installer, the `.app`, the `AppImage`.",
+          "type": "string",
+          "const": "desktop"
+        },
+        {
+          "description": "A `.deb` or `.rpm`: the package manager owns the files.",
+          "type": "string",
+          "const": "package"
+        },
+        {
+          "description": "Anything else: a program copied by hand, a build from source.",
+          "type": "string",
+          "const": "unmanaged"
+        }
+      ]
+    },
+    "InstallScope": {
+      "description": "Where Fire is installed and whom it runs as.",
+      "oneOf": [
+        {
+          "description": "For the signed-in user, without administrator rights. The default.",
+          "type": "string",
+          "const": "user"
+        },
+        {
+          "description": "For the whole machine, as a service account. Managed nodes and servers.",
+          "type": "string",
+          "const": "system"
+        }
+      ]
+    },
+    "InstallSummary": {
+      "description": "How the install was made, and whether it may update itself.",
+      "type": "object",
+      "properties": {
+        "dir": {
+          "description": "The install's folder, when there is a manifest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "method": {
+          "description": "How it was made.",
+          "$ref": "#/$defs/InstallMethod"
+        },
+        "scope": {
+          "description": "For one person, or for the machine.",
+          "$ref": "#/$defs/InstallScope"
+        },
+        "writable": {
+          "description": "Whether this process may write the install's folder: `false` is notices only.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "method",
+        "scope",
+        "writable"
+      ]
+    },
+    "ReleaseTrust": {
+      "description": "How a release's documents were trusted (D-F17-26).",
+      "oneOf": [
+        {
+          "description": "Signed by a key compiled into this build and trusted for the channel.",
+          "type": "string",
+          "const": "verified"
+        },
+        {
+          "description": "Signed by a key given with `--update-keys`.",
+          "type": "string",
+          "const": "development"
+        },
+        {
+          "description": "Accepted without a valid signature, with `--unsigned`.",
+          "type": "string",
+          "const": "unsigned"
+        }
+      ]
+    },
+    "RunningRelease": {
+      "description": "The release running now.",
+      "type": "object",
+      "properties": {
+        "sequence": {
+          "description": "Its sequence, from the install manifest; absent without one.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "trust": {
+          "description": "How its documents were trusted, from the install manifest.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReleaseTrust"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "description": "Its version, as `fire --version` prints it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version"
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "UpdateApplies": {
+      "description": "What applies to an available release (D-F17-38).",
+      "oneOf": [
+        {
+          "description": "The person decides: nothing is downloaded until they apply it.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "It is applied without asking (`auto_patch`).",
+          "type": "string",
+          "const": "auto"
+        },
+        {
+          "description": "This install cannot update itself: the status says so and gives the command.",
+          "type": "string",
+          "const": "notice"
+        },
+        {
+          "description": "It was refused.",
+          "type": "string",
+          "const": "refused"
+        }
+      ]
+    },
+    "UpdateFailure": {
+      "description": "Why a check or an update failed.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "message": {
+          "description": "A sentence for a person.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "The reason code (spec F17 §9.6).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "message",
+        "at"
+      ]
+    },
+    "UpdateHistoryLine": {
+      "description": "One line of `update/history.jsonl`: one attempt (D-F17-45).",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When it ended.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "channel": {
+          "description": "The channel.",
+          "$ref": "#/$defs/Channel"
+        },
+        "from": {
+          "description": "The version running before.",
+          "type": "string"
+        },
+        "method": {
+          "description": "How the install was made.",
+          "$ref": "#/$defs/InstallMethod"
+        },
+        "outcome": {
+          "description": "How it ended.",
+          "$ref": "#/$defs/UpdateOutcome"
+        },
+        "reason": {
+          "description": "Why, when it did not commit: a reason code.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sequence": {
+          "description": "The release's sequence.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "to": {
+          "description": "The version tried.",
+          "type": "string"
+        },
+        "trust": {
+          "description": "How its documents were trusted.",
+          "$ref": "#/$defs/ReleaseTrust"
+        }
+      },
+      "required": [
+        "at",
+        "from",
+        "to",
+        "sequence",
+        "channel",
+        "trust",
+        "method",
+        "outcome"
+      ]
+    },
+    "UpdateMode": {
+      "description": "Who applies a new release of Fire.",
+      "oneOf": [
+        {
+          "description": "Every update asks first.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Patch releases install by themselves; others ask.",
+          "type": "string",
+          "const": "auto_patch"
+        },
+        {
+          "description": "Only a controller applies a release.",
+          "type": "string",
+          "const": "managed"
+        }
+      ]
+    },
+    "UpdateOffer": {
+      "description": "What a person may ask of the update now.",
+      "oneOf": [
+        {
+          "description": "`POST /fire/v1/update/check`.",
+          "type": "string",
+          "const": "check"
+        },
+        {
+          "description": "`POST /fire/v1/update/apply`.",
+          "type": "string",
+          "const": "apply"
+        },
+        {
+          "description": "`POST /fire/v1/update/channel`.",
+          "type": "string",
+          "const": "channel"
+        }
+      ]
+    },
+    "UpdateOutcome": {
+      "description": "How an update attempt ended.",
+      "oneOf": [
+        {
+          "description": "The new release serves and is kept.",
+          "type": "string",
+          "const": "committed"
+        },
+        {
+          "description": "The new release failed its health check and the one before serves again.",
+          "type": "string",
+          "const": "rolled_back"
+        },
+        {
+          "description": "The new release failed and so did the one before.",
+          "type": "string",
+          "const": "rollback_failed"
+        },
+        {
+          "description": "The release was refused before anything changed.",
+          "type": "string",
+          "const": "refused"
+        },
+        {
+          "description": "The staged program failed its preflight; nothing changed.",
+          "type": "string",
+          "const": "preflight_failed"
+        },
+        {
+          "description": "The attempt was cancelled before the swap.",
+          "type": "string",
+          "const": "cancelled"
+        }
+      ]
+    },
+    "UpdatePhase": {
+      "description": "Where an update stands.",
+      "oneOf": [
+        {
+          "description": "The files are being fetched.",
+          "type": "string",
+          "const": "downloading"
+        },
+        {
+          "description": "The staged program is being run once.",
+          "type": "string",
+          "const": "preflight"
+        },
+        {
+          "description": "The programs are being replaced.",
+          "type": "string",
+          "const": "swapping"
+        },
+        {
+          "description": "The new release runs and is watched.",
+          "type": "string",
+          "const": "probation"
+        },
+        {
+          "description": "The previous release is being put back.",
+          "type": "string",
+          "const": "rolling_back"
+        },
+        {
+          "description": "The programs were replaced and the server started by hand must be restarted.",
+          "type": "string",
+          "const": "restart_needed"
+        }
+      ]
+    },
+    "UpdateProgress": {
+      "description": "An update being carried out.",
+      "type": "object",
+      "properties": {
+        "deadline": {
+          "description": "When the probation ends, during one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "phase": {
+          "description": "Where it stands.",
+          "$ref": "#/$defs/UpdatePhase"
+        },
+        "sequence": {
+          "description": "The release.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "phase",
+        "sequence"
+      ]
+    }
+  }
+}

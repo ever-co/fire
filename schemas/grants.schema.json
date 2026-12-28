@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Grants",
+  "description": "What the user, or a policy, agreed to for one plan. The executor checks every action\nagainst it before the action's first record is written.",
+  "type": "object",
+  "properties": {
+    "approval": {
+      "description": "Who approved the plan, and when. Absent: the plan is not approved, and nothing runs.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Approval"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "consent": {
+      "description": "The consent flags that were given. Empty grants nothing; there is no \"all\".",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ConsentFlag"
+      }
+    },
+    "max_class": {
+      "description": "The highest safety class an action may have.",
+      "$ref": "#/$defs/SafetyClass"
+    }
+  },
+  "required": [
+    "max_class"
+  ],
+  "$defs": {
+    "Approval": {
+      "description": "Who approved a plan.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "by": {
+          "description": "The user, or a policy.",
+          "$ref": "#/$defs/ApprovedBy"
+        },
+        "consent": {
+          "description": "The consent flags given with the approval. A run that is carried on — by a resume hook\ntoo, which gives none — has them (spec F09, D-F09-76).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConsentFlag"
+          }
+        },
+        "max_class": {
+          "description": "The highest class an action of the run may have, as it was granted (spec F09,\nD-F09-76). Absent: S2, which is what every approval written before M4 means.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SafetyClass"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "policy": {
+          "description": "The policy that approved, when `by` is `policy` (spec F19, D-F19-11): the attachment and\nits revision. Written only with `by: policy`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "by",
+        "at"
+      ]
+    },
+    "ApprovalPolicy": {
+      "description": "Which policy approved a plan (spec F19, D-F19-11). Both absent: the person's own settings\n(`policy.risky_steps: auto` with no attachment).",
+      "type": "object",
+      "properties": {
+        "attachment_id": {
+          "description": "The attachment whose policy approved.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttachmentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "description": "Its revision at the approval.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      }
+    },
+    "ApprovedBy": {
+      "description": "Who may approve a plan.",
+      "oneOf": [
+        {
+          "description": "A person approved it in the review.",
+          "type": "string",
+          "const": "user"
+        },
+        {
+          "description": "A policy approved it (managed mode).",
+          "type": "string",
+          "const": "policy"
+        }
+      ]
+    },
+    "AttachmentId": {
+      "type": "string",
+      "pattern": "^att_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "ConsentFlag": {
+      "description": "Something the user must agree to before a variant may run.",
+      "oneOf": [
+        {
+          "description": "A licence has to be accepted before the download.",
+          "type": "string",
+          "const": "licence"
+        },
+        {
+          "description": "The download is larger than the knowledge base's threshold.",
+          "type": "string",
+          "const": "large_download"
+        },
+        {
+          "description": "Anything is downloaded at all, which may cost on a metered connection.",
+          "type": "string",
+          "const": "metered_network"
+        },
+        {
+          "description": "The licence restricts what the result may be used for.",
+          "type": "string",
+          "const": "restricted_licence"
+        },
+        {
+          "description": "The model has not been run by the project: a build of the knowledge base's candidates,\nwhich a person asked for, by naming it or by picking it on the review. Fire asks for it\nitself, and no policy gives it.",
+          "type": "string",
+          "const": "untested_model"
+        }
+      ]
+    },
+    "SafetyClass": {
+      "description": "How risky a step is. A later class is riskier; the classes are ordered.",
+      "oneOf": [
+        {
+          "description": "Reads only.",
+          "type": "string",
+          "const": "S0"
+        },
+        {
+          "description": "Writes only inside Fire's state root and model store.",
+          "type": "string",
+          "const": "S1"
+        },
+        {
+          "description": "A reversible change outside Fire's root but inside the user's profile.",
+          "type": "string",
+          "const": "S2"
+        },
+        {
+          "description": "Needs elevation: drivers, system packages, system services, system settings.",
+          "type": "string",
+          "const": "S3"
+        },
+        {
+          "description": "Disruptive: a reboot, a sign-out, stopping software Fire did not start.",
+          "type": "string",
+          "const": "S4"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

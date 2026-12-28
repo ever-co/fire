@@ -1,0 +1,1 @@
+{"best_device_id":"cpu","family":"cpu","hardware_class":"cpu.s","profile":{"probed":{"depth":"fast"}},"release":53,"rules_version":2,"tags":["hypervisor-host","metered","wsl2-available"],"tier":"s","usable_model_memory_bytes":8951754752,"usable_model_memory_rule":"cpu","warnings":[]}

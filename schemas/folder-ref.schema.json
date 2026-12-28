@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FolderRef",
+  "description": "`store/refs/folders/<id>.json`: which build a laid-out folder is (spec F05, D-F05-34).\n\nIt is written last, once the folder has its place: a folder with no reference is no folder\nof the store's. `id` is the SHA-256 of the build's list — one `<sha256> <path>` line each,\nin the paths' byte order — so two builds with the same files under the same paths are one\nfolder, and the only names a release gives are the paths under it.",
+  "type": "object",
+  "properties": {
+    "artifact": {
+      "description": "The build, by its main pin's id.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "files": {
+      "description": "Every file of the folder, in the paths' byte order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FolderRefFile"
+      }
+    },
+    "id": {
+      "description": "The folder's id, which is also its name.",
+      "$ref": "#/$defs/Sha256Hex"
+    },
+    "model": {
+      "description": "The model the build is of, as the catalog named it when the folder was laid out.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    }
+  },
+  "required": [
+    "id",
+    "model",
+    "artifact",
+    "files"
+  ],
+  "$defs": {
+    "FolderRefFile": {
+      "description": "One file of a laid-out folder (spec F05, D-F05-34).",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "Its size, in bytes: its pin's.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "path": {
+          "description": "Where it lies in the folder, relative to it, with forward slashes.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "The SHA-256 of its bytes: its pin's, and its stored file's name.",
+          "$ref": "#/$defs/Sha256Hex"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

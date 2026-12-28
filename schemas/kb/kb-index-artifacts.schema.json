@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ArtifactsIndex",
+  "description": "`index/artifacts.json`: every pin. The one list a download may come from (spec F03, §1).",
+  "type": "object",
+  "properties": {
+    "index": {
+      "description": "Always `artifacts`.",
+      "$ref": "#/$defs/IndexName"
+    },
+    "items": {
+      "description": "Every pin, sorted by id.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ArtifactEntry"
+      }
+    },
+    "schema": {
+      "description": "The release's schema.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "index",
+    "items"
+  ],
+  "$defs": {
+    "ArtifactEntry": {
+      "description": "One pin and where it lives.",
+      "type": "object",
+      "properties": {
+        "bundle_path": {
+          "description": "For a pin shipped inside the bundle: its path there. Absent for a download.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "group": {
+          "description": "The file of `artifacts/` the pin was written in.",
+          "type": "string"
+        },
+        "pin": {
+          "description": "The pin.",
+          "$ref": "#/$defs/ArtifactPin"
+        }
+      },
+      "required": [
+        "group",
+        "pin"
+      ]
+    },
+    "ArtifactPin": {
+      "description": "One downloadable thing, pinned by size and SHA-256.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "The size in bytes. A download that delivers more is aborted (F05).",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "entries": {
+          "description": "For an archive: how many entries it holds, folders and links included. Absent: not\nstated.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "format": {
+          "description": "What the file is, as the pin states it: an archive format for a pin that is unpacked.\nAbsent: the pin does not state it. It is never guessed from an address or from the\nfile's first bytes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gated": {
+          "description": "Whether the host gates the file behind the user's own account.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "The artifact's id. Recipes name only this.",
+          "type": "string"
+        },
+        "image": {
+          "description": "A container image reference, pinned by digest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kb_file": {
+          "description": "A file shipped in the bundle, named by its repository path.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "What it is.",
+          "$ref": "#/$defs/PinKind"
+        },
+        "licence": {
+          "description": "The licence: an SPDX expression or `custom:<name>`.",
+          "type": "string"
+        },
+        "media": {
+          "description": "For a recording or an image: its length and sample rate, or its size in pixels (the\nknowledge base's K07, D-K07-29; spec F11, `R-F-M6-7`). Absent: not stated.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PinMedia"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requires_acceptance": {
+          "description": "Whether the user has to accept a licence before the download.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "restricted": {
+          "description": "Whether the licence restricts what the result may be used for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "description": "The SHA-256, checked before any use.",
+          "type": "string"
+        },
+        "supply_chain": {
+          "description": "How well the origin is pinned.",
+          "$ref": "#/$defs/SupplyChain"
+        },
+        "unpacked_bytes": {
+          "description": "For an archive: the sum of the sizes of the files it unpacks to, in bytes. Absent: not\nstated, and a reader bounds the unpack by a ratio of its own. Absent is never nought.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "urls": {
+          "description": "Immutable `https` addresses. Exactly one of `urls`, `image` or `kb_file` is present.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "kind",
+        "bytes",
+        "sha256",
+        "licence",
+        "supply_chain"
+      ]
+    },
+    "IndexName": {
+      "description": "One of the fourteen compiled index files of a bundle (spec F03, §3.5).",
+      "oneOf": [
+        {
+          "description": "Every article's frontmatter and its sections.",
+          "type": "string",
+          "const": "articles"
+        },
+        {
+          "description": "Every validated recipe with its computed safety facts.",
+          "type": "string",
+          "const": "recipes"
+        },
+        {
+          "description": "Model families and model entries.",
+          "type": "string",
+          "const": "models"
+        },
+        {
+          "description": "Every artifact pin.",
+          "type": "string",
+          "const": "artifacts"
+        },
+        {
+          "description": "The class rules and the class articles.",
+          "type": "string",
+          "const": "classes"
+        },
+        {
+          "description": "Intents, residency, licences, thresholds and the download hosts.",
+          "type": "string",
+          "const": "policy"
+        },
+        {
+          "description": "Service definitions per engine.",
+          "type": "string",
+          "const": "services"
+        },
+        {
+          "description": "Protocol adapters per engine.",
+          "type": "string",
+          "const": "adapters"
+        },
+        {
+          "description": "Benchmark profiles.",
+          "type": "string",
+          "const": "bench"
+        },
+        {
+          "description": "Where other tools keep models.",
+          "type": "string",
+          "const": "scan"
+        },
+        {
+          "description": "Cloud provider capabilities.",
+          "type": "string",
+          "const": "providers"
+        },
+        {
+          "description": "The setup brain catalogue.",
+          "type": "string",
+          "const": "brains"
+        },
+        {
+          "description": "Agent prompts, questions and reasons.",
+          "type": "string",
+          "const": "prompts"
+        },
+        {
+          "description": "Aggregates over the measured results.",
+          "type": "string",
+          "const": "results"
+        }
+      ]
+    },
+    "PinKind": {
+      "description": "What a downloadable thing is.",
+      "oneOf": [
+        {
+          "description": "An engine archive.",
+          "type": "string",
+          "const": "engine-archive"
+        },
+        {
+          "description": "A runtime archive.",
+          "type": "string",
+          "const": "runtime-archive"
+        },
+        {
+          "description": "A driver installer.",
+          "type": "string",
+          "const": "driver-installer"
+        },
+        {
+          "description": "A model file.",
+          "type": "string",
+          "const": "model-file"
+        },
+        {
+          "description": "A hash-locked list of Python wheels.",
+          "type": "string",
+          "const": "python-lock"
+        },
+        {
+          "description": "A container image, pinned by digest.",
+          "type": "string",
+          "const": "container-image"
+        },
+        {
+          "description": "A tool an engine needs.",
+          "type": "string",
+          "const": "tool"
+        },
+        {
+          "description": "An input for a benchmark profile.",
+          "type": "string",
+          "const": "bench-input"
+        },
+        {
+          "description": "A package repository's signing key.",
+          "type": "string",
+          "const": "repo-key"
+        }
+      ]
+    },
+    "PinMedia": {
+      "description": "What a pin of a recording or an image states of it. At least one member is stated.",
+      "type": "object",
+      "properties": {
+        "height": {
+          "description": "An image's height, in pixels. Absent: not stated.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "sample_rate": {
+          "description": "A recording's sample rate, in hertz. Absent: not stated.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "seconds": {
+          "description": "A recording's length, in seconds. Absent: not stated.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "width": {
+          "description": "An image's width, in pixels. Absent: not stated.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "SupplyChain": {
+      "description": "How well an artifact's origin is pinned. Fire refuses anything weaker than these.",
+      "oneOf": [
+        {
+          "description": "A signed release feed.",
+          "type": "string",
+          "const": "signed-feed"
+        },
+        {
+          "description": "An archive with a published hash.",
+          "type": "string",
+          "const": "hashed-archive"
+        },
+        {
+          "description": "Wheels locked by hash.",
+          "type": "string",
+          "const": "locked-wheels"
+        },
+        {
+          "description": "A container image by digest.",
+          "type": "string",
+          "const": "image-digest"
+        }
+      ]
+    }
+  }
+}

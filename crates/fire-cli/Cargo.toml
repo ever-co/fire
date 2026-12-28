@@ -1,0 +1,101 @@
+[package]
+name = "fire-cli"
+description = "The `fire` binary, also built as `ever-fire`: Ever Fire's command line (spec F15)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+build = "build.rs"
+# Two binaries below: `cargo run -p fire-cli` keeps meaning `fire`.
+default-run = "fire"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "fire"
+path = "src/main.rs"
+
+# The same program under its full name, which `ever fire` starts (spec F15, D-F15-1). Cargo notes
+# that the file belongs to two targets; that is meant. Its unit tests run once, as `fire`'s.
+[[bin]]
+name = "ever-fire"
+path = "src/main.rs"
+test = false
+doc = false
+
+[features]
+default = ["net"]
+# The network transport (spec F03, D-F03-14). On by default; turning it off builds a `fire` that
+# syncs only from `--kb-source`, which is the honest shape for a target that cannot link the TLS
+# stack. All six targets link it today.
+net = ["fire-kb/net"]
+
+[dependencies]
+clap = { workspace = true }
+fire-agent = { workspace = true }
+# The benchmark of `BENCH`: a client of the run's own endpoint, and the writer of its record.
+fire-bench = { workspace = true }
+fire-auth = { workspace = true }
+fire-brain = { workspace = true }
+# The estimator's arithmetic run backwards over a benchmark's row: the coefficients it states
+# (spec F18, D-F18-45; F06, D-F06-91).
+fire-estimate = { workspace = true }
+# `fire serve` owns the supervisor of the engines it serves (spec F12, D-F12-39): the server
+# crate must not be able to start a process, so the thread that does lives in the command.
+# Without the HTTPS client: starting and asking an engine needs the loopback address only.
+fire-engines = { workspace = true }
+# The way to the helper — its launcher, its ledger, the resume hooks — and, for a release
+# trusted for development only, its own checks over a stand-in of the operating system
+# (spec F15, D-F15-30). The helper's binary is not this crate's: Fire never runs elevated.
+fire-helper = { workspace = true }
+fire-kb = { workspace = true, default-features = false }
+# `fire status` asks the server that holds the state root, on the loopback address.
+fire-net = { workspace = true }
+fire-probe = { workspace = true }
+# The executor: `fire setup` carries a plan's actions out and `fire undo` replays their
+# inverses. The model half alone is what `fire plan` needs.
+fire-recipe = { workspace = true, features = ["exec"] }
+# The model endpoint `fire serve` mounts on the server's socket (spec F11, D-F11-4).
+fire-router = { workspace = true }
+fire-server = { workspace = true }
+# `fire share`: the sharing documents, the scrub and the sender (spec F18).
+fire-telemetry = { workspace = true }
+fire-state = { workspace = true }
+# Where a fetch's bytes come from, and what the store holds for an artifact an undo kept.
+fire-store = { workspace = true, features = ["store"] }
+fire-types = { workspace = true }
+# Fire's own releases, the install manifest and the per-user service (spec F17 §9).
+fire-update = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# The controller token of an attachment (spec F19, D-F19-5): drawn from the system's random
+# source, and compared with its digest in constant time.
+getrandom = { workspace = true }
+# The machine key of an attached machine's extra listener (spec F19, D-F19-53).
+ed25519-dalek = { workspace = true }
+base64 = { workspace = true }
+subtle = { workspace = true }
+tempfile = { workspace = true }
+
+[dev-dependencies]
+# The command-line tests build a bundle to sync. A dev-dependency does not change the shipped
+# binary:  never turns this feature on.
+fire-kb = { workspace = true, default-features = false, features = ["test-support"] }
+# The transport's tests open plain `http` on the loopback address, which only a test client does.
+fire-net = { workspace = true, features = ["test-support"] }
+# A real release and recorded machines, for the test that compares what `fire plan` prints with
+# what `fire serve` returns for the same run. The harness is never part of a build of Fire.
+fire-eval = { workspace = true }
+# The checksum of the archive the path test makes for the release it builds.
+flate2 = { workspace = true }
+tar = { workspace = true }
+# The engine `fire serve` starts in its tests: a program of this workspace that listens on the
+# loopback address and is ended through the handle its starter holds. Tests only.
+fire-standin-engine = { workspace = true }
+# `fire share send`'s tests run the stats ingest on a loopback port of their own (spec F18,
+# A-F18-16). A service of this workspace that is never shipped.
+stats-ingest = { path = "../../services/stats-ingest" }

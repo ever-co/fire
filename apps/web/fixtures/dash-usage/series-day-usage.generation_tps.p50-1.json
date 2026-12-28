@@ -1,0 +1,1 @@
+{"key":"model.qwen3-6-35b-a3b","metric":"usage.generation_tps.p50","points":[["2026-11-27T03:29:00.000Z",200.0]],"source":"minute_buckets","step_s":60}

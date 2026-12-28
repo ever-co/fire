@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EndpointErrorDocument",
+  "description": "The body of every answer Fire itself writes on `/v1/*`.",
+  "type": "object",
+  "properties": {
+    "error": {
+      "description": "The failure.",
+      "$ref": "#/$defs/EndpointErrorBody"
+    }
+  },
+  "required": [
+    "error"
+  ],
+  "$defs": {
+    "EndpointErrorBody": {
+      "description": "What went wrong, on the model endpoint: the local API's error body with two more members,\n`type` and `param`, because clients of this shape read those two.\n\nThe four members spec F11 takes from the local API's body — `code`, `exit_code`, `message`\nand `reason` — are here under the same names and with the same meaning, so this document\nparses as that one. That body's `holder_pid` belongs to one class the endpoint never\nanswers with, and is not here.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "The class of the failure: one name, one number.",
+          "type": "string"
+        },
+        "exit_code": {
+          "description": "What a `fire` command that ran into this failure exits with.",
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "message": {
+          "description": "One fixed sentence for a person, built from nothing the client sent.",
+          "type": "string"
+        },
+        "param": {
+          "description": "The field of the request's body the answer is about. Written as `null` when the answer\nis about no field: clients of this shape expect the member to be there.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "The exact cause. Absent: the class has only one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RefusalReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "description": "The kind of failure, as clients of this shape name it.",
+          "$ref": "#/$defs/ErrorType"
+        }
+      },
+      "required": [
+        "code",
+        "exit_code",
+        "message",
+        "type"
+      ]
+    },
+    "ErrorType": {
+      "description": "The `type` clients of this shape read, by the class of the failure.",
+      "oneOf": [
+        {
+          "description": "No key, or one that does not open this plane.",
+          "type": "string",
+          "const": "authentication_error"
+        },
+        {
+          "description": "A key that may not do this.",
+          "type": "string",
+          "const": "permission_error"
+        },
+        {
+          "description": "The request itself cannot be read.",
+          "type": "string",
+          "const": "invalid_request_error"
+        },
+        {
+          "description": "The route or the model is not there.",
+          "type": "string",
+          "const": "not_found_error"
+        },
+        {
+          "description": "No engine can serve the request now.",
+          "type": "string",
+          "const": "service_unavailable_error"
+        }
+      ]
+    },
+    "RefusalReason": {
+      "description": "Why a request to the model endpoint is not served: the `reason` of an error document,\nbeside its class. The list is closed.",
+      "oneOf": [
+        {
+          "description": "The request states no length for its body.",
+          "type": "string",
+          "const": "LENGTH_REQUIRED"
+        },
+        {
+          "description": "The body is larger than the endpoint accepts.",
+          "type": "string",
+          "const": "BODY_TOO_LARGE"
+        },
+        {
+          "description": "The body is not a JSON object.",
+          "type": "string",
+          "const": "BODY_NOT_JSON"
+        },
+        {
+          "description": "The body names no model.",
+          "type": "string",
+          "const": "MODEL_MISSING"
+        },
+        {
+          "description": "A path this build does not serve, or one the engine's adapter does not list.",
+          "type": "string",
+          "const": "ROUTE_NOT_SERVED"
+        },
+        {
+          "description": "The model named is not a slot's model.",
+          "type": "string",
+          "const": "MODEL_NOT_CONFIGURED"
+        },
+        {
+          "description": "Nothing is set up.",
+          "type": "string",
+          "const": "NOT_CONFIGURED"
+        },
+        {
+          "description": "The instance is registered or stopped.",
+          "type": "string",
+          "const": "NOT_RUNNING"
+        },
+        {
+          "description": "The instance is loading.",
+          "type": "string",
+          "const": "STARTING"
+        },
+        {
+          "description": "It ended by itself and its restart is pending.",
+          "type": "string",
+          "const": "RESTARTING"
+        },
+        {
+          "description": "It ended by itself too often and is not started again.",
+          "type": "string",
+          "const": "DEGRADED"
+        },
+        {
+          "description": "Every sequence is busy and the wait is full or over.",
+          "type": "string",
+          "const": "QUEUE_FULL"
+        },
+        {
+          "description": "The engine closed before it answered.",
+          "type": "string",
+          "const": "UPSTREAM_CLOSED"
+        },
+        {
+          "description": "The engine sent nothing in time.",
+          "type": "string",
+          "const": "UPSTREAM_TIMEOUT"
+        },
+        {
+          "description": "The engine's adapter is a shape this build does not carry out.",
+          "type": "string",
+          "const": "ADAPTER_NOT_BUILT"
+        },
+        {
+          "description": "Two places of the release disagree about the engine's adapter.",
+          "type": "string",
+          "const": "ADAPTER_CONFLICT"
+        },
+        {
+          "description": "The model is configured, and its slot is not the route's or its engine's adapter does\nnot list the route. 404, `not_found`.",
+          "type": "string",
+          "const": "MODEL_DOES_NOT_SERVE_ROUTE"
+        },
+        {
+          "description": "No job of that id for this key: never made, made with another key, or removed. 404,\n`not_found`.",
+          "type": "string",
+          "const": "JOB_NOT_FOUND"
+        },
+        {
+          "description": "The content of a job that has not finished. 409, `conflict`, with a `Retry-After`.",
+          "type": "string",
+          "const": "JOB_NOT_DONE"
+        },
+        {
+          "description": "A form route's body is not `multipart/form-data` with a boundary. 415, `bad_request`.",
+          "type": "string",
+          "const": "MEDIA_TYPE_NOT_ALLOWED"
+        },
+        {
+          "description": "The form cannot be read inside its bounds. 400, `bad_request`.",
+          "type": "string",
+          "const": "MULTIPART_INVALID"
+        },
+        {
+          "description": "A field asks for something Fire does not offer on this route; `param` names it. 400,\n`bad_request`.",
+          "type": "string",
+          "const": "FIELD_NOT_SUPPORTED"
+        },
+        {
+          "description": "A conversion the adapter asks for cannot read this file's format. 415, `bad_request`.",
+          "type": "string",
+          "const": "MEDIA_FORMAT_NOT_SUPPORTED"
+        },
+        {
+          "description": "The file is not what its own header says. 400, `bad_request`.",
+          "type": "string",
+          "const": "MEDIA_NOT_DECODABLE"
+        },
+        {
+          "description": "Decoded, the file would pass a bound of length or of size. 413, `bad_request`.",
+          "type": "string",
+          "const": "MEDIA_TOO_LARGE"
+        },
+        {
+          "description": "An on-demand model was not ready within the wait for its load. 503,\n`engine_unavailable`, with a `Retry-After`.",
+          "type": "string",
+          "const": "LOADING"
+        },
+        {
+          "description": "An on-demand model's start failed; the start's own code is in the administrator's view.\n503, `engine_unavailable`.",
+          "type": "string",
+          "const": "LOAD_FAILED"
+        },
+        {
+          "description": "The model cannot be loaded now, because what would have to be unloaded is busy. 503,\n`overloaded`, with a `Retry-After`.",
+          "type": "string",
+          "const": "NO_ROOM"
+        },
+        {
+          "description": "The model cannot be loaded even with every idle on-demand model unloaded. 503,\n`engine_unavailable`.",
+          "type": "string",
+          "const": "MEMORY_NOT_AVAILABLE"
+        },
+        {
+          "description": "A realtime model already holds as many sessions as its adapter allows. 503,\n`overloaded`, with a `Retry-After`.",
+          "type": "string",
+          "const": "TOO_MANY_SESSIONS"
+        },
+        {
+          "description": "Under `rewrite`, or for a job, the engine's answer is not what the adapter says it is.\n502, `engine_unavailable`.",
+          "type": "string",
+          "const": "UPSTREAM_INVALID"
+        },
+        {
+          "description": "The adapter's kind is built and its statement cannot be used: a map, a workflow or a job\ndescription this build cannot read, or one that is missing. 503, `engine_unavailable`.",
+          "type": "string",
+          "const": "ADAPTER_INVALID"
+        }
+      ]
+    }
+  }
+}

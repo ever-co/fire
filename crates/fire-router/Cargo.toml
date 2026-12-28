@@ -1,0 +1,45 @@
+[package]
+name = "fire-router"
+description = "The model endpoint: data-plane keys, the three routes, forwarding to a supervised engine, and honest answers when none can serve. A library with no listener (spec F11)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# A library with no listener, no process and no engine (D-F11-25). It does not depend on the
+# crate that starts programs: it reaches an instance through its own trait. The list is
+# closed, and the discipline test reads it.
+[dependencies]
+fire-types = { workspace = true }
+# `keys.json`, the lock, and the type of a secret.
+fire-state = { workspace = true }
+# The loopback client, and nothing else of the crate: named by path so that its HTTPS client
+# stays off here. The router has no other way to open a connection (D-F11-17).
+fire-net = { path = "../fire-net", default-features = false }
+# A key's bits.
+getrandom = { workspace = true }
+serde = { workspace = true }
+# Fire's own documents, and the copy of a body two fields are read from. Never applied to a
+# body that is forwarded (D-F11-14, D-F11-15).
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+# The media helpers' decoders, in `media.rs` alone (D-F11-46): WAV, FLAC, MP3, Ogg Vorbis, and
+# PNG, JPEG, WebP, GIF and BMP. Pure Rust, permissive.
+claxon = { workspace = true }
+hound = { workspace = true }
+image = { workspace = true }
+lewton = { workspace = true }
+# The pages of an Ogg file, which `lewton` reads through the same package (D-F11-121).
+ogg = { workspace = true }
+nanomp3 = { workspace = true }
+
+[dev-dependencies]
+fire-standin-engine = { workspace = true }
+tempfile = { workspace = true }

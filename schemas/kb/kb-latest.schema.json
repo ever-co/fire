@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LatestPointer",
+  "description": "`latest.json`: which release is newest on a channel.\n\nIt carries **no trust**. Fire uses it to learn which release to fetch and then verifies that\nrelease from its manifest alone; `manifest_sha256` only lets Fire notice a mismatched asset\nset early (spec F03, D-F03-14).",
+  "type": "object",
+  "properties": {
+    "bundle": {
+      "description": "The archive's asset name.",
+      "type": "string"
+    },
+    "channel": {
+      "description": "The channel.",
+      "$ref": "#/$defs/Channel"
+    },
+    "created": {
+      "description": "When the release was compiled.",
+      "$ref": "#/$defs/KbTimestamp"
+    },
+    "expires": {
+      "description": "When the release expires.",
+      "$ref": "#/$defs/KbTimestamp"
+    },
+    "major": {
+      "description": "The schema major the release belongs to.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "manifest": {
+      "description": "The manifest's asset name. Always `manifest.json`.",
+      "type": "string"
+    },
+    "manifest_sha256": {
+      "description": "The manifest's SHA-256, cross-checked after the manifest is fetched.",
+      "$ref": "#/$defs/Sha256Hex"
+    },
+    "release": {
+      "description": "The newest release number on the channel.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "schema": {
+      "description": "The schema of this pointer: `ever-fire/latest@1`.",
+      "type": "string"
+    },
+    "signature": {
+      "description": "The signature's asset name. Always `manifest.json.minisig`.",
+      "type": "string"
+    },
+    "tag": {
+      "description": "The release tag the assets live under: `kb-<major>-<channel>-<release>`.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "major",
+    "channel",
+    "release",
+    "tag",
+    "bundle",
+    "manifest",
+    "signature",
+    "manifest_sha256",
+    "created",
+    "expires"
+  ],
+  "$defs": {
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    },
+    "KbTimestamp": {
+      "description": "UTC, RFC 3339, whole seconds, `Z` suffix, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

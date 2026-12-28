@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModelCard",
+  "description": "One entry of the list of models.",
+  "type": "object",
+  "properties": {
+    "created": {
+      "description": "When the configuration that holds the model was published, in seconds since\n1970-01-01 UTC, as clients of this shape expect.",
+      "type": "integer",
+      "format": "int64"
+    },
+    "fire": {
+      "description": "What Fire adds.",
+      "$ref": "#/$defs/ModelCardFire"
+    },
+    "id": {
+      "description": "The model's id: the knowledge base's, and the name a client sends as `model`.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "object": {
+      "description": "Always `model`.",
+      "$ref": "#/$defs/ModelObject"
+    },
+    "owned_by": {
+      "description": "Who the list says the model belongs to: one fixed word of the router's.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "object",
+    "created",
+    "owned_by",
+    "fire"
+  ],
+  "$defs": {
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "ModelCardFire": {
+      "description": "Fire's own part of a model card.",
+      "type": "object",
+      "properties": {
+        "context": {
+          "description": "The context the engine was started with, in tokens. Absent: the slot has no context.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "residency": {
+          "description": "Whether it stays loaded. Absent: the card does not say, as no card before M6 did.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResidencyMode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "routes": {
+          "description": "The routes this model serves here: those of its slot that its engine's adapter lists\n(spec F11, D-F11-39, D-F11-57). Empty: the card does not say, as no card before M6 did.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Route"
+          }
+        },
+        "sequences": {
+          "description": "How many sequences the engine was started to serve at once.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "slot": {
+          "description": "The slot the model is configured for.",
+          "type": "string"
+        },
+        "state": {
+          "description": "Whether it can be asked now.",
+          "$ref": "#/$defs/ModelState"
+        }
+      },
+      "required": [
+        "slot",
+        "state",
+        "sequences"
+      ]
+    },
+    "ModelObject": {
+      "description": "The word clients of this shape expect in a model card's `object`.",
+      "oneOf": [
+        {
+          "description": "A model.",
+          "type": "string",
+          "const": "model"
+        }
+      ]
+    },
+    "ModelState": {
+      "description": "What a client needs to know of a configured model. Why a model is `unavailable` is in the\n`reason` of the answer a request for it gets.",
+      "oneOf": [
+        {
+          "description": "Its instance is ready: a request is forwarded.",
+          "type": "string",
+          "const": "ready"
+        },
+        {
+          "description": "Its instance is loading or being started again.",
+          "type": "string",
+          "const": "starting"
+        },
+        {
+          "description": "Its instance is not running and will not come by itself.",
+          "type": "string",
+          "const": "unavailable"
+        },
+        {
+          "description": "It is loaded on demand and is not loaded now: a request loads it, and waits for it\n(spec F11, D-F11-54, D-F11-57).",
+          "type": "string",
+          "const": "cold"
+        }
+      ]
+    },
+    "ResidencyMode": {
+      "description": "Whether a configured model stays loaded (spec F11, D-F11-51).",
+      "oneOf": [
+        {
+          "description": "Started with the server and never unloaded by the residency manager.",
+          "type": "string",
+          "const": "resident"
+        },
+        {
+          "description": "Loaded by the first request for it, unloaded when idle or to make room.",
+          "type": "string",
+          "const": "on_demand"
+        }
+      ]
+    },
+    "Route": {
+      "description": "A route of the model endpoint, as the knowledge base names it.",
+      "oneOf": [
+        {
+          "description": "Chat completions.",
+          "type": "string",
+          "const": "chat"
+        },
+        {
+          "description": "Text completions.",
+          "type": "string",
+          "const": "completions"
+        },
+        {
+          "description": "Responses.",
+          "type": "string",
+          "const": "responses"
+        },
+        {
+          "description": "Messages.",
+          "type": "string",
+          "const": "messages"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "audio_transcriptions"
+        },
+        {
+          "description": "Speech to translated text.",
+          "type": "string",
+          "const": "audio_translations"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "audio_speech"
+        },
+        {
+          "description": "Images from text.",
+          "type": "string",
+          "const": "images_generations"
+        },
+        {
+          "description": "Images edited.",
+          "type": "string",
+          "const": "images_edits"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "videos"
+        },
+        {
+          "description": "A realtime session.",
+          "type": "string",
+          "const": "realtime"
+        },
+        {
+          "description": "The list of models.",
+          "type": "string",
+          "const": "models"
+        }
+      ]
+    }
+  }
+}

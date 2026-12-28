@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ActiveConfig",
+  "description": "`active.json`: what is configured now. Written atomically when a run publishes; its inverse\nrestores what was there. **The file absent means nothing is set up**; it is never written\nwith an empty list to say so.",
+  "type": "object",
+  "properties": {
+    "at": {
+      "description": "When it was published.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "devices": {
+      "description": "The memory the plan may use on each device it used, its headroom already taken off: the\nresidency manager's budget (spec F11, D-F11-52). Empty, as in every file published\nbefore M6: there is no budget, and nothing is loaded on demand.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DeviceBudget"
+      }
+    },
+    "kb_release": {
+      "description": "The knowledge-base release the run planned against.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "machine_id": {
+      "description": "The machine.",
+      "$ref": "#/$defs/MachineId"
+    },
+    "residency": {
+      "description": "How on-demand models are let go (spec F09, D-F09-100; F11, D-F11-51). Absent: nothing\nis unloaded for being idle — every file published before M6 reads so.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ActiveResidency"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "run_id": {
+      "description": "The run that published this configuration.",
+      "$ref": "#/$defs/RunId"
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "slots": {
+      "description": "One entry per slot that is set up.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ActiveSlot"
+      }
+    }
+  },
+  "required": [
+    "machine_id",
+    "run_id",
+    "kb_release",
+    "at",
+    "slots"
+  ],
+  "$defs": {
+    "ActiveResidency": {
+      "description": "`active.json`'s `residency`: what the plan's residency rule said of idle models.",
+      "type": "object",
+      "properties": {
+        "idle_unload_s": {
+          "description": "Seconds without a use after which an on-demand model is unloaded. Absent: none is\nunloaded for being idle.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      }
+    },
+    "ActiveSlot": {
+      "description": "One configured slot.",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The model file, by its pin's id.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "context": {
+          "description": "The context the engine was started with, in tokens. Absent: the slot has no context.\nAbsent is never nought.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "engine": {
+          "description": "The engine.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "knobs": {
+          "description": "The knobs a tuning of the run varied, each with the value the instance's record holds\nand the engine is started with: the configuration the tuning kept, or the plan's own\nwhen it kept none (spec F06, D-F06-41). Empty: the run tuned nothing, and the engine\nis started as its plan says.",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "model": {
+          "description": "The model, by the knowledge base's id. It is the one name a client sends as `model`.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "resident": {
+          "description": "Whether the slot's instance is started with the server and kept loaded. `false` is\nstated and means it is loaded on demand.",
+          "type": "boolean"
+        },
+        "sequences": {
+          "description": "How many sequences the engine was started to serve at once. At least 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "service_id": {
+          "description": "The service **instance** that serves it. Never a definition's slug.",
+          "$ref": "#/$defs/ServiceId"
+        },
+        "slot": {
+          "description": "The slot, as the knowledge base names it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "slot",
+        "engine",
+        "model",
+        "artifact",
+        "service_id",
+        "sequences",
+        "resident"
+      ]
+    },
+    "DeviceBudget": {
+      "description": "The budget of one device: what the plan was allowed to use there, less its headroom.",
+      "type": "object",
+      "properties": {
+        "budget_bytes": {
+          "description": "The bytes the plan's slots may hold there together.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "device": {
+          "description": "The device: [`crate::RAM_DEVICE`], or a card's stable id in the machine profile.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "device",
+        "budget_bytes"
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "MachineId": {
+      "type": "string",
+      "pattern": "^mch_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "RunId": {
+      "type": "string",
+      "pattern": "^run_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "ServiceId": {
+      "type": "string",
+      "pattern": "^svc_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

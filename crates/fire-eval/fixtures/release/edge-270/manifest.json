@@ -1,0 +1,243 @@
+{
+  "artifacts_index": {
+    "path": "index/artifacts.json",
+    "sha256": "6e1a8e432e59236efe635092fd6eb978d08deda914bea8b058951630dd7dbed2"
+  },
+  "bundle": {
+    "bytes": 713800,
+    "name": "kb-1-edge-270.tar.zst",
+    "sha256": "2418835c3ffa05f666c85d4e84cfe924db41153c76d58eee53de65057fda264b",
+    "unpacked_bytes": 1588357
+  },
+  "candidates": {
+    "archives": [
+      {
+        "bytes": 19320220,
+        "from": "00",
+        "name": "kb-1-edge-270-candidates.tar.zst",
+        "sha256": "ebebe0696610a05a76f86dbef489f2bdc5e81e623572212418254728e8051c4a",
+        "to": "ff",
+        "unpacked_bytes": 63362721
+      }
+    ],
+    "builds": 245625,
+    "claim": "Licence claimed by whoever uploaded this conversion; not checked; the original model's licence may be stricter.",
+    "count": 49759,
+    "read": "2026-12-13",
+    "schema": "ever-fire/candidates@1",
+    "url": "https://huggingface.co/{repo}/resolve/{revision}/{file}"
+  },
+  "channel": "edge",
+  "created": "2026-12-16T05:27:31Z",
+  "expires": "2026-12-30T05:27:31Z",
+  "files": [
+    {
+      "bytes": 2410,
+      "path": "files/bench/clips/image-512.png",
+      "sha256": "adccb059d7517f9053b6bdcd6046fec466836372c16b33a65f8822841b7dc1bd"
+    },
+    {
+      "bytes": 96044,
+      "path": "files/bench/clips/speech-en-3s.wav",
+      "sha256": "ffd9168b09c83013fcd39568b99f262966d82847c446766b5492c66a814156c2"
+    },
+    {
+      "bytes": 352044,
+      "path": "files/bench/clips/speech-en.wav",
+      "sha256": "faaa95053e88aaead247659b606ca0cb48e1d591934a7ed2d073c29d76cb4eef"
+    },
+    {
+      "bytes": 213,
+      "path": "files/bench/prompts/embeddings-default.txt",
+      "sha256": "27d870777222dcbdb1c763f2f16318f5cdb0caf22d17ff9e5ac0bda59c673d3c"
+    },
+    {
+      "bytes": 54,
+      "path": "files/bench/prompts/image-default.txt",
+      "sha256": "fe600b741334f5db9eab24f091a31807786d4e6e034ae4e42718269dfc1bdcf3"
+    },
+    {
+      "bytes": 2925,
+      "path": "files/bench/prompts/text-default.txt",
+      "sha256": "d68b512bb0dc1899cc648594862494723791243aef86e29dd96526a1ebf2f227"
+    },
+    {
+      "bytes": 58,
+      "path": "files/bench/prompts/tts-default.txt",
+      "sha256": "24d43e4e832036935600055dd9e0c4eb154f74fa2a370c85800e24a70730217a"
+    },
+    {
+      "bytes": 987,
+      "path": "files/brains/live.json",
+      "sha256": "2cb12e9e82062f67dc97d086d7093e2b55d31a12f3a89eaecf336513bf1182f0"
+    },
+    {
+      "bytes": 143,
+      "path": "files/engines/llama-cpp/proof/capital.json",
+      "sha256": "9523096ae9859708918c475440924ecb25b79a1578ad4f472c73b90ebdb5493f"
+    },
+    {
+      "bytes": 20,
+      "path": "files/engines/llama-cpp/proof/embed.json",
+      "sha256": "d25ce60f61f6fae38f69ef216e1bf28294759af8f703cc16e189c07904e98c44"
+    },
+    {
+      "bytes": 116,
+      "path": "files/engines/llama-cpp/proof/one-turn.json",
+      "sha256": "3b54e675f69eb3da9b71ee15ff3a65648708b91f163a2c30d01d64ebf0209f0a"
+    },
+    {
+      "bytes": 56,
+      "path": "files/engines/llama-cpp/proof/speech.json",
+      "sha256": "757ee51634aca174e464bdc5350f7f20f27c58d5b90652626f1c85a6c1454d45"
+    },
+    {
+      "bytes": 439,
+      "path": "files/engines/llama-cpp/proof/tool-call.json",
+      "sha256": "67b8cbbd77049e8b41a4a5a3684e0b059f9bf7f18f5bd313c37b082d88eb3455"
+    },
+    {
+      "bytes": 713,
+      "path": "files/engines/llama-cpp/proof/tool-result.json",
+      "sha256": "57bdd65eac4c97ef1af3422789ac71966e100896b1fa45d655677b0294fb2dfc"
+    },
+    {
+      "bytes": 116,
+      "path": "files/engines/sglang/proof/one-turn.json",
+      "sha256": "3b54e675f69eb3da9b71ee15ff3a65648708b91f163a2c30d01d64ebf0209f0a"
+    },
+    {
+      "bytes": 97,
+      "path": "files/engines/stable-diffusion-cpp/proof/edit-256.txt",
+      "sha256": "488aedfa4dc2c4b2f4e3c1b61163ee8e1253b53a1a1015d96e4ef595b18dc2dd"
+    },
+    {
+      "bytes": 156,
+      "path": "files/engines/stable-diffusion-cpp/proof/image-256.json",
+      "sha256": "cfb6716dfb034fa06e57e7b565f90cb957f31714a37b3d51f269b8b322ad51e2"
+    },
+    {
+      "bytes": 20,
+      "path": "files/engines/tei/proof/embed.json",
+      "sha256": "d25ce60f61f6fae38f69ef216e1bf28294759af8f703cc16e189c07904e98c44"
+    },
+    {
+      "bytes": 116,
+      "path": "files/engines/tensorfold/proof/one-turn.json",
+      "sha256": "3b54e675f69eb3da9b71ee15ff3a65648708b91f163a2c30d01d64ebf0209f0a"
+    },
+    {
+      "bytes": 116,
+      "path": "files/engines/vllm/proof/one-turn.json",
+      "sha256": "3b54e675f69eb3da9b71ee15ff3a65648708b91f163a2c30d01d64ebf0209f0a"
+    },
+    {
+      "bytes": 1784,
+      "path": "index/adapters.json",
+      "sha256": "46471ae6f53740321ba0c5db02146f05f5d6b85f0ebc160552f6c085df05ccbf"
+    },
+    {
+      "bytes": 545245,
+      "path": "index/articles.json",
+      "sha256": "0b2b84d493031fde14c65893292832d37f19acc7d736ec8a23f1db562bceb029"
+    },
+    {
+      "bytes": 85227,
+      "path": "index/artifacts.json",
+      "sha256": "6e1a8e432e59236efe635092fd6eb978d08deda914bea8b058951630dd7dbed2"
+    },
+    {
+      "bytes": 2757,
+      "path": "index/bench.json",
+      "sha256": "286408e0d7784344d8aa4a2cb11ba181bd2a29233fe9e23059ecf903f327acab"
+    },
+    {
+      "bytes": 3570,
+      "path": "index/brains.json",
+      "sha256": "aa3c83b8466f5cffc153cb44545b65c274299d6adc30b28ac3bd651caa4bd283"
+    },
+    {
+      "bytes": 63941,
+      "path": "index/classes.json",
+      "sha256": "f56768d18ffcf4879ba87adf8949400d1d41f8a539b09ae9372995f9c4394304"
+    },
+    {
+      "bytes": 51308,
+      "path": "index/models.json",
+      "sha256": "60fb08d38aa9265a2e721f6ed7c4a4730c6f319522de567f7736e93986f994e6"
+    },
+    {
+      "bytes": 13858,
+      "path": "index/policy.json",
+      "sha256": "8475f5668d7c9a0e6f07d406bba9f45be84aecd08a9d853080113ba74f1e47cb"
+    },
+    {
+      "bytes": 12367,
+      "path": "index/prompts.json",
+      "sha256": "6d3eb7d8008b74bf5b1954c996b0b69c9c546666f12b5ee5cef7e72eb342b606"
+    },
+    {
+      "bytes": 2125,
+      "path": "index/providers.json",
+      "sha256": "a08fe693a0fb119585940ab0b6fc5abc87c868ecc6c9cd3039f0851c403b31b6"
+    },
+    {
+      "bytes": 286220,
+      "path": "index/recipes.json",
+      "sha256": "949546e4bcaed1ba45f9129690bce17cb4ac14a81185d747b0beaf1e21fed2f5"
+    },
+    {
+      "bytes": 36705,
+      "path": "index/results.json",
+      "sha256": "f0e963cf4993d79e9d728726f27211f6d2f2e0ad8a81e874af8c974b52ae9de3"
+    },
+    {
+      "bytes": 8716,
+      "path": "index/scan.json",
+      "sha256": "4210c80c8e9da0632de1fce94473c6c8b3aa6f159f479e3932784064243c2187"
+    },
+    {
+      "bytes": 17691,
+      "path": "index/services.json",
+      "sha256": "3c228e48a5887e8e35d33b71f006dfb8071ad1bb64d70fb805c367a82e5b19e8"
+    }
+  ],
+  "hosts": [
+    "ap-southeast-1.aws.cdn.hf.co",
+    "asia-southeast1.us.gcp.cdn.hf.co",
+    "aws.cdn.hf.co",
+    "cdn-lfs-eu-1.hf.co",
+    "cdn-lfs-us-1.hf.co",
+    "cdn-lfs.hf.co",
+    "docker.io",
+    "download.visualstudio.microsoft.com",
+    "eu-west-3.aws.cdn.hf.co",
+    "europe-west4.us.gcp.cdn.hf.co",
+    "ghcr.io",
+    "github.com",
+    "huggingface.co",
+    "release-assets.githubusercontent.com",
+    "transfer.xethub-eu.hf.co",
+    "transfer.xethub.hf.co",
+    "us-central1.us.gcp.cdn.hf.co",
+    "us-east-1.aws.cdn.hf.co",
+    "us-east1.us.gcp.cdn.hf.co",
+    "us-west-2.aws.cdn.hf.co",
+    "us-west4.us.gcp.cdn.hf.co",
+    "us.aws.cdn.hf.co",
+    "us.gcp.cdn.hf.co"
+  ],
+  "keys": {
+    "next": []
+  },
+  "min_fire_version": "0.3.0",
+  "release": 270,
+  "schema": "ever-fire/kb@1",
+  "signatures": {
+    "policy": "dev-or-maintainer-and-ci"
+  },
+  "source": {
+    "commit": "698fa53a215aa4d37033f9ae3dda2a445998cb3a",
+    "repo": "ever-co/fire-kb"
+  }
+}

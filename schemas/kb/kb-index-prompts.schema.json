@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PromptsIndex",
+  "description": "`index/prompts.json`: the agent's prompts, questions and reasons (F09).",
+  "type": "object",
+  "properties": {
+    "index": {
+      "description": "Always `prompts`.",
+      "$ref": "#/$defs/IndexName"
+    },
+    "prompts": {
+      "description": "Every prompt template, sorted by id.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PromptEntry"
+      }
+    },
+    "questions": {
+      "description": "The prepared questions.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "reasons": {
+      "description": "The prepared reasons.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "schema": {
+      "description": "The release's schema.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "index",
+    "prompts",
+    "questions",
+    "reasons"
+  ],
+  "$defs": {
+    "IndexName": {
+      "description": "One of the fourteen compiled index files of a bundle (spec F03, §3.5).",
+      "oneOf": [
+        {
+          "description": "Every article's frontmatter and its sections.",
+          "type": "string",
+          "const": "articles"
+        },
+        {
+          "description": "Every validated recipe with its computed safety facts.",
+          "type": "string",
+          "const": "recipes"
+        },
+        {
+          "description": "Model families and model entries.",
+          "type": "string",
+          "const": "models"
+        },
+        {
+          "description": "Every artifact pin.",
+          "type": "string",
+          "const": "artifacts"
+        },
+        {
+          "description": "The class rules and the class articles.",
+          "type": "string",
+          "const": "classes"
+        },
+        {
+          "description": "Intents, residency, licences, thresholds and the download hosts.",
+          "type": "string",
+          "const": "policy"
+        },
+        {
+          "description": "Service definitions per engine.",
+          "type": "string",
+          "const": "services"
+        },
+        {
+          "description": "Protocol adapters per engine.",
+          "type": "string",
+          "const": "adapters"
+        },
+        {
+          "description": "Benchmark profiles.",
+          "type": "string",
+          "const": "bench"
+        },
+        {
+          "description": "Where other tools keep models.",
+          "type": "string",
+          "const": "scan"
+        },
+        {
+          "description": "Cloud provider capabilities.",
+          "type": "string",
+          "const": "providers"
+        },
+        {
+          "description": "The setup brain catalogue.",
+          "type": "string",
+          "const": "brains"
+        },
+        {
+          "description": "Agent prompts, questions and reasons.",
+          "type": "string",
+          "const": "prompts"
+        },
+        {
+          "description": "Aggregates over the measured results.",
+          "type": "string",
+          "const": "results"
+        }
+      ]
+    },
+    "PromptEntry": {
+      "description": "One prompt template.",
+      "type": "object",
+      "properties": {
+        "meta": {
+          "description": "The template's frontmatter: its id, the state it serves, its placeholders (F09).",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "text": {
+          "description": "The template text.",
+          "type": "string"
+        },
+        "tokens": {
+          "description": "Its token count, as `chars-div-4`.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "meta",
+        "text",
+        "tokens"
+      ]
+    }
+  }
+}

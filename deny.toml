@@ -1,0 +1,88 @@
+# Licence and supply-chain policy (AGENTS.md rule 9, spec F17).
+#
+# Ever Fire is Apache-2.0. Every dependency must be under a permissive licence, so that nothing
+# changes what a user of an Apache-2.0 project may do. This file makes that a gate in CI rather
+# than an intention.
+
+[graph]
+all-features = true
+
+[licenses]
+# The allow-list IS the policy. Anything not named here fails the build: a new dependency under
+# an unreviewed licence should stop the line.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    # Public-domain-equivalent dedication.
+    "Unlicense",
+]
+confidence-threshold = 0.9
+
+# Our own crates are Apache-2.0 and carry `publish = false`, so this skips exactly them and
+# nothing else.
+private = { ignore = true }
+
+# Per-crate exceptions go here, one crate each, with the reason. Adding a licence to the
+# allow-list above would grant it to every future dependency, silently.
+#
+# [[licenses.exceptions]]
+# name = "some-crate"
+# allow = ["Some-Licence"]
+
+# MIT-0 is MIT without the notice requirement: public-domain equivalent, fewer obligations than
+# MIT. The crate reaches Fire only through the URI parser of the JSON Schema validator's reference
+# resolver (`jsonschema` → `referencing` → `fluent-uri`), a dependency of fire-probe's tests and of
+# no binary Fire ships (spec F05; F02, A-F02-1). The knowledge base's tools carry the
+# same exception for the same crate.
+[[licenses.exceptions]]
+name = "borrow-or-share"
+allow = ["MIT-0"]
+
+# The root certificates the TLS stack trusts, compiled into the binary rather than read from the
+# machine (spec F03, D-F03-14). The crate is a dataset and not code — it is the public root
+# programme's list, regenerated as the programme changes — so it carries a data licence rather
+# than a software one. It is permissive: it allows use and redistribution, in source and in
+# binaries, and asks only that the disclaimers travel with it. The exception is for this crate
+# alone, because a data licence is the wrong shape for anything we would link as code.
+[[licenses.exceptions]]
+name = "webpki-roots"
+allow = ["CDLA-Permissive-2.0"]
+
+[bans]
+multiple-versions = "warn"
+
+# Wildcard version requirements make a build unreproducible — except for path dependencies,
+# which is how the crates of this workspace refer to each other.
+wildcards = "deny"
+allow-wildcard-paths = true
+
+deny = [
+    # One TLS stack, and nothing that reaches for a library or a certificate store belonging to
+    # the machine: every target is cross-built from Linux (spec F17, D-F17-4). The ban is on
+    # *system* libraries, not on compiling C — the TLS stack Fire does link builds its own
+    # assembly and C from source with the cross-compilers CI carries, which is allowed and
+    # proven by the six target builds.
+    { name = "openssl", reason = "no system TLS library to vendor or cross-link" },
+    { name = "openssl-sys", reason = "see openssl" },
+    { name = "native-tls", reason = "would take the platform's TLS, which needs a vendor kit on two targets" },
+    { name = "schannel", reason = "Windows' own TLS: needs the Microsoft kit" },
+    { name = "security-framework", reason = "macOS' own TLS and certificate store: needs the Apple kit" },
+    { name = "rustls-platform-verifier", reason = "reads the machine's certificate store; Fire compiles its roots in, so all six targets share one path" },
+]
+
+[advisories]
+version = 2
+yanked = "deny"
+# Each ignore names ONE advisory, with the reason it does not apply.
+ignore = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

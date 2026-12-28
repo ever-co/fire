@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ShareRefusal",
+  "description": "The ingest's refusal of a whole envelope: `{ \"error\": { \"code\" } }`.",
+  "type": "object",
+  "properties": {
+    "error": {
+      "description": "The refusal.",
+      "$ref": "#/$defs/ShareRefusalError"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "error"
+  ],
+  "$defs": {
+    "EnvelopeRefusal": {
+      "description": "Why the ingest refused a whole envelope (D-F18-22).",
+      "oneOf": [
+        {
+          "description": "Not JSON, not the envelope's shape, or too many rows.",
+          "type": "string",
+          "const": "ENVELOPE_INVALID"
+        },
+        {
+          "description": "A `schema` the ingest does not read.",
+          "type": "string",
+          "const": "SCHEMA_UNKNOWN"
+        },
+        {
+          "description": "A release the ingest does not hold.",
+          "type": "string",
+          "const": "KB_RELEASE_UNKNOWN"
+        },
+        {
+          "description": "More than the ingest takes.",
+          "type": "string",
+          "const": "BODY_TOO_LARGE"
+        },
+        {
+          "description": "Too many rows from one sender this hour.",
+          "type": "string",
+          "const": "RATE_LIMITED"
+        },
+        {
+          "description": "The ingest cannot take rows now.",
+          "type": "string",
+          "const": "UNAVAILABLE"
+        }
+      ]
+    },
+    "ShareRefusalError": {
+      "description": "The body of a [`ShareRefusal`].",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "Why.",
+          "$ref": "#/$defs/EnvelopeRefusal"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ]
+    }
+  }
+}

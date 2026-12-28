@@ -1,0 +1,391 @@
+{
+  "set": "setup-undo",
+  "flow": "setup-undo",
+  "recorded_at": "2026-11-27T03:27:54.100Z",
+  "fire": null,
+  "kb": null,
+  "exchanges": [
+    {
+      "name": "status",
+      "file": "status.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.kb",
+      "file": "load.kb.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/kb",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.brain",
+      "file": "load.brain.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/brain",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.machine",
+      "file": "load.machine.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/machine",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.catalog",
+      "file": "load.catalog.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.machine-class",
+      "file": "load.machine-class.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/machine/class",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.workloads",
+      "file": "load.workloads.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/workloads",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.services",
+      "file": "load.services.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/services",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.active",
+      "file": "load.active.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/active",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.keys",
+      "file": "load.keys.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/keys",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.undo",
+      "file": "load.undo.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/undo",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.sharing",
+      "file": "load.sharing.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/sharing",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.run",
+      "file": "load.run.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M8DGPVV2H727QNSA59847VDV",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.run.plan",
+      "file": "load.run.plan.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M8DGPVV2H727QNSA59847VDV/plan",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.run.review",
+      "file": "load.run.review.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M8DGPVV2H727QNSA59847VDV/review",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.run.journal",
+      "file": "load.run.journal.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M8DGPVV2H727QNSA59847VDV/journal",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.run.tuning",
+      "file": "load.run.tuning.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M8DGPVV2H727QNSA59847VDV/tuning",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "load.run.bench",
+      "file": "load.run.bench.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M8DGPVV2H727QNSA59847VDV/bench",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "undo-list",
+      "file": "undo-list.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/undo",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "undo",
+      "file": "undo.json",
+      "body_file": "undo.body.json",
+      "to": "forwarder",
+      "method": "POST",
+      "path": "/fire/v1/runs/run_01M8DGPVV2H727QNSA59847VDV/undo",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json",
+        "origin": "http://127.0.0.1:52342",
+        "content-length": "16",
+        "content-type": "application/json"
+      },
+      "status": 202,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "status-undone",
+      "file": "status-undone.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "undo-list-after",
+      "file": "undo-list-after.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/undo",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "undo-models",
+      "file": "undo-models.json",
+      "body_file": "undo-models.body.json",
+      "to": "forwarder",
+      "method": "POST",
+      "path": "/fire/v1/runs/run_01M8DGPVV2H727QNSA59847VDV/undo",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json",
+        "origin": "http://127.0.0.1:52342",
+        "content-length": "15",
+        "content-type": "application/json"
+      },
+      "status": 202,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "status-undone-models",
+      "file": "status-undone-models.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:52342",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    }
+  ],
+  "stream": {
+    "file": "events.txt",
+    "marks": [
+      {
+        "offset": 75,
+        "after": 0
+      },
+      {
+        "offset": 259,
+        "after": 0
+      },
+      {
+        "offset": 358,
+        "after": 0
+      },
+      {
+        "offset": 705,
+        "after": 1
+      },
+      {
+        "offset": 1539,
+        "after": 1
+      },
+      {
+        "offset": 1886,
+        "after": 1
+      },
+      {
+        "offset": 2499,
+        "after": 1
+      },
+      {
+        "offset": 2612,
+        "after": 1
+      },
+      {
+        "offset": 2797,
+        "after": 1
+      },
+      {
+        "offset": 2978,
+        "after": 1
+      },
+      {
+        "offset": 3078,
+        "after": 2
+      },
+      {
+        "offset": 3427,
+        "after": 2
+      },
+      {
+        "offset": 3818,
+        "after": 2
+      },
+      {
+        "offset": 3924,
+        "after": 2
+      }
+    ]
+  },
+  "replaced": []
+}

@@ -1,0 +1,19 @@
+[package]
+name = "fire-standin-engine"
+description = "The stand-in engine: a small program the tests start in place of a real engine, and tell to fail in each way a real one can (specs F04 and F10). Never shipped."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+# Never shipped and never published. No crate of the workspace may depend on it outside its
+# `[dev-dependencies]`; `fire-engines`' discipline test holds that.
+publish = false
+
+[lints]
+workspace = true
+
+# The standard library only: the program must build in a second, on every target, with nothing
+# to download.
+[dependencies]

@@ -1,0 +1,540 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ClassRules",
+  "description": "`classes/rules.yaml`, as it is compiled into `index/classes.json`.",
+  "type": "object",
+  "properties": {
+    "best_device": {
+      "description": "Which device a model runs on. Applied before everything else, which reads its answer.\n\nOptional here and required by the knowledge base's own schema, so that a Fire newer than\nthe release it is reading says what is missing instead of refusing the release.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BestDeviceRules"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "families": {
+      "description": "The families, first matching rule wins; the last may omit `when`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FamilyRule"
+      }
+    },
+    "reviewed": {
+      "description": "When the rules were last reviewed.",
+      "$ref": "#/$defs/KbDate"
+    },
+    "rules_version": {
+      "description": "The rule set's own version, raised when its meaning changes.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "sources": {
+      "description": "Where the rules' numbers come from.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceRef"
+      }
+    },
+    "tags": {
+      "description": "Tags, all of whose conditions are evaluated.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/TagRule"
+      }
+    },
+    "tiers": {
+      "description": "The tiers, from smallest; the last may omit `below` and is then the default.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TierRule"
+      }
+    },
+    "usable_model_memory": {
+      "description": "How much memory a model may use, first matching rule wins.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/UsableMemoryRule"
+      }
+    }
+  },
+  "required": [
+    "rules_version",
+    "usable_model_memory",
+    "tiers",
+    "families",
+    "reviewed"
+  ],
+  "$defs": {
+    "BestDeviceRules": {
+      "description": "How the device a model runs on is chosen.\n\nChoosing is not testing, which is why this is not simply a list of predicates. A predicate asks\na yes-or-no question about the machine; it cannot say *which* of several cards it is asking\nabout, and it cannot separate two cards that both answer yes. The rule set supplies both: each\nrule is evaluated once per card with `gpus[candidate]` bound to the card under test, and\n[`PreferRule::rank_by`] orders the cards one rule claimed.",
+      "type": "object",
+      "properties": {
+        "fallback": {
+          "description": "The device id when no rule claims a card: the machine runs on its processor.",
+          "type": "string"
+        },
+        "prefer": {
+          "description": "Preference classes, strongest first. The first rule that claims any card wins.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PreferRule"
+          }
+        }
+      },
+      "required": [
+        "fallback",
+        "prefer"
+      ]
+    },
+    "Computed": {
+      "description": "A named value the evaluator computes from its context instead of a literal.",
+      "type": "object",
+      "properties": {
+        "artifacts_total": {
+          "description": "The candidate variant's total download size times this factor.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "artifacts_total"
+      ]
+    },
+    "FactPath": {
+      "description": "A path into the machine profile, the plan or what is installed.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(os|cpu|memory|power|network|summary|plan|installed|load|found|gpus\\[(best|candidate|any|all)\\]|storage\\[(model_store|state_root)\\])(\\.[a-z0-9_]+)*$"
+    },
+    "FamilyRule": {
+      "description": "One hardware family.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The family's name, the first half of a hardware class.",
+          "type": "string"
+        },
+        "when": {
+          "description": "When the machine belongs to it. Absent on the last family: the default.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Predicate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "MemoryValue": {
+      "description": "A memory figure: a fact, less a margin.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "The fact the figure starts from.",
+          "$ref": "#/$defs/FactPath"
+        },
+        "minus_gib": {
+          "description": "A fixed margin in GiB. Exclusive with `minus_max`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "minus_max": {
+          "description": "A margin that is the larger of a fixed and a relative one. Exclusive with `minus_gib`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MinusMax"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "from"
+      ]
+    },
+    "MinusMax": {
+      "description": "The larger of a fixed and a relative margin.",
+      "type": "object",
+      "properties": {
+        "gib": {
+          "description": "The fixed part, in GiB.",
+          "type": "number",
+          "format": "double"
+        },
+        "percent": {
+          "description": "The relative part, as a percentage of the fact.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "gib",
+        "percent"
+      ]
+    },
+    "NumberOrComputed": {
+      "description": "A number or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal number.",
+          "type": "number",
+          "format": "double"
+        }
+      ]
+    },
+    "Predicate": {
+      "description": "The one closed condition form of the knowledge base: combinators all / any / not, or one fact term with exactly one operator. Data evaluated by Fire; there is no expression language.",
+      "type": "object",
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "any": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "eq": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "fact": {
+          "$ref": "#/$defs/FactPath"
+        },
+        "gt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "gte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "has": {
+          "$ref": "#/$defs/Scalar"
+        },
+        "has_all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "has_any": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "in": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "lt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "lte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "matches": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^\\^"
+        },
+        "ne": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "not": {
+          "$ref": "#"
+        },
+        "ver_gte": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ver_lt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "maxProperties": 1,
+          "required": [
+            "all"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "any"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "not"
+          ]
+        },
+        {
+          "maxProperties": 2,
+          "minProperties": 2,
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "all"
+                ]
+              },
+              {
+                "required": [
+                  "any"
+                ]
+              },
+              {
+                "required": [
+                  "not"
+                ]
+              }
+            ]
+          },
+          "required": [
+            "fact"
+          ]
+        }
+      ]
+    },
+    "PreferRule": {
+      "description": "One class of device, and how to choose within it.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The rule's name, published as `summary.best_device_rule` so a later rule can key on what\nwas decided here rather than deciding it again.",
+          "type": "string"
+        },
+        "rank_by": {
+          "description": "Which of the cards it claimed to take.",
+          "$ref": "#/$defs/RankBy"
+        },
+        "when": {
+          "description": "When this rule claims a card, evaluated once per card.",
+          "$ref": "#/$defs/Predicate"
+        }
+      },
+      "required": [
+        "id",
+        "when",
+        "rank_by"
+      ]
+    },
+    "RankBy": {
+      "description": "An ordering over the cards a rule claimed.",
+      "type": "object",
+      "properties": {
+        "fact": {
+          "description": "The fact the cards are ordered by. A card that does not report it ranks last.",
+          "$ref": "#/$defs/FactPath"
+        },
+        "order": {
+          "description": "Which end of that order wins.",
+          "$ref": "#/$defs/RankOrder"
+        }
+      },
+      "required": [
+        "fact",
+        "order"
+      ]
+    },
+    "RankOrder": {
+      "description": "Which end of a ranking wins.",
+      "oneOf": [
+        {
+          "description": "The card with the largest value.",
+          "type": "string",
+          "const": "largest"
+        },
+        {
+          "description": "The card with the smallest value.",
+          "type": "string",
+          "const": "smallest"
+        }
+      ]
+    },
+    "Scalar": {
+      "description": "A literal a term compares against.",
+      "anyOf": [
+        {
+          "description": "A string, usually an enumeration value.",
+          "type": "string"
+        },
+        {
+          "description": "A number.",
+          "type": "number",
+          "format": "double"
+        },
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        }
+      ]
+    },
+    "ScalarOrComputed": {
+      "description": "A literal or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value. Listed first: it is an object, and a scalar never is.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal.",
+          "$ref": "#/$defs/Scalar"
+        }
+      ]
+    },
+    "SourceRef": {
+      "description": "Where a fact in an article came from, and when it was read.",
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "The date the fact was checked.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "url": {
+          "description": "The source's address.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "read"
+      ]
+    },
+    "TagRule": {
+      "description": "One tag.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The tag.",
+          "type": "string"
+        },
+        "when": {
+          "description": "When the machine carries it.",
+          "$ref": "#/$defs/Predicate"
+        }
+      },
+      "required": [
+        "id",
+        "when"
+      ]
+    },
+    "Tier": {
+      "description": "How large a machine is, inside its family.",
+      "oneOf": [
+        {
+          "description": "Smallest.",
+          "type": "string",
+          "const": "xs"
+        },
+        {
+          "description": "Small.",
+          "type": "string",
+          "const": "s"
+        },
+        {
+          "description": "Medium.",
+          "type": "string",
+          "const": "m"
+        },
+        {
+          "description": "Large.",
+          "type": "string",
+          "const": "l"
+        },
+        {
+          "description": "Larger.",
+          "type": "string",
+          "const": "xl"
+        },
+        {
+          "description": "Largest.",
+          "type": "string",
+          "const": "xxl"
+        }
+      ]
+    },
+    "TierRule": {
+      "description": "One tier boundary.",
+      "type": "object",
+      "properties": {
+        "below": {
+          "description": "The usable memory in GiB this tier is below. Absent on the last tier: the default.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "id": {
+          "description": "The tier.",
+          "$ref": "#/$defs/Tier"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "UsableMemoryRule": {
+      "description": "One way to work out how much memory a model may use.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The rule's name, for the explanation Fire shows.",
+          "type": "string"
+        },
+        "value": {
+          "description": "What it works out.",
+          "$ref": "#/$defs/MemoryValue"
+        },
+        "when": {
+          "description": "When this rule applies.",
+          "$ref": "#/$defs/Predicate"
+        }
+      },
+      "required": [
+        "id",
+        "when",
+        "value"
+      ]
+    }
+  }
+}

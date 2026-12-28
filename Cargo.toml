@@ -1,0 +1,247 @@
+# =============================================================================
+#  Ever Fire — makes one machine run AI inference the best possible way. Rust workspace.
+#
+#  Layout rule (AGENTS.md rule 2): code here knows how to probe a machine, read the knowledge
+#  base, run a recipe step safely, supervise a process and measure it. Nothing engine-specific.
+#
+#  Dependency rule: `fire-types` depends on no other crate of this workspace; `fire-state`
+#  depends on `fire-types` alone. Each spec in `specs/` owns its crates (specs/README.md).
+# =============================================================================
+
+[workspace]
+resolver = "3"
+members = [
+  "crates/fire-types", # shared types, ids and JSON Schemas — no behaviour (spec F01)
+  "crates/fire-state", # the only code that touches the state root (spec F01)
+  "crates/fire-probe", # read-only machine facts, measurements and inventory (spec F02)
+  "crates/fire-net",   # the one HTTPS client everything that fetches goes through (spec F03)
+  "crates/fire-kb",    # the knowledge-base client: the trust boundary (spec F03)
+  "crates/fire-brain", # the setup brains and the validation of what they answer (spec F07)
+  "crates/fire-auth",  # Ever sign-in: the device grant and the loopback flow (spec F08)
+  "crates/fire-store", # the model catalog and disk planning; later the store itself (spec F05)
+  "crates/fire-estimate", # the memory planner, the speed estimator and the ranking (spec F06)
+  "crates/fire-recipe", # a recipe read, checked, selected and resolved into typed actions (spec F04)
+  "crates/fire-helper", # the one binary that runs elevated: one verified action per invocation (spec F04)
+  "crates/fire-agent", # the run state machine, to a plan a person can review (spec F09)
+  "crates/fire-eval",  # the harness that runs it over recorded machines; never shipped (spec F09)
+  "crates/fire-engines", # the one launcher and the containment of what it starts (spec F10)
+  "crates/fire-standin-engine", # the program the tests start in place of an engine; never shipped (spec F10)
+  "crates/fire-router", # the model endpoint: keys, routes, forwarding; a library with no listener (spec F11)
+  "crates/fire-bench", # the benchmark: a client of Fire's own endpoint, and what it records (spec F06)
+  "crates/fire-server", # the local API: the listener and what protects it (spec F12)
+  "crates/fire-telemetry", # local telemetry and the stats a person agreed to share (spec F18)
+  "crates/fire-update", # Fire's own releases: verify, install, update; the per-user service (spec F17)
+  "crates/fire-launch", # the Windows launcher the per-user service starts (spec F17)
+  "crates/fire-cli",   # the `fire` binary (spec F15)
+  "crates/xtask",      # release tooling, never shipped (spec F17)
+  "crates/fire-fuzz",  # the fuzz harness over every parser of outside input; never shipped (spec F20)
+  "services/setup-brain", # the hosted setup-brain gateway's contract (spec F08); never shipped
+  "services/stats-ingest", # the stats ingest and its daily job (spec F18); never shipped
+  "tests/controller", # the fake controller that proves managed mode (spec F19); never shipped
+]
+# The desktop app is a workspace of its own (spec F16, D-F16-2): its windowing crates and their
+# system libraries stay out of this workspace's builds, tests and target folder.
+exclude = ["apps/desktop"]
+
+[workspace.package]
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+repository = "https://github.com/ever-co/fire"
+authors = ["Ever Co. LTD and contributors"]
+# Nothing is published to a public registry.
+publish = false
+
+# =============================================================================
+#  Lints — the same set as the sibling Ever workspaces. CI runs clippy with `-D warnings`,
+#  so every `warn` below is an error there.
+# =============================================================================
+[workspace.lints.rust]
+# Denied, not forbidden: a crate that must call the operating system directly (probe, helper,
+# keychains) allows it in one small, named module with a reason at every use (spec F01, Q-F01-9).
+# `fire-types` and `fire-state` forbid it in their own `lib.rs`.
+unsafe_code = "deny"
+missing_docs = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "warn"
+print_stdout = "deny"
+print_stderr = "deny"
+todo = "warn"
+dbg_macro = "deny"
+# Pedantic lints that only restate what the types and the specs already say.
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+
+# =============================================================================
+#  Dependencies. Licence policy: permissive only (`deny.toml`). Few, well-known crates.
+#
+#  The cross-build rule (spec F17, D-F17-4): every target is cross-built from Linux, so no
+#  dependency may need a **vendor development kit** — Apple's or Microsoft's — because neither
+#  can be put on a Linux build machine. A dependency whose build script compiles C or assembly
+#  is fine: the build carries two complete C cross-compilers with their own headers and libc,
+#  and it is their presence, proven by the six target builds on every pull request, that the
+#  rule turns on. What stays banned is a system TLS or crypto library taken from the machine
+#  (`deny.toml` names them), because that is the thing a kit would have to supply.
+# =============================================================================
+[workspace.dependencies]
+# The media helpers' decoders (spec F11, D-F11-46): pure Rust under permissive licences, each
+# built without what it does not need, named by fire-router's `media` module and nowhere else.
+# Their licences are in THIRD-PARTY-NOTICES.txt; `deny.toml` holds the rest.
+hound = "3.5.1"
+claxon = "0.4.3"
+nanomp3 = { version = "0.2.0", default-features = false, features = ["std"] }
+lewton = "0.10.2"
+# The version `lewton` reads pages with: the setup header's check and the decoder read an Ogg file
+# the same way, and no second copy is built.
+ogg = "0.8.0"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp", "gif", "bmp"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+# JSON Schema generation from the Rust types (spec F01, D-F01-9).
+schemars = "1"
+ulid = "3"
+# Parsing only: timestamps are formatted by `fire-types` itself in one fixed shape.
+time = { version = "0.3", features = ["parsing"] }
+clap = { version = "4", features = ["derive", "env"] }
+# The operating system's random source, for the admin token.
+getrandom = "0.4"
+# The machine's host name, so the redactor can remove it.
+gethostname = "1"
+# Release tooling, the machine profile's hash, every hash the knowledge base's manifest lists
+# (spec F03), and the proof key of the sign-in flow (spec F08, D-F08-3).
+sha2 = "0.11"
+# The knowledge base's trust boundary (spec F03): minisign is pre-hashed Ed25519 over BLAKE2b-512,
+# its files are base64, and a bundle is a zstd frame. All pure Rust: nothing needs a C library or a
+# vendor kit at link time, because every target is cross-built from Linux (spec F17, D-F17-4).
+blake2 = "0.11"
+ed25519-dalek = "3"
+base64 = "0.23"
+ruzstd = "0.9"
+# The HTTPS client (spec F03, D-F03-14). Blocking and small: Fire fetches a few files from known
+# addresses, so an asynchronous runtime would be a large dependency bought for nothing. Its
+# default features are the stack itself — Rust TLS, root certificates compiled in, and a
+# cryptography provider built from its own assembly and C by the cross-compilers CI carries.
+# Nothing is read from the machine's certificate store, which is what keeps all six targets on
+# one code path.
+ureq = { version = "3.5", default-features = false, features = ["rustls"] }
+# The extra listener's TLS server (spec F19, D-F19-23) and the fake controller's pinning client:
+# the version ureq links, with the `ring` provider.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging", "tls12"] }
+# The local API (spec F12, D-F12-2). A header parser and a constant-time comparison, each with no
+# dependencies of its own, and both already built for the HTTPS client and the signature verifier.
+# The server itself is the standard library's sockets: no framework and no asynchronous runtime.
+httparse = "1.10"
+subtle = "2.6"
+# Tests only.
+tempfile = "3"
+# fire-probe's tests only: the probe's profile validated against the knowledge base's own copy of
+# its schema (spec F05; F02, A-F02-1), with the validator the knowledge base's tools use.
+# No default features: no network, no TLS. No product binary links it.
+jsonschema = { version = "0.63.2", default-features = false }
+
+# -- reading an archive (spec F04, D-F04-32 and D-F04-50) -------------------------------------
+# Pure Rust, permissive, and nothing here needs a C library at link time. A tar archive is read
+# by the one crate everybody reads them with; its default features bring extended attributes,
+# which an unpack never restores, so they are off. A gzip stream and a zip entry are both
+# DEFLATE, decoded by one crate with its default, pure-Rust backend. A zip archive's own
+# directory is read by Fire itself (it is a few fixed records), and each entry is checked
+# against the checksum the directory states.
+tar = { version = "0.4.46", default-features = false }
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+crc32fast = "1.5"
+# Two more archive formats (spec F04, D-F04-90). A zstd frame is read by `ruzstd`, which the
+# knowledge-base client already uses. An xz stream is read by `lzma-rust2` (Apache-2.0) with its
+# speed-ups off: the crate then forbids unsafe code. Its encoder is turned on by tests alone.
+lzma-rust2 = { version = "0.25", default-features = false, features = ["std", "xz"] }
+
+# ── the machine probe (spec F02, D-F02-28) ───────────────────────────────────
+# Each of these is permissive and needs no vendor development kit, no platform framework and no C
+# library at link time, because CI cross-builds all six targets from Linux (spec F17, D-F17-4).
+# Memory and volumes, on Windows and Linux. Not on macOS, where it is built on Apple's
+# frameworks: `fire-probe` takes it for those two systems only (spec F02, D-F02-34).
+sysinfo = { version = "0.40", default-features = false, features = ["disk", "system"] }
+# The instruction-set, cache, topology and hypervisor leaves of an x86 processor.
+raw-cpuid = "11"
+# The NVIDIA management library, loaded by name at run time.
+nvml-wrapper = "0.13"
+# Opening the other vendors' libraries by name at run time — the Vulkan loader, Level Zero, ROCm's
+# management library, Metal (spec F02, D-F02-38). ISC, and already in the tree beneath the NVIDIA
+# wrapper; it links nothing, so every target still cross-builds.
+libloading = "0.8"
+# Safe, read-only access to the machine's data folder without process variable expansion.
+windows-registry = "0.101"
+# The official Windows bindings; the import libraries ship with the crate.
+windows = { version = "0.62", features = [
+  "Win32_Devices_DeviceAndDriverInstallation",
+  "Win32_Foundation",
+  "Win32_Graphics_Dxgi",
+  "Win32_Graphics_Dxgi_Common",
+  "Win32_Networking_NetworkListManager",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Com",
+  "Win32_System_IO",
+  # The memory notifications and the graphics performance counters (spec F02, D-F02-60,
+  # D-F02-61).
+  "Win32_System_Memory",
+  "Win32_System_Performance",
+  "Win32_System_Power",
+  "Win32_System_Registry",
+  "Win32_System_SystemInformation",
+  "Win32_System_Threading",
+  # The elevation prompt `fire-helper` is started through (spec F04, D-F04-73).
+  "Win32_UI_Shell",
+  # The system's code-integrity options, documented and read without elevation (spec F02,
+  # D-F02-79).
+  "Wdk_System_SystemInformation",
+] }
+# Declarations for `sysctl`, `statvfs` and the cache-bypass flags on Unix systems.
+libc = "0.2"
+# The elevated helper's walk through the file system on Linux and macOS: `openat` with
+# `O_NOFOLLOW`, without unsafe code (spec F04, D-F04-169). Already in the tree beneath `tempfile`.
+rustix = { version = "1.1", default-features = false, features = ["fs", "std"] }
+
+# ── internal crates ──────────────────────────────────────────────────────────
+fire-types = { path = "crates/fire-types" }
+fire-state = { path = "crates/fire-state" }
+fire-probe = { path = "crates/fire-probe" }
+fire-net = { path = "crates/fire-net" }
+fire-kb = { path = "crates/fire-kb" }
+fire-brain = { path = "crates/fire-brain" }
+fire-auth = { path = "crates/fire-auth" }
+fire-store = { path = "crates/fire-store" }
+fire-estimate = { path = "crates/fire-estimate" }
+fire-recipe = { path = "crates/fire-recipe" }
+fire-helper = { path = "crates/fire-helper" }
+fire-agent = { path = "crates/fire-agent" }
+fire-eval = { path = "crates/fire-eval" }
+fire-server = { path = "crates/fire-server" }
+fire-engines = { path = "crates/fire-engines" }
+fire-router = { path = "crates/fire-router" }
+fire-bench = { path = "crates/fire-bench" }
+fire-telemetry = { path = "crates/fire-telemetry" }
+fire-update = { path = "crates/fire-update" }
+# Tests only: it may appear in `[dev-dependencies]` and nowhere else (spec F10, §6).
+fire-standin-engine = { path = "crates/fire-standin-engine" }
+
+# Line tables are enough for backtraces, and keep debug builds small on disk.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+debug = false
+
+# The probe measures the machine with ordinary Rust loops (spec F02, D-F02-24 and D-F02-33).
+# With the optimiser off those loops time the build and not the machine, and every speed a plan
+# states is built on that number. So the probe is optimised in every profile: a profile taken by
+# a development build is then a profile of the machine.
+[profile.dev.package.fire-probe]
+opt-level = 3

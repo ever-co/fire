@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ContainerRecord",
+  "description": "`services/<service_id>/container.json`: enough to recognise a container as one Fire\nstarted, in place of a [`PidRecord`] — a container's processes are the runtime's, not\nFire's children. Written after the runtime started it, removed at stop. Found again by its\nlabels, never by its name alone.",
+  "type": "object",
+  "properties": {
+    "account": {
+      "description": "The account its process runs as, when it is not the image's own: the engines' account\nat system scope (spec F19, D-F19-70). Absent: the image's own user.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "at": {
+      "description": "When this record was written.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "confinement": {
+      "description": "How it is confined, as Fire found it. Absent: not recorded.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Confinement"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "digest": {
+      "description": "The image's digest as the runtime reported it, `sha256:` and 64 hexadecimal\ncharacters.",
+      "type": "string"
+    },
+    "fire_pid": {
+      "description": "The process id of the Fire that started it.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "image": {
+      "description": "The image, by its pin's id in the knowledge base.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "name": {
+      "description": "The container's name: `ever-fire-<service_id>`.",
+      "type": "string"
+    },
+    "port": {
+      "description": "The loopback port the container's port is published on.",
+      "type": "integer",
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0
+    },
+    "started": {
+      "description": "When the runtime says it started the container, exactly as it wrote it. An identity,\ncompared as text; never converted.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "image",
+    "digest",
+    "started",
+    "port",
+    "fire_pid",
+    "at"
+  ],
+  "$defs": {
+    "ConfineNote": {
+      "description": "What is less than whole about a confinement, said. The list is closed (spec F10, D-F10-70).",
+      "oneOf": [
+        {
+          "description": "This was not asked: an engine's writes are not confined.",
+          "type": "string",
+          "const": "NOT_ASKED"
+        },
+        {
+          "description": "The definition states `network: any`: its processes need the network.",
+          "type": "string",
+          "const": "NETWORK_NEEDED"
+        },
+        {
+          "description": "The definition does not state `network`. Linux and macOS ask for `none`; Windows adds no\nfirewall rule for it.",
+          "type": "string",
+          "const": "NETWORK_NOT_STATED"
+        },
+        {
+          "description": "The definition states `network: loopback`, and the kernel's rules name ports and not\naddresses, so \"to the loopback address only\" cannot be said (Linux).",
+          "type": "string",
+          "const": "LOOPBACK_BY_PORT"
+        },
+        {
+          "description": "The definition states `network: loopback`, and that the firewall leaves loopback\ntraffic alone is not yet shown on a machine, so no rule is added (Windows).",
+          "type": "string",
+          "const": "LOOPBACK_UNPROVEN"
+        },
+        {
+          "description": "The kernel offers no Landlock — older than 5.13, or switched off — so nothing is\nconfined.",
+          "type": "string",
+          "const": "LANDLOCK_UNAVAILABLE"
+        },
+        {
+          "description": "The kernel's Landlock has no network rules (a version before 4, a kernel before 6.7), so\nthe network is not confined.",
+          "type": "string",
+          "const": "LANDLOCK_NO_NETWORK"
+        },
+        {
+          "description": "Landlock's network rules cover TCP; UDP and other protocols are not confined.",
+          "type": "string",
+          "const": "TCP_ONLY"
+        },
+        {
+          "description": "`/usr/bin/sandbox-exec` is not on this machine, so nothing is confined (macOS).",
+          "type": "string",
+          "const": "SANDBOX_TOOL_MISSING"
+        },
+        {
+          "description": "No firewall rule of Fire's blocks this program (Windows).",
+          "type": "string",
+          "const": "FIREWALL_RULE_ABSENT"
+        },
+        {
+          "description": "Whether a firewall rule blocks this program could not be read (Windows).",
+          "type": "string",
+          "const": "FIREWALL_UNKNOWN"
+        },
+        {
+          "description": "This system offers no confinement of this without an administrator.",
+          "type": "string",
+          "const": "NETWORK_NOT_ON_THIS_SYSTEM"
+        },
+        {
+          "description": "A low-integrity process may also write the low places the system gives every one: the\nlow application-data and temporary folders, and the registry's low key (Windows).",
+          "type": "string",
+          "const": "LOW_FOLDERS"
+        },
+        {
+          "description": "A container is started on the runtime's default network and is not kept off it (spec\nF10, D-F10-81).",
+          "type": "string",
+          "const": "CONTAINER_NETWORK"
+        }
+      ]
+    },
+    "Confinement": {
+      "description": "How one process is confined, as the launcher applied it (spec F10, D-F10-70).",
+      "type": "object",
+      "properties": {
+        "landlock_abi": {
+          "description": "The Landlock version the kernel reported (Linux). Absent: not Linux, or not read.\nNought: the kernel offers none.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "network": {
+          "description": "What keeps it off the network.",
+          "$ref": "#/$defs/Sandbox"
+        },
+        "notes": {
+          "description": "What is less than whole, each said. Empty: nothing is.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConfineNote"
+          }
+        },
+        "writes": {
+          "description": "What keeps its writes in place.",
+          "$ref": "#/$defs/Sandbox"
+        }
+      },
+      "required": [
+        "network",
+        "writes"
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "Sandbox": {
+      "description": "What keeps a process in.",
+      "oneOf": [
+        {
+          "description": "The kernel's Landlock rules, set in the process before its program ran (Linux).",
+          "type": "string",
+          "const": "landlock"
+        },
+        {
+          "description": "A sandbox profile the process was started under (macOS).",
+          "type": "string",
+          "const": "profile"
+        },
+        {
+          "description": "A rule of the system's firewall that blocks the program's outgoing connections\n(Windows).",
+          "type": "string",
+          "const": "firewall"
+        },
+        {
+          "description": "The process runs at low integrity, so it may write only where a low process may\n(Windows).",
+          "type": "string",
+          "const": "low_integrity"
+        },
+        {
+          "description": "Nothing: the notes say why.",
+          "type": "string",
+          "const": "none"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+event: hello
+data: {"api_version":"v1","heartbeat_s":15,"lifetime_s":900}
+
+id: 96
+event: state_entered
+data: {"run_id":"run_01M7BNE6R0NB7HCMCRRPZMHFYG","seq":1,"at":"2026-11-13T23:56:12.436Z","type":"state_entered","from":"WELCOME","state":"KB_SYNC"}
+
+id: 97
+event: state_entered
+data: {"run_id":"run_01M7BNE6R0NB7HCMCRRPZMHFYG","seq":3,"at":"2026-11-13T23:56:12.485Z","type":"state_entered","from":"KB_SYNC","state":"BRAIN_SELECT"}
+
+id: 98
+event: state_entered
+data: {"run_id":"run_01M7BNE6R0NB7HCMCRRPZMHFYG","seq":5,"at":"2026-11-13T23:56:12.532Z","type":"state_entered","from":"BRAIN_SELECT","state":"BRAIN_CHECK"}
+
+id: 99
+event: state_entered
+data: {"run_id":"run_01M7BNE6R0NB7HCMCRRPZMHFYG","seq":8,"at":"2026-11-13T23:56:12.555Z","type":"state_entered","from":"BRAIN_CHECK","state":"PROBE"}
+
+id: 100
+event: state_entered
+data: {"run_id":"run_01M7BNE6R0NB7HCMCRRPZMHFYG","seq":10,"at":"2026-11-13T23:56:12.570Z","type":"state_entered","from":"PROBE","state":"FILTER"}
+
+id: 101
+event: state_entered
+data: {"run_id":"run_01M7BNE6R0NB7HCMCRRPZMHFYG","seq":12,"at":"2026-11-13T23:56:12.587Z","type":"state_entered","from":"FILTER","state":"INTENT"}
+
+id: 102
+event: state_entered
+data: {"run_id":"run_01M7BNE6R0NB7HCMCRRPZMHFYG","seq":14,"at":"2026-11-13T23:56:12.610Z","type":"state_entered","from":"INTENT","state":"PLAN"}
+
+id: 103
+event: candidate_chosen
+data: {"run_id":"run_01M7BNE6R0NB7HCMCRRPZMHFYG","seq":16,"at":"2026-11-13T23:56:12.626Z","type":"candidate_chosen","slot":"text","candidate":"engine.llama-cpp/qwen3-5-4b.gguf.q4-k-m","by":"default"}
+
+id: 104
+event: state_entered
+data: {"run_id":"run_01M7BNE6R0NB7HCMCRRPZMHFYG","seq":17,"at":"2026-11-13T23:56:12.629Z","type":"state_entered","from":"PLAN","state":"VALIDATE"}
+
+id: 105
+event: state_entered
+data: {"run_id":"run_01M7BNE6R0NB7HCMCRRPZMHFYG","seq":19,"at":"2026-11-13T23:56:12.643Z","type":"state_entered","from":"VALIDATE","state":"REVIEW"}
+
+id: 106
+event: review_ready
+data: {"run_id":"run_01M7BNE6R0NB7HCMCRRPZMHFYG","seq":21,"at":"2026-11-13T23:56:12.830Z","type":"review_ready","plan_revision":1,"complete":true}
+

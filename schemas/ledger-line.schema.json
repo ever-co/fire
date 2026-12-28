@@ -1,0 +1,488 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LedgerLine",
+  "description": "One line of the helper's ledger.\n\nFire's own record, so a reader ignores a field it does not know (spec F01, D-F01-6).",
+  "type": "object",
+  "properties": {
+    "appeared": {
+      "description": "What an install added — every package that was not there before and is after,\ndependencies included — which is what its inverse removes. Empty: nothing was added,\nor the kind adds no package.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Package"
+      }
+    },
+    "at": {
+      "description": "When the line was written.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "before": {
+      "description": "What the helper itself read before the effect. Absent: the kind records none, or the\nline is a refusal.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BeforeState"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "class": {
+      "description": "The class the helper computed for the step. Absent: the helper refused before it knew.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SafetyClass"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "code": {
+      "description": "Why it was refused or failed. Absent: it was not.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ActionCode"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "detail": {
+      "description": "The detail, in a sentence. Absent: the code says it all.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "journal_seq": {
+      "description": "The number of the action's `step` line.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "line": {
+      "description": "What happened.",
+      "$ref": "#/$defs/LedgerEvent"
+    },
+    "op": {
+      "description": "What was asked.",
+      "$ref": "#/$defs/HelperOp"
+    },
+    "root": {
+      "description": "The state root the request named.",
+      "type": "string"
+    },
+    "run_id": {
+      "description": "The run.",
+      "$ref": "#/$defs/RunId"
+    },
+    "seq": {
+      "description": "Position in the ledger, from 1.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "step": {
+      "description": "The step, as the request named it.",
+      "$ref": "#/$defs/StepRef"
+    },
+    "user": {
+      "description": "The account that asked, as the system names it: a user number, or an account's\nsecurity identifier on Windows.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "seq",
+    "at",
+    "user",
+    "root",
+    "run_id",
+    "journal_seq",
+    "op",
+    "line",
+    "step"
+  ],
+  "$defs": {
+    "ActionCode": {
+      "description": "Why an action was refused or failed. The list is closed; each code has one sentence and one\nexit code (spec F04, §3.3 and D-F04-40).\n\nThe codes of F10's [`StartError`] are members under the same names. Two of those names are\nused on both sides, and here **one name has one exit code**: `MANIFEST_MISMATCH` is an\nintegrity failure and `CANCELLED` is a cancel, whether the executor or the supervisor found\nit (spec F04, D-F04-42).",
+      "type": "string",
+      "enum": [
+        "RECIPE_INVALID",
+        "VARIANT_NONE",
+        "VARIANT_AMBIGUOUS",
+        "STEP_KIND_NOT_BUILT",
+        "SAFETY_CLASS_UNDERSTATED",
+        "PARAM_UNRESOLVED",
+        "PARAM_OUT_OF_RANGE",
+        "PATH_REFUSED",
+        "ARG_MIXED_TEMPLATE",
+        "PLAN_FACT_NOT_APPLIED",
+        "DEVICE_NOT_SELECTABLE",
+        "CONSENT_MISSING",
+        "CLASS_NOT_ALLOWED",
+        "ACTIONS_CHANGED",
+        "OFFLINE",
+        "HTTP_STATUS",
+        "TIMEOUT",
+        "GATED",
+        "CONNECTION_NOT_SECURED",
+        "SIZE_MISMATCH",
+        "DIGEST_MISMATCH",
+        "HOST_NOT_ALLOWED",
+        "REDIRECT_NOT_ALLOWED",
+        "UNPACK_REFUSED",
+        "MANIFEST_MISMATCH",
+        "FORMAT_NOT_STATED",
+        "DISK_FULL",
+        "WRITE_FAILED",
+        "DEST_EXISTS",
+        "EXIT_UNEXPECTED",
+        "ASSERT_FAILED",
+        "CHECK_FAILED",
+        "WAIT_TIMEOUT",
+        "RUN_TIMEOUT",
+        "BENCHMARK_BELOW",
+        "LIFECYCLE_NOT_BUILT",
+        "HARDENING_REFUSED",
+        "ENV_RESERVED",
+        "PORT_NOT_TAKEN",
+        "MEMORY_NOT_AVAILABLE",
+        "SPAWN_REFUSED",
+        "PORT_UNAVAILABLE",
+        "EXITED_BEFORE_READY",
+        "READY_TIMEOUT",
+        "PROOF_FAILED",
+        "NOT_LOOPBACK",
+        "DEVICE_NOT_FOUND",
+        "EXTERNAL_NOT_RUNNING",
+        "EXTERNAL_NOT_FIRES",
+        "EXTERNAL_NOT_ITS_OWNER",
+        "CANCELLED",
+        "UNDO_OUT_OF_ORDER",
+        "UNDO_FAILED",
+        "UNDO_IRREVERSIBLE",
+        "ELEVATION_DECLINED",
+        "ELEVATION_UNAVAILABLE",
+        "RELEASE_NOT_VERIFIED",
+        "BEFORE_CHANGED",
+        "CONFINEMENT_UNAVAILABLE",
+        "FOUND_FILE_CHANGED"
+      ]
+    },
+    "BeforeState": {
+      "description": "What was there before an effect.",
+      "type": "object",
+      "properties": {
+        "backup_path": {
+          "description": "Where the previous content was copied; relative to the state root.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "existed": {
+          "description": "Whether the file or setting existed.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sha256": {
+          "description": "SHA-256 of the previous file content.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "The previous value of a setting."
+        },
+        "version": {
+          "description": "The previous version of a driver or package.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "HelperOp": {
+      "description": "What a request asks of the helper.",
+      "oneOf": [
+        {
+          "description": "Carry out one elevated action.",
+          "type": "string",
+          "const": "apply"
+        },
+        {
+          "description": "Undo what the ledger says the helper did for this key.",
+          "type": "string",
+          "const": "inverse"
+        },
+        {
+          "description": "Restart the machine, for a `reboot` step (spec F04, D-F04-84).",
+          "type": "string",
+          "const": "restart"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "LedgerEvent": {
+      "description": "What one ledger line says happened.",
+      "oneOf": [
+        {
+          "description": "A check failed; nothing was changed.",
+          "type": "string",
+          "const": "refused"
+        },
+        {
+          "description": "Every check held, and the effect is about to begin.",
+          "type": "string",
+          "const": "intent"
+        },
+        {
+          "description": "The effect is complete.",
+          "type": "string",
+          "const": "done"
+        },
+        {
+          "description": "The effect began and did not complete.",
+          "type": "string",
+          "const": "failed"
+        },
+        {
+          "description": "The effect was undone.",
+          "type": "string",
+          "const": "undone"
+        },
+        {
+          "description": "The inverse began and did not complete.",
+          "type": "string",
+          "const": "undo_failed"
+        }
+      ]
+    },
+    "Package": {
+      "description": "One package at one version.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The package's name.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The exact version.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ]
+    },
+    "RunId": {
+      "type": "string",
+      "pattern": "^run_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "SafetyClass": {
+      "description": "How risky a step is. A later class is riskier; the classes are ordered.",
+      "oneOf": [
+        {
+          "description": "Reads only.",
+          "type": "string",
+          "const": "S0"
+        },
+        {
+          "description": "Writes only inside Fire's state root and model store.",
+          "type": "string",
+          "const": "S1"
+        },
+        {
+          "description": "A reversible change outside Fire's root but inside the user's profile.",
+          "type": "string",
+          "const": "S2"
+        },
+        {
+          "description": "Needs elevation: drivers, system packages, system services, system settings.",
+          "type": "string",
+          "const": "S3"
+        },
+        {
+          "description": "Disruptive: a reboot, a sign-out, stopping software Fire did not start.",
+          "type": "string",
+          "const": "S4"
+        }
+      ]
+    },
+    "StepKind": {
+      "description": "The closed vocabulary of what a recipe step may be. What each kind does is spec F04.",
+      "oneOf": [
+        {
+          "description": "Download one pinned artifact into the store and verify it.",
+          "type": "string",
+          "const": "fetch"
+        },
+        {
+          "description": "Unpack an artifact into a folder under Fire's root.",
+          "type": "string",
+          "const": "unpack"
+        },
+        {
+          "description": "Reference a model file found on the machine, without moving it.",
+          "type": "string",
+          "const": "link"
+        },
+        {
+          "description": "Create a Python environment from a hash-locked list.",
+          "type": "string",
+          "const": "py_env"
+        },
+        {
+          "description": "Run a pinned container image where a runtime already exists.",
+          "type": "string",
+          "const": "container"
+        },
+        {
+          "description": "Run an installed binary with an argument list. Never a shell.",
+          "type": "string",
+          "const": "run"
+        },
+        {
+          "description": "Write a file from a knowledge-base template.",
+          "type": "string",
+          "const": "write_file"
+        },
+        {
+          "description": "Change one typed operating-system setting.",
+          "type": "string",
+          "const": "os_setting"
+        },
+        {
+          "description": "Install pinned packages with the system's package manager.",
+          "type": "string",
+          "const": "pkg"
+        },
+        {
+          "description": "Run a pinned vendor installer.",
+          "type": "string",
+          "const": "installer"
+        },
+        {
+          "description": "Register, start, stop, restart or unregister a service.",
+          "type": "string",
+          "const": "service"
+        },
+        {
+          "description": "Read one fact about the machine and check it.",
+          "type": "string",
+          "const": "probe"
+        },
+        {
+          "description": "Ask a supervised local service over HTTP and check the answer.",
+          "type": "string",
+          "const": "http_check"
+        },
+        {
+          "description": "Run a benchmark profile.",
+          "type": "string",
+          "const": "benchmark"
+        },
+        {
+          "description": "Ask the user a prepared question.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Wait until a condition holds.",
+          "type": "string",
+          "const": "wait"
+        },
+        {
+          "description": "Reboot the machine.",
+          "type": "string",
+          "const": "reboot"
+        }
+      ]
+    },
+    "StepPhase": {
+      "description": "The list of a recipe variant a step is in.",
+      "oneOf": [
+        {
+          "description": "The variant's `steps`: what the recipe does.",
+          "type": "string",
+          "const": "steps"
+        },
+        {
+          "description": "The variant's `verify`: what proves it worked, run at the end of the same plan step.",
+          "type": "string",
+          "const": "verify"
+        },
+        {
+          "description": "The variant's explicit `rollback` steps.",
+          "type": "string",
+          "const": "rollback"
+        }
+      ]
+    },
+    "StepRef": {
+      "description": "Which step of which recipe, or which built-in action of Fire.\n\nA line written before M3 holds `recipe`, `variant`, `n` and `kind` and nothing else, and\nstill reads: what it does not state is absent here, never a guess (spec F01, D-F01-24).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The step's id in its recipe: what `on_failure` and the knowledge base's run log are keyed\nby. Absent on a line written before M3, and for a built-in action, which is no step of a\nrecipe. Absent means \"not recorded\"; it is never an empty string.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "What kind of step it is. A built-in action states the kind it is carried out as.",
+          "$ref": "#/$defs/StepKind"
+        },
+        "n": {
+          "description": "Position of the step in its list, from 1. The list is the one `phase` names. On a line\nthat states no phase it is the position its writer counted, which before M3 was the\nposition in the recipe.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "phase": {
+          "description": "Which list of the variant the step is in. Absent on a line written before M3 and for a\nbuilt-in action. Absent means \"not recorded\": a reader must not take it for `steps`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StepPhase"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recipe": {
+          "description": "The recipe, as the knowledge base names it (`<subject>/<verb>`), or one of Fire's own\nbuilt-in actions, named `<area>/<action>` (see [`crate::BuiltinAction`]). The two cannot be\nconfused: a recipe id begins with an article id, and an article id has a dot in it.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "variant": {
+          "description": "The recipe variant the step belongs to. Absent for a built-in action, which has no\nvariant. Never an empty string.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "recipe",
+        "n",
+        "kind"
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

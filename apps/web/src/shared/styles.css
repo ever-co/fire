@@ -1,0 +1,906 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * The one stylesheet of the application (spec F13, D-F13-13, D-F13-14).
+ *
+ * Plain, calm and legible. System fonts only: nothing is fetched. Every colour is a custom
+ * property, defined once for the light theme and once for the dark one; a test reads them and
+ * computes the contrast of every pair listed in `styles.test.ts`. Nothing is said by colour
+ * alone: a notice has a sentence, a word of the contract is a word. Nothing moves.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --page: #ffffff;
+  --surface: #f4f4f1;
+  --text: #1b1b1f;
+  --quiet: #55555e;
+  --rule: #8a8a93;
+  --link: #1d4fa3;
+  --mark: #8f1d14;
+  --notice: #fff3dc;
+  --notice-text: #3d2a00;
+  --code: #ececf0;
+  --button: #1b1b1f;
+  --button-text: #ffffff;
+  --focus: #0b57d0;
+
+  --measure: 46rem;
+  --gap: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #16161a;
+    --surface: #202026;
+    --text: #ececf1;
+    --quiet: #b4b4c0;
+    --rule: #7d7d8a;
+    --link: #a8c7fa;
+    --mark: #ffb4a8;
+    --notice: #3a2d10;
+    --notice-text: #ffe2ad;
+    --code: #2b2b33;
+    --button: #ececf1;
+    --button-text: #16161a;
+    --focus: #a8c7fa;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0 var(--gap) 3rem;
+  background: var(--page);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+#root {
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  line-height: 1.25;
+  margin: 1.5rem 0 0.5rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+  margin-block-start: 0.25rem;
+}
+
+h2 {
+  font-size: 1.4rem;
+  margin-block-start: 0;
+  padding-block-start: 1.5rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+}
+
+h4,
+h5 {
+  font-size: 1rem;
+}
+
+p,
+ul,
+ol,
+dl,
+pre {
+  margin: 0 0 0.75rem;
+}
+
+p,
+li,
+dd,
+summary {
+  max-width: var(--measure);
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.15em;
+}
+
+code,
+pre {
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+  font-size: 0.925em;
+}
+
+code {
+  background: var(--code);
+  border-radius: 0.2rem;
+  padding: 0.05rem 0.25rem;
+}
+
+pre {
+  background: var(--code);
+  border-radius: 0.3rem;
+  padding: 0.6rem 0.75rem;
+  white-space: pre-wrap;
+}
+
+q {
+  font-style: italic;
+}
+
+:focus-visible {
+  outline: 0.2rem solid var(--focus);
+  outline-offset: 0.15rem;
+  border-radius: 0.15rem;
+}
+
+/* The link that skips to the plan: out of sight until the keyboard reaches it. */
+.skip {
+  position: absolute;
+  inset-inline-start: var(--gap);
+  inset-block-start: -4rem;
+  background: var(--page);
+  padding: 0.5rem 0.75rem;
+}
+
+.skip:focus {
+  inset-block-start: 0.5rem;
+}
+
+header {
+  padding-block-start: 1.25rem;
+}
+
+.product {
+  color: var(--mark);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-block-end: 0;
+}
+
+.lede {
+  font-size: 1.1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+button {
+  font: inherit;
+  color: var(--button-text);
+  background: var(--button);
+  border: 0.125rem solid var(--button);
+  border-radius: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  list-style: none;
+  padding: 0.75rem 0;
+  margin: 0;
+  border-block-start: 0.0625rem solid var(--rule);
+  border-block-end: 0.0625rem solid var(--rule);
+}
+
+nav li {
+  max-width: none;
+}
+
+section {
+  border-block-end: 0.0625rem solid var(--rule);
+  padding-block-end: 1.25rem;
+}
+
+footer {
+  color: var(--quiet);
+  padding-block-start: 1.25rem;
+}
+
+.intro,
+.quiet,
+.caveat,
+.codes,
+.means {
+  color: var(--quiet);
+}
+
+.caveat {
+  font-style: italic;
+}
+
+.lead {
+  font-weight: 700;
+}
+
+/*
+ * Facts: a label and its value, side by side where the list has room and stacked where it has not.
+ * The room is the list's own width, not the window's (spec F13, D-F13-85): a list in the narrow
+ * column beside the canvas, or in a card inside a card, stacks however wide the window is.
+ */
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem 1.25rem;
+  container-type: inline-size;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.1rem;
+}
+
+.fact > dt {
+  color: var(--quiet);
+  font-size: 0.925rem;
+}
+
+.fact > dd {
+  margin: 0;
+}
+
+@container (min-width: 36rem) {
+  .fact {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .fact > dt {
+    font-size: 1rem;
+  }
+}
+
+.plain,
+.cards,
+.entries,
+.runs,
+.choices {
+  list-style: none;
+  padding: 0;
+}
+
+.plain {
+  margin: 0;
+}
+
+.columns {
+  columns: 12rem auto;
+}
+
+.cards > li,
+.entries > li {
+  max-width: none;
+  background: var(--surface);
+  border: 0.0625rem solid var(--rule);
+  border-radius: 0.4rem;
+  padding: 0.75rem 1rem;
+  margin-block-end: 0.75rem;
+}
+
+.cards > li > :first-child,
+.entries > li > :first-child {
+  margin-block-start: 0;
+}
+
+.cards .cards > li {
+  background: var(--page);
+}
+
+summary {
+  cursor: pointer;
+  padding: 0.2rem 0;
+}
+
+summary .title {
+  font-weight: 700;
+}
+
+details[open] > summary {
+  margin-block-end: 0.5rem;
+}
+
+.id {
+  background: none;
+  padding: 0;
+}
+
+.word {
+  font-weight: 700;
+}
+
+/* A notice always carries a sentence; the bar beside it is an extra, not the message. */
+.notice {
+  background: var(--notice);
+  color: var(--notice-text);
+  border-inline-start: 0.3rem solid var(--notice-text);
+  border-radius: 0.2rem;
+  padding: 0.6rem 0.9rem;
+  max-width: var(--measure);
+}
+
+.notice > :last-child {
+  margin-block-end: 0;
+}
+
+.notice .codes,
+.notice .quiet {
+  color: var(--notice-text);
+}
+
+.notice code {
+  background: none;
+  padding: 0;
+  font-weight: 700;
+}
+
+.notice[data-kind='missing'] {
+  border-inline-start-style: dashed;
+}
+
+.notice[data-kind='empty'] {
+  border-inline-start-style: dotted;
+}
+
+.notice[data-kind='unreachable'],
+.notice[data-kind='unexpected'] {
+  border-inline-start-style: double;
+  border-inline-start-width: 0.45rem;
+}
+
+.estimate > .evidence {
+  font-weight: 700;
+}
+
+.estimate .means {
+  font-weight: 400;
+}
+
+.verdict {
+  font-weight: 700;
+}
+
+fieldset {
+  border: 0.0625rem solid var(--rule);
+  border-radius: 0.4rem;
+  padding: 0.5rem 1rem 0.75rem;
+  margin: 0 0 0.75rem;
+  min-width: 0;
+}
+
+legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+
+.choices {
+  margin: 0;
+}
+
+.choices label {
+  display: block;
+  padding: 0.2rem 0;
+}
+
+.field label {
+  display: block;
+  font-weight: 700;
+}
+
+select {
+  font: inherit;
+  max-width: 100%;
+  padding: 0.35rem 0.5rem;
+}
+
+.runs > li {
+  max-width: none;
+  margin-block-end: 0.5rem;
+}
+
+.runs button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.1rem;
+  width: 100%;
+  text-align: start;
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--rule);
+}
+
+.runs button[aria-pressed='true'] {
+  border-color: var(--text);
+  border-width: 0.1875rem;
+}
+
+.runs .run-open {
+  font-weight: 700;
+}
+
+.journal > li,
+.events > li {
+  margin-block-end: 0.75rem;
+}
+
+.journal p,
+.events p {
+  margin-block-end: 0.2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Candidates: one line each, which opens to everything the document says about it. */
+.candidates,
+.reasons,
+.basis {
+  padding-inline-start: 1.1rem;
+}
+
+.candidates {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.candidates > li {
+  max-width: none;
+  border-block-start: 0.0625rem solid var(--rule);
+  padding: 0.25rem 0;
+}
+
+.candidate .rank {
+  font-weight: 700;
+}
+
+.reasons > li,
+.basis > li {
+  margin-block-end: 0.35rem;
+}
+
+.estimate .figure {
+  margin-block-start: 0.35rem;
+}
+
+.review > .facts,
+.slot > .facts {
+  margin-block-end: 0.75rem;
+}
+
+.notice[data-kind='undecided'],
+.notice[data-kind='explanation'] {
+  border-inline-start-style: solid;
+  border-inline-start-width: 0.45rem;
+}
+
+.notice[data-kind='kept-out'],
+.notice[data-kind='refused-pick'] {
+  border-inline-start-style: dashed;
+  margin-block-end: 0.75rem;
+}
+
+.notice button {
+  margin-block-start: 0.25rem;
+}
+
+/* The tuning chart: drawn by the page, in the page's own colours. */
+.tuning-chart {
+  margin-inline: 0;
+  max-width: 100%;
+  container-type: inline-size;
+}
+.tuning-chart svg {
+  width: 100%;
+  height: auto;
+}
+.tuning-chart .axis,
+.tuning-chart .spread,
+.tuning-chart .base line {
+  stroke: currentColor;
+}
+.tuning-chart .base line {
+  stroke-dasharray: 4 3;
+}
+.tuning-chart rect {
+  fill: currentColor;
+  opacity: 0.35;
+}
+.tuning-chart .kept rect {
+  opacity: 0.8;
+}
+.tuning-chart text {
+  fill: currentColor;
+  font-size: 0.85rem;
+}
+.tuning-chart .value,
+.tuning-chart .no-figure {
+  stroke: var(--page);
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+.tuning-chart .no-figure {
+  font-style: italic;
+}
+.tuning-chart .trials {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.trials th,
+.trials td {
+  padding: 0.55rem 0.5rem;
+  text-align: start;
+  vertical-align: top;
+  border-block-end: 1px solid var(--rule);
+}
+.trials th[scope="row"] {
+  font-weight: normal;
+}
+.trials th:nth-child(1) { width: 36%; }
+.trials th:nth-child(2) { width: 20%; }
+.trials th:nth-child(3) { width: 14%; }
+@container (min-width: 38rem) {
+  .trials td:nth-child(3) { white-space: nowrap; }
+}
+@container (max-width: 37.99rem) {
+  .trials th, .trials td {
+    padding-inline: 0.15rem;
+    font-size: 0.9rem;
+  }
+  .trials th:nth-child(1) { width: 30%; }
+  .trials th:nth-child(2) { width: 23%; }
+  .trials th:nth-child(3) { width: 17%; }
+}
+.trials .trial-number {
+  display: inline-block;
+  min-width: 1.5rem;
+  text-align: center;
+  background-color: var(--code);
+}
+
+
+/* The setup of M5: the steps as a timeline beside the open step's cards (spec F13, D-F13-34). */
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+/*
+ * The way to the open step (D-F13-89): drawn where the timeline is stacked above the canvas, out of
+ * sight until the keyboard reaches it where the two stand side by side.
+ */
+.to-step {
+  margin: 0;
+}
+
+@media (min-width: 64rem) {
+  .to-step a {
+    position: absolute;
+    inset-inline-start: var(--gap);
+    inset-block-start: -4rem;
+    background: var(--page);
+    padding: 0.5rem 0.75rem;
+  }
+
+  .to-step a:focus {
+    inset-block-start: 0.5rem;
+  }
+
+  .setup {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    align-items: start;
+  }
+  .setup > .run-events {
+    grid-column: 1;
+  }
+  .setup > .canvas {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.timeline > li {
+  max-width: none;
+  margin-block-end: 0.35rem;
+}
+
+.timeline button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.1rem;
+  width: 100%;
+  min-height: 2.75rem;
+  text-align: start;
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--rule);
+}
+
+.timeline button[aria-current='step'] {
+  border-color: var(--text);
+  border-width: 0.1875rem;
+  font-weight: 700;
+}
+
+.timeline button[aria-pressed='true'] {
+  border-style: double;
+  border-width: 0.25rem;
+}
+
+.timeline .step-where,
+.timeline .step-holds {
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+.timeline .step-holds {
+  display: block;
+  padding-inline-start: 0.9rem;
+}
+
+button {
+  min-height: 1.5rem;
+  min-width: 1.5rem;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+button.primary {
+  font-weight: 700;
+}
+
+.sign-in .code {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.chosen {
+  font-weight: 700;
+}
+
+/* Said to a screen reader, and not drawn. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Every control is at least 24 by 24 pixels (WCAG 2.2, 2.5.8; spec F13, D-F13-49). */
+input[type='radio'],
+input[type='checkbox'] {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-inline-end: 0.5rem;
+  vertical-align: middle;
+}
+
+select,
+input[type='text'],
+summary {
+  min-height: 1.5rem;
+}
+
+dialog {
+  max-width: min(36rem, 100%);
+  color: var(--text);
+  background: var(--page);
+  border: 0.125rem solid var(--rule);
+}
+
+/* The frame's two areas, and the dashboard's pages (spec F14, D-F14-1, D-F14-2, D-F14-22). */
+nav.areas ul {
+  border-block-start: 0;
+  padding-block: 0.5rem;
+}
+
+nav.areas button,
+nav.pages button {
+  min-height: 2.75rem;
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--rule);
+}
+
+nav.areas button[aria-current='true'],
+nav.pages button[aria-current='page'] {
+  border-color: var(--text);
+  border-width: 0.1875rem;
+  font-weight: 700;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+nav.pages ul {
+  gap: 0.5rem;
+}
+
+@media (min-width: 64rem) {
+  .dashboard {
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  nav.pages ul {
+    flex-direction: column;
+    border-block-end: 0;
+  }
+
+  nav.pages button {
+    width: 100%;
+    text-align: start;
+  }
+}
+
+.notice[data-kind='alert'] {
+  border-inline-start: 0.375rem double var(--notice-text);
+}
+
+/*
+ * The exact text that would leave, or did leave, the machine (spec F14, D-F14-19): every character kept, long lines
+ * wrapped anywhere, so that it fits a phone's width without a box of its own to scroll.
+ */
+pre.payload {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+fieldset.sharing {
+  border: 0.0625rem solid var(--rule);
+  border-radius: 0.3rem;
+  margin-block: 0 0.75rem;
+  margin-inline: 0;
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
+  min-inline-size: 0;
+}
+
+/*
+ * A chart (spec F14, D-F14-20): a picture as wide as its column, its lines in the page's own colours, each series
+ * told apart by its dash as well, nothing animated; the picture is hidden from assistive technology and its table,
+ * in the disclosure below it, is what is read.
+ */
+figure.chart {
+  margin-block: 0 1rem;
+  margin-inline: 0;
+}
+
+svg.chart {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-inline-size: 40rem;
+}
+
+svg.chart .grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+svg.chart .axis {
+  fill: var(--quiet);
+  font-size: 0.6875rem;
+}
+
+.series {
+  fill: none;
+  stroke-width: 2;
+}
+
+circle.series,
+rect.series {
+  stroke-width: 0;
+}
+
+.series-1 {
+  stroke: var(--text);
+}
+
+circle.series-1,
+rect.series-1 {
+  fill: var(--text);
+}
+
+.series-2 {
+  stroke: var(--link);
+}
+
+circle.series-2,
+rect.series-2 {
+  fill: var(--link);
+}
+
+.series-3 {
+  stroke: var(--mark);
+}
+
+circle.series-3,
+rect.series-3 {
+  fill: var(--mark);
+}
+
+.series-4 {
+  stroke: var(--quiet);
+}
+
+circle.series-4,
+rect.series-4 {
+  fill: var(--quiet);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+svg.key {
+  inline-size: 1.5rem;
+  block-size: 0.5rem;
+  flex: none;
+}
+
+details.series-table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+details.series-table th,
+details.series-table td {
+  text-align: start;
+  vertical-align: top;
+  padding-block: 0.15rem;
+  padding-inline: 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+

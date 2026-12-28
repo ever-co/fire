@@ -1,0 +1,1063 @@
+{
+  "set": "edge-planned",
+  "recorded_at": "2026-11-15T23:31:52.558Z",
+  "fire": {
+    "version": "0.1.0",
+    "commit": "b9ffa5ff37c9",
+    "channel": "edge",
+    "profile": "debug",
+    "target": "x86_64-pc-windows-msvc"
+  },
+  "kb": {
+    "release": 53,
+    "channel": "edge",
+    "source_repo": "ever-co/fire-kb",
+    "source_commit": "2c425fe8decbeeb0027e6b4bdc5ad1e59f3bd839",
+    "trust": "development"
+  },
+  "exchanges": [
+    {
+      "name": "status",
+      "file": "status.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "kb",
+      "file": "kb.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/kb",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "machine",
+      "file": "machine.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/machine",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "machine-class",
+      "file": "machine-class.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/machine/class",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "brain",
+      "file": "brain.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/brain",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "catalog",
+      "file": "catalog.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "services",
+      "file": "services.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/services",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "active",
+      "file": "active.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/active",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "runs",
+      "file": "runs.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-1",
+      "file": "run-1.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTBREJ9Q1DSVTY4KFQMS2",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-1.plan",
+      "file": "run-1.plan.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTBREJ9Q1DSVTY4KFQMS2/plan",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-1.review",
+      "file": "run-1.review.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTBREJ9Q1DSVTY4KFQMS2/review",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-1.journal",
+      "file": "run-1.journal.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTBREJ9Q1DSVTY4KFQMS2/journal",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-1.bench",
+      "file": "run-1.bench.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTBREJ9Q1DSVTY4KFQMS2/bench",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-1.tuning",
+      "file": "run-1.tuning.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTBREJ9Q1DSVTY4KFQMS2/tuning",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-2",
+      "file": "run-2.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTC7TM0EJRZAZWQ7ARDVR",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-2.plan",
+      "file": "run-2.plan.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTC7TM0EJRZAZWQ7ARDVR/plan",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-2.review",
+      "file": "run-2.review.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTC7TM0EJRZAZWQ7ARDVR/review",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-2.journal",
+      "file": "run-2.journal.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTC7TM0EJRZAZWQ7ARDVR/journal",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-2.bench",
+      "file": "run-2.bench.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTC7TM0EJRZAZWQ7ARDVR/bench",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-2.tuning",
+      "file": "run-2.tuning.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTC7TM0EJRZAZWQ7ARDVR/tuning",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-3",
+      "file": "run-3.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTCQW6FPDMR5SHKW9Y54H",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-3.plan",
+      "file": "run-3.plan.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTCQW6FPDMR5SHKW9Y54H/plan",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-3.review",
+      "file": "run-3.review.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTCQW6FPDMR5SHKW9Y54H/review",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-3.journal",
+      "file": "run-3.journal.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTCQW6FPDMR5SHKW9Y54H/journal",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-3.bench",
+      "file": "run-3.bench.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTCQW6FPDMR5SHKW9Y54H/bench",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-3.tuning",
+      "file": "run-3.tuning.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTCQW6FPDMR5SHKW9Y54H/tuning",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-4",
+      "file": "run-4.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTD58XTNNXKG5HGWX3TET",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-4.plan",
+      "file": "run-4.plan.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTD58XTNNXKG5HGWX3TET/plan",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-4.review",
+      "file": "run-4.review.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTD58XTNNXKG5HGWX3TET/review",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-4.journal",
+      "file": "run-4.journal.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTD58XTNNXKG5HGWX3TET/journal",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-4.bench",
+      "file": "run-4.bench.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTD58XTNNXKG5HGWX3TET/bench",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-4.tuning",
+      "file": "run-4.tuning.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTD58XTNNXKG5HGWX3TET/tuning",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-5",
+      "file": "run-5.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTDJD97ZMBMHGZ46Y6ZFY",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-5.plan",
+      "file": "run-5.plan.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTDJD97ZMBMHGZ46Y6ZFY/plan",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-5.review",
+      "file": "run-5.review.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTDJD97ZMBMHGZ46Y6ZFY/review",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-5.journal",
+      "file": "run-5.journal.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTDJD97ZMBMHGZ46Y6ZFY/journal",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-5.bench",
+      "file": "run-5.bench.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTDJD97ZMBMHGZ46Y6ZFY/bench",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-5.tuning",
+      "file": "run-5.tuning.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTDJD97ZMBMHGZ46Y6ZFY/tuning",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-6",
+      "file": "run-6.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTDZPDTPFY98413EK90JB",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-6.plan",
+      "file": "run-6.plan.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTDZPDTPFY98413EK90JB/plan",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-6.review",
+      "file": "run-6.review.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTDZPDTPFY98413EK90JB/review",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-6.journal",
+      "file": "run-6.journal.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTDZPDTPFY98413EK90JB/journal",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-6.bench",
+      "file": "run-6.bench.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTDZPDTPFY98413EK90JB/bench",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-6.tuning",
+      "file": "run-6.tuning.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTDZPDTPFY98413EK90JB/tuning",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-7",
+      "file": "run-7.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTEE18R6WXCQWDFHYY31G",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-7.plan",
+      "file": "run-7.plan.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTEE18R6WXCQWDFHYY31G/plan",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-7.review",
+      "file": "run-7.review.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTEE18R6WXCQWDFHYY31G/review",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-7.journal",
+      "file": "run-7.journal.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTEE18R6WXCQWDFHYY31G/journal",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-7.bench",
+      "file": "run-7.bench.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTEE18R6WXCQWDFHYY31G/bench",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-7.tuning",
+      "file": "run-7.tuning.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTEE18R6WXCQWDFHYY31G/tuning",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-8",
+      "file": "run-8.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTF27KJA18474YF788CTA",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-8.plan",
+      "file": "run-8.plan.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTF27KJA18474YF788CTA/plan",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-8.review",
+      "file": "run-8.review.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTF27KJA18474YF788CTA/review",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-8.journal",
+      "file": "run-8.journal.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTF27KJA18474YF788CTA/journal",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-8.bench",
+      "file": "run-8.bench.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTF27KJA18474YF788CTA/bench",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "run-8.tuning",
+      "file": "run-8.tuning.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_01M7GRTF27KJA18474YF788CTA/tuning",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "judged-fastest",
+      "file": "judged-fastest.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog/models?slot=text&intent=fastest",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "judged-faster",
+      "file": "judged-faster.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog/models?slot=text&intent=faster",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "judged-balanced",
+      "file": "judged-balanced.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog/models?slot=text&intent=balanced",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "judged-smarter",
+      "file": "judged-smarter.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog/models?slot=text&intent=smarter",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "judged-smartest",
+      "file": "judged-smartest.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog/models?slot=text&intent=smartest",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "judged-one-model",
+      "file": "judged-one-model.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog/models?slot=text&intent=fastest&model=model.qwen3-5-9b",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "events",
+      "file": "events.txt",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/events",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "text/event-stream"
+      },
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8"
+    },
+    {
+      "name": "development-server-foreign-host",
+      "file": "development-server-foreign-host.txt",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "attacker.example",
+        "accept": "application/json"
+      },
+      "status": 403,
+      "content_type": "text/plain"
+    },
+    {
+      "name": "forwarder-other-port",
+      "file": "forwarder-other-port.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:1",
+        "accept": "application/json"
+      },
+      "status": 403,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "forwarder-foreign-origin",
+      "file": "forwarder-foreign-origin.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json",
+        "origin": "http://attacker.example"
+      },
+      "status": 403,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "forwarder-cross-site",
+      "file": "forwarder-cross-site.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json",
+        "sec-fetch-site": "cross-site"
+      },
+      "status": 403,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "forwarder-post",
+      "file": "forwarder-post.json",
+      "to": "forwarder",
+      "method": "POST",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 405,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "credential-in-address",
+      "file": "credential-in-address.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status?token=not-a-token",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 400,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "query-not-allowed",
+      "file": "query-not-allowed.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status?verbose=1",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 400,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "unknown-path",
+      "file": "unknown-path.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/nothing-here",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "unknown-run",
+      "file": "unknown-run.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_00000000000000000000000000",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "unknown-run.plan",
+      "file": "unknown-run.plan.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_00000000000000000000000000/plan",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "judged-unknown-model",
+      "file": "judged-unknown-model.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog/models?slot=text&intent=fastest&model=model.not-in-any-release",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "judged-unknown-intent",
+      "file": "judged-unknown-intent.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog/models?slot=text&intent=cleverest",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 400,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "judged-no-intent",
+      "file": "judged-no-intent.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog/models?slot=text",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 400,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "fire-no-token",
+      "file": "fire-no-token.json",
+      "to": "fire",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:34731",
+        "accept": "application/json"
+      },
+      "status": 401,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "fire-foreign-host",
+      "file": "fire-foreign-host.json",
+      "to": "fire",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "attacker.example",
+        "accept": "application/json"
+      },
+      "status": 403,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "fire-page-on-another-port",
+      "file": "fire-page-on-another-port.json",
+      "to": "fire",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:34731",
+        "accept": "application/json",
+        "origin": "http://127.0.0.1:34741"
+      },
+      "status": 403,
+      "content_type": "application/json; charset=utf-8"
+    }
+  ]
+}

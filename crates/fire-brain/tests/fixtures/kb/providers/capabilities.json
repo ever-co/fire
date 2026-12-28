@@ -1,0 +1,40 @@
+{
+  "_recorded": "The compiled form of providers/capabilities.yaml as the published knowledge base carries it (read 2026-11-13). Model names are the vendors' published ones; nothing here is a fact this crate holds.",
+  "providers": [
+    {
+      "id": "provider.openai",
+      "title": "OpenAI",
+      "models": [
+        { "model": "gpt-5-nano", "supports_strict": true, "supports_forced_tool": true, "accepts_sampling_params": true },
+        { "model": "gpt-5-mini", "supports_strict": true, "supports_forced_tool": true, "accepts_sampling_params": true },
+        { "model": "gpt-6-astra", "supports_strict": true, "supports_forced_tool": true, "accepts_sampling_params": true },
+        { "model": "gpt-6.1-sol", "supports_strict": true, "supports_forced_tool": true, "accepts_sampling_params": true }
+      ]
+    },
+    {
+      "id": "provider.anthropic",
+      "title": "Anthropic",
+      "models": [
+        { "model": "claude-opus-5.5", "supports_strict": true, "supports_forced_tool": false, "accepts_sampling_params": false },
+        { "model": "claude-sonnet-5.5", "supports_strict": true, "supports_forced_tool": false, "accepts_sampling_params": false },
+        { "model": "fable-5", "supports_strict": true, "supports_forced_tool": false, "accepts_sampling_params": false },
+        { "model": "mythos-5", "supports_strict": true, "supports_forced_tool": false, "accepts_sampling_params": false }
+      ]
+    },
+    {
+      "id": "provider.google",
+      "title": "Google (Gemini API)",
+      "models": [
+        { "model": "gemini-3.1-flash-lite", "supports_strict": true, "supports_forced_tool": true, "accepts_sampling_params": true }
+      ]
+    },
+    {
+      "id": "provider.openrouter",
+      "title": "OpenRouter",
+      "models": [
+        { "model": "auto", "supports_strict": false, "supports_forced_tool": false, "accepts_sampling_params": true }
+      ]
+    }
+  ],
+  "reviewed": "2026-11-13"
+}

@@ -1,0 +1,1 @@
+{"index":"adapters","items":[{"adapter":{"kind":"passthrough","routes":["chat","completions"]},"engine":"engine.llama-cpp"}],"schema":"ever-fire/kb@1"}

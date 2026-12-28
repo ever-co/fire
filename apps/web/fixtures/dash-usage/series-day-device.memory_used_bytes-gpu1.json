@@ -1,0 +1,1 @@
+{"key":"gpu:pci:0000:00:02.0","metric":"device.memory_used_bytes","points":[["2026-11-27T03:29:00.000Z",8192.0]],"source":"minutes","step_s":60}

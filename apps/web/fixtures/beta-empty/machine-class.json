@@ -1,0 +1,1 @@
+{"error":{"code":"kb_not_synced","exit_code":20,"message":"no knowledge base has been synced yet, and this build of Fire trusts no key for the `beta` channel it was built for, so `fire kb sync` cannot fetch one until a release is signed for that channel"}}

@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Config",
+  "description": "`config.json`: the settings of this install. Every field has a default.",
+  "type": "object",
+  "properties": {
+    "endpoint": {
+      "description": "Who may call the model endpoint without a key, and which web pages may call it (spec F11,\n`AR-F11-F14-1`, `AR-F11-F14-2`; spec F01, D-F01-52). Written only when a setting differs\nfrom its default.",
+      "$ref": "#/$defs/EndpointSettings"
+    },
+    "intent": {
+      "description": "The chosen intent, once the user chose one.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Intent"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "listen": {
+      "description": "Address and port the local server listens on.",
+      "type": "string",
+      "default": "127.0.0.1:3473"
+    },
+    "models_dir": {
+      "description": "Where model files are stored, when not under the state root.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "policy": {
+      "description": "How risky steps and reboots are handled.",
+      "$ref": "#/$defs/Policy",
+      "default": {
+        "reboot": "ask",
+        "risky_steps": "ask"
+      }
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "sharing": {
+      "description": "What may be shared.",
+      "$ref": "#/$defs/Sharing",
+      "default": {
+        "results": true
+      }
+    },
+    "telemetry": {
+      "description": "How long local telemetry is kept, and how often it is taken (spec F18, D-F18-4).\nWritten only when a setting differs from its default.",
+      "$ref": "#/$defs/TelemetrySettings"
+    },
+    "updates": {
+      "description": "How Fire itself is updated.",
+      "$ref": "#/$defs/Updates",
+      "default": {
+        "check": true,
+        "health_timeout_seconds": 300,
+        "mode": "ask"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "DecidedBy": {
+      "description": "Who last decided the sharing switch (D-F18-10).",
+      "oneOf": [
+        {
+          "description": "A person, on setup's welcome or the dashboard.",
+          "type": "string",
+          "const": "setup"
+        },
+        {
+          "description": "A person, with `fire share on|off`.",
+          "type": "string",
+          "const": "cli"
+        },
+        {
+          "description": "A headless install's `--share-results on|off`.",
+          "type": "string",
+          "const": "flag"
+        },
+        {
+          "description": "The controller the node is attached to (F19).",
+          "type": "string",
+          "const": "controller"
+        }
+      ]
+    },
+    "EndpointSettings": {
+      "description": "The model endpoint's two settings a person changes on the dashboard's Connect page (spec F14,\nD-F14-17). Both are off by default.",
+      "type": "object",
+      "properties": {
+        "cors_origins": {
+          "description": "Web pages allowed to call the endpoint from a browser, each an exact `scheme://host[:port]`,\nnever a wildcard and never `null`. A page so allowed still needs a key (`AR-F11-F14-2`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "keyless_loopback": {
+          "description": "A program on this machine may call the endpoint without a key: a request that carries\nneither an `Origin` nor a `Sec-Fetch-Site` header — which a browser always sends one of —\nis let through without one. Off: every request needs a key (`AR-F11-F14-1`).",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "Intent": {
+      "description": "What the user wants from the machine, from speed at one end to capability at the other.",
+      "oneOf": [
+        {
+          "description": "The quickest answers this machine can give.",
+          "type": "string",
+          "const": "fastest"
+        },
+        {
+          "description": "Leaning towards speed.",
+          "type": "string",
+          "const": "faster"
+        },
+        {
+          "description": "The middle.",
+          "type": "string",
+          "const": "balanced"
+        },
+        {
+          "description": "Leaning towards capability.",
+          "type": "string",
+          "const": "smarter"
+        },
+        {
+          "description": "The most capable models this machine can run.",
+          "type": "string",
+          "const": "smartest"
+        }
+      ]
+    },
+    "Policy": {
+      "description": "How risky steps and reboots are handled.",
+      "type": "object",
+      "properties": {
+        "reboot": {
+          "description": "Reboots.",
+          "$ref": "#/$defs/RebootPolicy",
+          "default": "ask"
+        },
+        "risky_steps": {
+          "description": "Steps of class S3 and S4.",
+          "$ref": "#/$defs/RiskySteps",
+          "default": "ask"
+        }
+      }
+    },
+    "RebootPolicy": {
+      "description": "What happens when a reboot is needed.",
+      "oneOf": [
+        {
+          "description": "Ask the user: now or later.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Fire reboots the machine itself.",
+          "type": "string",
+          "const": "self"
+        },
+        {
+          "description": "Report that a reboot is needed and let a controller do it.",
+          "type": "string",
+          "const": "delegate"
+        }
+      ]
+    },
+    "RiskySteps": {
+      "description": "What happens when a step needs elevation or disrupts the machine.",
+      "oneOf": [
+        {
+          "description": "One click per step group, at the moment it runs.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Runs without a click. Still reviewed recipes only.",
+          "type": "string",
+          "const": "auto"
+        }
+      ]
+    },
+    "Sharing": {
+      "description": "What may leave the machine (spec F18, D-F18-10).",
+      "type": "object",
+      "properties": {
+        "decided_by": {
+          "description": "Who decided it last. Absent: nobody yet.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecidedBy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endpoint": {
+          "description": "An ingest for tests and demos (D-F18-15). Read only by a build that is not a release\nbuild; a release build sends only to the address compiled in for its channel.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "on_since": {
+          "description": "When the switch was last turned on. Absent: it was left at its default, and `shown_at`\ncounts in its place.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "results": {
+          "description": "Share anonymous hardware and benchmark results. On by default, switchable in setup.\nNothing is sent while `shown_at` is absent, whatever this says.",
+          "type": "boolean",
+          "default": true
+        },
+        "shown_at": {
+          "description": "When the switch was shown to a person, or decided by a flag or a controller. Absent:\nnever — and then nothing leaves the machine.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "TelemetrySettings": {
+      "description": "Local telemetry's own operating parameters (spec F18, D-F18-2, D-F18-4): Fire's, not\nknowledge about machines. A window of 0 keeps nothing of that kind.",
+      "type": "object",
+      "properties": {
+        "events_days": {
+          "description": "How long events are kept, in days.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 30,
+          "minimum": 0
+        },
+        "minutes_days": {
+          "description": "How long minutes are kept, in days.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 30,
+          "minimum": 0
+        },
+        "sample_seconds": {
+          "description": "How often the server samples, in seconds. At least 1.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 10,
+          "minimum": 0
+        },
+        "samples_hours": {
+          "description": "How long samples are kept, in hours.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 24,
+          "minimum": 0
+        }
+      }
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "UpdateMode": {
+      "description": "Who applies a new release of Fire.",
+      "oneOf": [
+        {
+          "description": "Every update asks first.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Patch releases install by themselves; others ask.",
+          "type": "string",
+          "const": "auto_patch"
+        },
+        {
+          "description": "Only a controller applies a release.",
+          "type": "string",
+          "const": "managed"
+        }
+      ]
+    },
+    "Updates": {
+      "description": "How Fire itself is updated (spec F17, D-F17-36 and D-F17-38).",
+      "type": "object",
+      "properties": {
+        "check": {
+          "description": "Whether the running server checks for a new release by itself, once a day. A check\ncarries no identifier of the machine or the person (D-F17-36).",
+          "type": "boolean",
+          "default": true
+        },
+        "health_timeout_seconds": {
+          "description": "How long a new release has, after the swap, to serve again what was ready before\n(D-F17-41). A setting, because a large model can take minutes to load.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 300,
+          "minimum": 0
+        },
+        "mode": {
+          "description": "Who applies a new release.",
+          "$ref": "#/$defs/UpdateMode",
+          "default": "ask"
+        }
+      }
+    }
+  }
+}

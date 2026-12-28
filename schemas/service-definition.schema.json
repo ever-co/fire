@@ -1,0 +1,1163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ServiceDefinition",
+  "description": "One service as `service.schema.json` defines it: the object under `service` in the\nknowledge base's file, which is what `index/services.json` carries per engine.\n\nThe schema requires `exec`, `stop`, `restart`, `hardening` and `api` of a `managed`\ndefinition and forbids it `scope`; the type keeps them optional because the schema's object\ndoes, and `fire-engines` refuses a managed definition that lacks one.",
+  "type": "object",
+  "properties": {
+    "api": {
+      "description": "What it speaks. Absent: not stated; the engine's adapter file is then the only\nstatement of its routes.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ServiceApi"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "devices": {
+      "description": "How the program numbers devices and how one is selected, per backend of the builds it\nserves (spec F10, D-F10-63). Empty: nothing is ever selected, and the definition is\nwritten as it was before there could be.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/DeviceSelect"
+      }
+    },
+    "exec": {
+      "description": "What is run. Absent: the definition is not one Fire can start.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ServiceExec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hardening": {
+      "description": "What the program does beside serving. Absent: not stated.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Hardening"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "description": "The definition's slug. Not an instance: see the module's note.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "lifecycle": {
+      "description": "Whether Fire starts it.",
+      "$ref": "#/$defs/Lifecycle"
+    },
+    "memory_claim": {
+      "description": "Whether the plan's memory is checked before a start. Absent: as `none` — nothing is\nchecked, and the status says so.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MemoryClaimMode"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "proof": {
+      "description": "Made once on every start, after `ready`: a real request. Empty: the definition states\nno proof, the start is ready after `ready` alone, and the status says the instance was\nnever proven.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ServiceProbe"
+      }
+    },
+    "ready": {
+      "description": "Asked until each holds or its time is up, while the process is watched. At least one.\nReady means only that the program answers.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ServiceProbe"
+      }
+    },
+    "restart": {
+      "description": "Whether it is restarted. Absent: not stated, and no restart is made.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RestartPolicy"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "scope": {
+      "description": "For an external service: what controlling it touches. Absent for a managed one.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ServiceScope"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stop": {
+      "description": "How it is stopped. Absent: not stated; Fire's own bound applies, never \"no grace\".",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StopPolicy"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "lifecycle",
+    "ready"
+  ],
+  "$defs": {
+    "AdapterKind": {
+      "description": "Which of Fire's protocol shapes an engine uses.",
+      "oneOf": [
+        {
+          "description": "The engine is asked at its prefix followed by Fire's own path; nothing is rewritten.",
+          "type": "string",
+          "const": "passthrough"
+        },
+        {
+          "description": "Requests and answers are mapped field by field.",
+          "type": "string",
+          "const": "rewrite"
+        },
+        {
+          "description": "A job is submitted, polled and fetched.",
+          "type": "string",
+          "const": "submit_poll_fetch"
+        },
+        {
+          "description": "A socket is relayed.",
+          "type": "string",
+          "const": "ws_proxy"
+        }
+      ]
+    },
+    "ArgvIf": {
+      "description": "A conditional element of an argument array: its value is added when the named `bool`\nparameter is true, and nothing is added otherwise.",
+      "type": "object",
+      "properties": {
+        "if": {
+          "description": "The name of a `bool` parameter.",
+          "type": "string"
+        },
+        "then": {
+          "description": "What is added: a literal, not empty, or exactly one reference to a parameter of the\nrecipe (spec F04, D-F04-105).",
+          "$ref": "#/$defs/Value"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "if",
+        "then"
+      ]
+    },
+    "ArgvItem": {
+      "description": "One element of an argument array. The array is handed to the operating system as an array:\nthere is no shell and no command line. One reference becomes one element.",
+      "anyOf": [
+        {
+          "description": "One whole value.",
+          "$ref": "#/$defs/Value"
+        },
+        {
+          "description": "A literal that is there only when a `bool` parameter is true.",
+          "$ref": "#/$defs/ArgvIf"
+        },
+        {
+          "description": "A literal followed by one reference, as one element.",
+          "$ref": "#/$defs/Prefixed"
+        }
+      ]
+    },
+    "ArtifactRef": {
+      "description": "The id of a pin of the release, or one reference to a parameter that holds one.",
+      "type": "string"
+    },
+    "BodyExpect": {
+      "description": "What an answer that is not JSON must be — audio, an image (the knowledge base's K07,\nD-K07-15).",
+      "type": "object",
+      "properties": {
+        "content_type": {
+          "description": "Its content type, compared on type and subtype: `audio/wav`.",
+          "type": "string"
+        },
+        "min_bytes": {
+          "description": "Its least length, in bytes. At least 1.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "content_type",
+        "min_bytes"
+      ]
+    },
+    "Bound": {
+      "description": "A bound: a number, or the parameter that holds one.",
+      "anyOf": [
+        {
+          "description": "A number, with every digit it was written with.",
+          "type": "number"
+        },
+        {
+          "description": "A parameter.",
+          "$ref": "#/$defs/ParamRef"
+        }
+      ]
+    },
+    "ContainerExec": {
+      "description": "A service that runs as a container: the image by its pin, the port its server listens on\ninside, and whether the runtime is given the cards. Offered on Linux only.",
+      "type": "object",
+      "properties": {
+        "gpus": {
+          "description": "Whether the runtime is given the cards. Absent: not stated.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ContainerGpus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image": {
+          "description": "The image, by its pin's id.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "port": {
+          "description": "The port the server listens on inside the container.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "shm_mib": {
+          "description": "The container's shared-memory size, in mebibytes, 1 to [`SHM_MIB_MAX`] (spec F10,\nD-F10-124; the knowledge base's `KR-FREQ-10`). Absent: the runtime's default. Never the\nhost's own shared memory. A size outside the range reads, so that the definition can be\nrefused by name: `fire-recipe`'s check does (`RECIPE_INVALID`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "maximum": 1048576,
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "image",
+        "port"
+      ]
+    },
+    "ContainerGpus": {
+      "description": "Whether a container is given the machine's cards.",
+      "oneOf": [
+        {
+          "description": "Every card.",
+          "type": "string",
+          "const": "all"
+        },
+        {
+          "description": "None.",
+          "type": "string",
+          "const": "none"
+        }
+      ]
+    },
+    "DeviceIdentifier": {
+      "description": "What a program's device selector takes (spec F10, D-F10-63).",
+      "oneOf": [
+        {
+          "description": "The vendor's id of the device, as the probe reads it (`gpus[].uuid`).",
+          "type": "string",
+          "const": "uuid"
+        },
+        {
+          "description": "The device's position in the Vulkan loader's list, read at the start and found by the\ndevice's Vulkan UUID (`gpus[].vulkan_uuid`).",
+          "type": "string",
+          "const": "vulkan_index"
+        },
+        {
+          "description": "Nothing to select one device by.",
+          "type": "string",
+          "const": "none"
+        }
+      ]
+    },
+    "DeviceOrder": {
+      "description": "How a program numbers the devices of one backend (spec F10, D-F10-63).",
+      "oneOf": [
+        {
+          "description": "The Vulkan loader's list.",
+          "type": "string",
+          "const": "loader"
+        },
+        {
+          "description": "The vendor runtime's own order.",
+          "type": "string",
+          "const": "runtime"
+        },
+        {
+          "description": "The platform's list.",
+          "type": "string",
+          "const": "platform"
+        },
+        {
+          "description": "One device only: nothing is ever selected.",
+          "type": "string",
+          "const": "single"
+        }
+      ]
+    },
+    "DeviceSelect": {
+      "description": "One backend's devices, as a definition states them (spec F10, D-F10-63).",
+      "type": "object",
+      "properties": {
+        "env": {
+          "description": "The environment variable the selector is handed in. Present exactly with `uuid` and\n`vulkan_index`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "identifier": {
+          "description": "What the selector takes. Absent exactly with `order: single`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeviceIdentifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "order": {
+          "description": "How the program numbers them.",
+          "$ref": "#/$defs/DeviceOrder"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "order"
+      ]
+    },
+    "EnvValue": {
+      "description": "One environment value: one whole value, or a literal followed by one reference.",
+      "anyOf": [
+        {
+          "description": "One whole value.",
+          "$ref": "#/$defs/Value"
+        },
+        {
+          "description": "A literal followed by one reference, as one value.",
+          "$ref": "#/$defs/Prefixed"
+        }
+      ]
+    },
+    "FirePath": {
+      "type": "string",
+      "maxLength": 256,
+      "minLength": 1,
+      "not": {
+        "pattern": "(^|/)\\.\\.(/|$)"
+      },
+      "pattern": "^(?:\\{(?:[a-z][a-z0-9_]*|pin\\.(?:build|version))\\}|[A-Za-z0-9_])(?:\\{(?:[a-z][a-z0-9_]*|pin\\.(?:build|version))\\}|[A-Za-z0-9 ._/-])*$"
+    },
+    "Hardening": {
+      "description": "What the program is known to do beside serving. Each member is absent when the knowledge\nbase does not state it, which is shown as \"not stated\" and is never read as `off`.",
+      "type": "object",
+      "properties": {
+        "cloud_features": {
+          "description": "Whether it uses services outside the machine.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Switch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "network": {
+          "description": "What network its processes use (the knowledge base's `KR-49`; spec F10, D-F10-65).\nStated on a service definition only. Absent: not stated, which a start asks for as\n`none`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NetworkUse"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "self_update": {
+          "description": "Whether the program replaces its own files. A managed definition must state `off`; one\nthat states `on` is refused, because it is no longer the artifact that was pinned.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Switch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage_stats": {
+          "description": "Whether it reports how it is used.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Switch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "HttpExpect": {
+      "description": "What an answer must be.",
+      "type": "object",
+      "properties": {
+        "body": {
+          "description": "What an answer that is not JSON must be: its content type and its least length. Never\nstated together with `json`. Absent: the body is not looked at so.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BodyExpect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "json": {
+          "description": "What one member of its JSON body must be. Absent: the body is not looked at as JSON.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonExpect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "description": "The status the answer must have, 100 to 599.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ]
+    },
+    "HttpMethod": {
+      "description": "The methods a check may use.",
+      "oneOf": [
+        {
+          "description": "Read.",
+          "type": "string",
+          "const": "GET"
+        },
+        {
+          "description": "Read the headers only.",
+          "type": "string",
+          "const": "HEAD"
+        },
+        {
+          "description": "Send a body.",
+          "type": "string",
+          "const": "POST"
+        }
+      ]
+    },
+    "JsonEq": {
+      "description": "The value an answer must hold: a number, a boolean, or one whole value — a literal, or\nexactly one parameter, so that a recipe can read back a value it applied.",
+      "anyOf": [
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        },
+        {
+          "description": "A number, with every digit it was written with.",
+          "type": "number"
+        },
+        {
+          "description": "A literal, or one parameter.",
+          "$ref": "#/$defs/Value"
+        }
+      ]
+    },
+    "JsonExpect": {
+      "description": "What one member of a JSON answer must be. Exactly one of the five tests is stated.",
+      "type": "object",
+      "properties": {
+        "contains_any": {
+          "description": "The member, or one at `or_paths`, must be text that contains one of these words, both\ncompared without regard to letter case (spec F04, D-F04-118). Literal words, one to eight.\nEmpty: not this test.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "eq": {
+          "description": "The member must equal this.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonEq"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gte": {
+          "description": "The member must be at least this.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Bound"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lte": {
+          "description": "The member must be at most this.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Bound"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "non_empty": {
+          "description": "The member must be there and not empty.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/True"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "or_paths": {
+          "description": "Further members `contains_any` reads after `path`, one to four; stated only with it.\nEmpty: none.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "path": {
+          "description": "The member, as a dotted path with optional array positions.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "KeyFile": {
+      "description": "The form of the file that holds the start's secret, for a program that reads its key from a\nsettings file and from nowhere safer (spec F10, D-F10-142; the knowledge base's `R-K18-3`).\nThe file holds `text_before`, then the secret, and nothing after it.",
+      "type": "object",
+      "properties": {
+        "name_ends": {
+          "description": "How the file's name ends.",
+          "$ref": "#/$defs/NameEnding"
+        },
+        "text_before": {
+          "description": "What stands before the secret, on the same line.",
+          "$ref": "#/$defs/KeyText"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "text_before",
+        "name_ends"
+      ]
+    },
+    "KeyText": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[ -z|~]+$"
+    },
+    "Lifecycle": {
+      "description": "Whether Fire starts the service itself.",
+      "oneOf": [
+        {
+          "description": "Fire starts, watches and stops the process.",
+          "type": "string",
+          "const": "managed"
+        },
+        {
+          "description": "The process is somebody else's; Fire only asks it to do things. Not started by M3.",
+          "type": "string",
+          "const": "external"
+        }
+      ]
+    },
+    "MemoryClaimMode": {
+      "description": "Whether the plan's memory for the slot is checked against the machine before a start.",
+      "oneOf": [
+        {
+          "description": "The planner's figure for the slot is the claim.",
+          "type": "string",
+          "const": "planner"
+        },
+        {
+          "description": "The service claims nothing; nothing is checked.",
+          "type": "string",
+          "const": "none"
+        }
+      ]
+    },
+    "MultipartArtifact": {
+      "description": "An artifact sent as one part of a multipart body.",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The artifact whose stored file is sent.",
+          "$ref": "#/$defs/ArtifactRef"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "artifact"
+      ]
+    },
+    "MultipartText": {
+      "description": "A text file of the release sent as one plain field of a multipart body (spec F04,\nD-F04-167; the knowledge base's D-K07-41).",
+      "type": "object",
+      "properties": {
+        "text_ref": {
+          "description": "The file, by its path in the release, as `body_ref` names one. Its bytes are the field's\nvalue as they are: nothing is substituted in them, and a brace is a brace.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "text_ref"
+      ]
+    },
+    "MultipartValue": {
+      "description": "One part of a multipart body.",
+      "anyOf": [
+        {
+          "description": "The stored file of an artifact.",
+          "$ref": "#/$defs/MultipartArtifact"
+        },
+        {
+          "description": "The text of a file of the release, as a plain field.",
+          "$ref": "#/$defs/MultipartText"
+        },
+        {
+          "description": "A value written out.",
+          "$ref": "#/$defs/Written"
+        }
+      ]
+    },
+    "NameEnding": {
+      "type": "string",
+      "pattern": "^\\.[a-z0-9]{1,8}$"
+    },
+    "NetworkUse": {
+      "description": "What network a service's processes use, as its definition states it (spec F10, D-F10-65).",
+      "oneOf": [
+        {
+          "description": "They open no connection, though they may listen on their port.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "They connect to each other on the loopback address.",
+          "type": "string",
+          "const": "loopback"
+        },
+        {
+          "description": "They connect beyond the machine.",
+          "type": "string",
+          "const": "any"
+        }
+      ]
+    },
+    "ParamRef": {
+      "type": "string",
+      "pattern": "^\\{[a-z][a-z0-9_]*\\}$"
+    },
+    "PerSystem": {
+      "description": "A program's path for each operating-system family a definition is run on (spec F10,\nD-F10-62). Each member is optional; the knowledge base's schema asks for at least one.",
+      "type": "object",
+      "properties": {
+        "linux": {
+          "description": "On Linux.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FirePath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "macos": {
+          "description": "On macOS.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FirePath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "windows": {
+          "description": "On Windows.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FirePath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Prefix": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._:=/@,+-]+$"
+    },
+    "Prefixed": {
+      "description": "A literal followed by exactly one reference, handed over as **one** argument or one\nenvironment value: `{ \"prefix\": \"127.0.0.1:\", \"ref\": \"{port}\" }` (spec F04, D-F04-172; the\nknowledge base's `KR-FREQ-3`). Not a template: one literal, then one reference, and nothing\nafter it.",
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "description": "The literal the value begins with.",
+          "$ref": "#/$defs/Prefix"
+        },
+        "ref": {
+          "description": "The reference whose value follows it: a declared parameter, or in a service definition one\nof the definition's own references.",
+          "$ref": "#/$defs/ParamRef"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "prefix",
+        "ref"
+      ]
+    },
+    "ProbeHttp": {
+      "description": "The request of a `ready` or `proof` probe.",
+      "type": "object",
+      "properties": {
+        "body_ref": {
+          "description": "The body: a file of the release, by its path there. Absent: the request has no such\nbody. Never stated together with `multipart`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "method": {
+          "description": "The method.",
+          "$ref": "#/$defs/HttpMethod"
+        },
+        "multipart": {
+          "description": "A form, as a recipe's request sends one: part name to a literal or an artifact (the\nknowledge base's K07, D-K07-13). Absent: the request has none.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/MultipartValue"
+          }
+        },
+        "path": {
+          "description": "The path and query, starting with `/`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "path"
+      ]
+    },
+    "ProgramPath": {
+      "description": "The program a definition runs: one path, or one per operating-system family (spec F10,\nD-F10-62). A string reads as [`ProgramPath::One`] and is written back as it was; an object\nreads as [`ProgramPath::PerSystem`]; nothing else reads.",
+      "anyOf": [
+        {
+          "description": "The same path on every system.",
+          "$ref": "#/$defs/FirePath"
+        },
+        {
+          "description": "A path per family.",
+          "$ref": "#/$defs/PerSystem"
+        }
+      ]
+    },
+    "RestartMode": {
+      "description": "Whether a process that ends by itself is started again.",
+      "oneOf": [
+        {
+          "description": "Never.",
+          "type": "string",
+          "const": "never"
+        },
+        {
+          "description": "When it ended by itself, up to the stated number of times in ten minutes.",
+          "type": "string",
+          "const": "on-failure"
+        }
+      ]
+    },
+    "RestartPolicy": {
+      "description": "What happens when the process ends by itself.",
+      "type": "object",
+      "properties": {
+        "max_in_10_min": {
+          "description": "The number of ends by itself inside ten minutes at which the instance is no longer\nstarted again: fewer are each followed by a restart, and the end that makes this many\nis `degraded` (spec F10, D-F10-19). Required by the schema with `on-failure`. Absent\nwith `on-failure` (a release that predates the requirement): no restart is made — an\nunstated limit is not \"unlimited\" (spec F10, §3.3).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "policy": {
+          "description": "The policy.",
+          "$ref": "#/$defs/RestartMode"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "policy"
+      ]
+    },
+    "Route": {
+      "description": "A route of the model endpoint, as the knowledge base names it.",
+      "oneOf": [
+        {
+          "description": "Chat completions.",
+          "type": "string",
+          "const": "chat"
+        },
+        {
+          "description": "Text completions.",
+          "type": "string",
+          "const": "completions"
+        },
+        {
+          "description": "Responses.",
+          "type": "string",
+          "const": "responses"
+        },
+        {
+          "description": "Messages.",
+          "type": "string",
+          "const": "messages"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "audio_transcriptions"
+        },
+        {
+          "description": "Speech to translated text.",
+          "type": "string",
+          "const": "audio_translations"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "audio_speech"
+        },
+        {
+          "description": "Images from text.",
+          "type": "string",
+          "const": "images_generations"
+        },
+        {
+          "description": "Images edited.",
+          "type": "string",
+          "const": "images_edits"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "videos"
+        },
+        {
+          "description": "A realtime session.",
+          "type": "string",
+          "const": "realtime"
+        },
+        {
+          "description": "The list of models.",
+          "type": "string",
+          "const": "models"
+        }
+      ]
+    },
+    "ServiceApi": {
+      "description": "What a service speaks.",
+      "type": "object",
+      "properties": {
+        "adapter": {
+          "description": "The protocol shape.",
+          "$ref": "#/$defs/AdapterKind"
+        },
+        "auth": {
+          "description": "How the per-start secret is presented.",
+          "$ref": "#/$defs/UpstreamAuth"
+        },
+        "routes": {
+          "description": "The routes it serves, at least one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Route"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "adapter",
+        "routes",
+        "auth"
+      ]
+    },
+    "ServiceExec": {
+      "description": "What a managed service runs. `bin` and every reference are resolved by `fire-recipe` from\nthe parameters of the recipe variant that registers the definition; a definition has no\nparameters of its own.",
+      "type": "object",
+      "properties": {
+        "args": {
+          "description": "The arguments. The secret is never one of them: another user of the machine can read a\nprocess's arguments. Empty: none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArgvItem"
+          }
+        },
+        "bin": {
+          "description": "The program: a file an unpack manifest lists as executable. One path, or one per\noperating-system family, chosen for the machine when the definition is registered.\nExactly one of `bin` and `container` is stated; the schema holds that.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProgramPath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "container": {
+          "description": "The service runs as a container instead of a program (the knowledge base's K07,\nD-K07-31; spec F10 §11). Absent: it runs as `bin`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ContainerExec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "env": {
+          "description": "Environment values added to the launcher's own. Empty: none.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/EnvValue"
+          }
+        },
+        "key_file": {
+          "description": "The form of the file [`ServiceRef::UpstreamKeyFile`] names. Absent: the file holds the\nsecret alone. Stated only where that reference is used: `fire-recipe`'s check holds that.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KeyFile"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ServiceProbe": {
+      "description": "One request to the service on the loopback address, and what its answer must be.",
+      "type": "object",
+      "properties": {
+        "expect": {
+          "description": "What the answer must be.",
+          "$ref": "#/$defs/HttpExpect"
+        },
+        "http": {
+          "description": "The request.",
+          "$ref": "#/$defs/ProbeHttp"
+        },
+        "timeout_s": {
+          "description": "How long the probe is asked before it counts as failed, in seconds. Stated by every\ndefinition: a request with no bound is a start that can hang.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "http",
+        "expect",
+        "timeout_s"
+      ]
+    },
+    "ServiceScope": {
+      "description": "For an external service: what controlling it touches.",
+      "oneOf": [
+        {
+          "description": "The user's session.",
+          "type": "string",
+          "const": "user"
+        },
+        {
+          "description": "The system; elevation is needed.",
+          "type": "string",
+          "const": "system"
+        }
+      ]
+    },
+    "StopPolicy": {
+      "description": "How the process is asked to end, and how long it is given before it is ended for certain.",
+      "type": "object",
+      "properties": {
+        "grace_s": {
+          "description": "Seconds it is given after being asked. `0` is stated and means none; it is never the\nmeaning of an absent value, because the field is required.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "signal": {
+          "description": "The signal it is asked with.",
+          "$ref": "#/$defs/StopSignal"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "signal",
+        "grace_s"
+      ]
+    },
+    "StopSignal": {
+      "description": "The signal a process is asked to end with, on the systems that have signals.",
+      "oneOf": [
+        {
+          "description": "The termination signal.",
+          "type": "string",
+          "const": "term"
+        },
+        {
+          "description": "The interrupt signal.",
+          "type": "string",
+          "const": "int"
+        },
+        {
+          "description": "The kill signal: no asking.",
+          "type": "string",
+          "const": "kill"
+        }
+      ]
+    },
+    "Switch": {
+      "description": "A switch the knowledge base states as a word.",
+      "oneOf": [
+        {
+          "description": "On.",
+          "type": "string",
+          "const": "on"
+        },
+        {
+          "description": "Off.",
+          "type": "string",
+          "const": "off"
+        }
+      ]
+    },
+    "True": {
+      "const": true
+    },
+    "UpstreamAuth": {
+      "description": "How a request carries the per-start secret to a service.",
+      "oneOf": [
+        {
+          "description": "The program takes no credential, and its port is then open to every program on the\nmachine. Said in the preview and in the status; never hidden.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "As a bearer credential in the authorisation header.",
+          "type": "string",
+          "const": "bearer"
+        }
+      ]
+    },
+    "Value": {
+      "description": "One whole value: a literal with no brace in it, or exactly one reference to a declared parameter.",
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^[^{}]*$"
+        },
+        {
+          "type": "string",
+          "pattern": "^\\{[a-z][a-z0-9_]*\\}$"
+        }
+      ]
+    },
+    "Written": {
+      "description": "A value written out to compare with: text, a number or a boolean.",
+      "anyOf": [
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        },
+        {
+          "description": "A number, with every digit it was written with.",
+          "type": "number"
+        },
+        {
+          "description": "Text.",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

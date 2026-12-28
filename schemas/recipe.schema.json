@@ -1,0 +1,3068 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Recipe",
+  "description": "One recipe: `<subject folder>/recipes/<verb>.yaml`, as `index/recipes.json` carries it.\n\nThe safety class and the consent flags are **not** here. The knowledge base's validator\ncomputes them into the index beside the recipe, and Fire computes them again itself\n(spec F04, D-F04-7).",
+  "type": "object",
+  "properties": {
+    "conflicts": {
+      "description": "Conditions that must all be false. Empty: none is stated.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Predicate"
+      }
+    },
+    "id": {
+      "description": "The recipe's id, `<subject>/<verb>`.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "params": {
+      "description": "The typed parameters, by name. A name carries no meaning (spec F04, D-F04-11). Empty:\nthe recipe has none.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/RecipeParam"
+      }
+    },
+    "requires": {
+      "description": "Conditions that must all hold for any variant to be offered. Empty: none is stated.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Predicate"
+      }
+    },
+    "schema": {
+      "description": "The schema the file was written for.",
+      "$ref": "#/$defs/RecipeSchema"
+    },
+    "subject": {
+      "description": "The article the recipe is about, `<type>.<slug>`.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "summary": {
+      "description": "One or two sentences for a person.",
+      "type": "string"
+    },
+    "variants": {
+      "description": "The variants, at least one. Which applies is decided by `fire_recipe::select`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RecipeVariant"
+      }
+    },
+    "verb": {
+      "description": "What it does to the subject.",
+      "$ref": "#/$defs/Verb"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "subject",
+    "verb",
+    "summary",
+    "variants"
+  ],
+  "$defs": {
+    "AltDo": {
+      "description": "What an alternative does.",
+      "oneOf": [
+        {
+          "description": "Run the step again, with one parameter changed when `with` says so.",
+          "type": "string",
+          "const": "retry"
+        },
+        {
+          "description": "Continue with another variant of the recipe.",
+          "type": "string",
+          "const": "switch_variant"
+        },
+        {
+          "description": "Record the step as skipped and go on.",
+          "type": "string",
+          "const": "skip"
+        },
+        {
+          "description": "Return to the plan with the reason.",
+          "type": "string",
+          "const": "amend_plan"
+        },
+        {
+          "description": "Stop the run as failed.",
+          "type": "string",
+          "const": "abort"
+        }
+      ]
+    },
+    "AltWith": {
+      "description": "The change a `retry` makes to one parameter.",
+      "anyOf": [
+        {
+          "description": "The other value of a `bool`.",
+          "type": "boolean"
+        },
+        {
+          "description": "A named transform (`half`, `minus_<n>`), or another value of the parameter's `enum`.",
+          "type": "string"
+        }
+      ]
+    },
+    "Alternative": {
+      "description": "One thing a recipe declares may follow a failed step.",
+      "type": "object",
+      "properties": {
+        "alt": {
+          "description": "The alternative's id, which a decision names.",
+          "type": "string"
+        },
+        "do": {
+          "description": "What it does.",
+          "$ref": "#/$defs/AltDo"
+        },
+        "to": {
+          "description": "For `switch_variant`: the variant, or the recipe, to continue with. Absent otherwise.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "when": {
+          "description": "The condition under which the alternative is eligible. Absent: it always is. A\ncondition over a fact that is not known is not eligible.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Predicate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "with": {
+          "description": "For `retry`: exactly one parameter and the change made to it. Absent: the step is run\nagain unchanged.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/AltWith"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "alt",
+        "do"
+      ]
+    },
+    "ArgvIf": {
+      "description": "A conditional element of an argument array: its value is added when the named `bool`\nparameter is true, and nothing is added otherwise.",
+      "type": "object",
+      "properties": {
+        "if": {
+          "description": "The name of a `bool` parameter.",
+          "type": "string"
+        },
+        "then": {
+          "description": "What is added: a literal, not empty, or exactly one reference to a parameter of the\nrecipe (spec F04, D-F04-105).",
+          "$ref": "#/$defs/Value"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "if",
+        "then"
+      ]
+    },
+    "ArgvItem": {
+      "description": "One element of an argument array. The array is handed to the operating system as an array:\nthere is no shell and no command line. One reference becomes one element.",
+      "anyOf": [
+        {
+          "description": "One whole value.",
+          "$ref": "#/$defs/Value"
+        },
+        {
+          "description": "A literal that is there only when a `bool` parameter is true.",
+          "$ref": "#/$defs/ArgvIf"
+        },
+        {
+          "description": "A literal followed by one reference, as one element.",
+          "$ref": "#/$defs/Prefixed"
+        }
+      ]
+    },
+    "ArtifactRef": {
+      "description": "The id of a pin of the release, or one reference to a parameter that holds one.",
+      "type": "string"
+    },
+    "Backend": {
+      "description": "A way of running a model on a device, as the knowledge base names them.",
+      "oneOf": [
+        {
+          "description": "The processor.",
+          "type": "string",
+          "const": "cpu"
+        },
+        {
+          "description": "One vendor's compute toolkit, major 12.",
+          "type": "string",
+          "const": "cuda12"
+        },
+        {
+          "description": "The same toolkit, major 13.",
+          "type": "string",
+          "const": "cuda13"
+        },
+        {
+          "description": "That toolkit as one engine bundles it.",
+          "type": "string",
+          "const": "ollama-cuda"
+        },
+        {
+          "description": "Another vendor's compute stack.",
+          "type": "string",
+          "const": "rocm"
+        },
+        {
+          "description": "The cross-vendor graphics and compute interface.",
+          "type": "string",
+          "const": "vulkan"
+        },
+        {
+          "description": "A cross-vendor compute language.",
+          "type": "string",
+          "const": "sycl"
+        },
+        {
+          "description": "One vendor's graphics and compute interface for its own machines.",
+          "type": "string",
+          "const": "metal"
+        },
+        {
+          "description": "The compute layer of one operating system's graphics interface.",
+          "type": "string",
+          "const": "directml"
+        },
+        {
+          "description": "One vendor's inference toolkit.",
+          "type": "string",
+          "const": "openvino"
+        }
+      ]
+    },
+    "BenchExpect": {
+      "description": "One comparison of one metric a benchmark measured. `metric` and exactly one bound.",
+      "type": "object",
+      "properties": {
+        "gte": {
+          "description": "It must be at least this, in the metric's own unit.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lte": {
+          "description": "It must be at most this, in the metric's own unit.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "metric": {
+          "description": "The metric's name, as the result row spells it.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "metric"
+      ]
+    },
+    "BodyExpect": {
+      "description": "What an answer that is not JSON must be — audio, an image (the knowledge base's K07,\nD-K07-15).",
+      "type": "object",
+      "properties": {
+        "content_type": {
+          "description": "Its content type, compared on type and subtype: `audio/wav`.",
+          "type": "string"
+        },
+        "min_bytes": {
+          "description": "Its least length, in bytes. At least 1.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "content_type",
+        "min_bytes"
+      ]
+    },
+    "Bound": {
+      "description": "A bound: a number, or the parameter that holds one.",
+      "anyOf": [
+        {
+          "description": "A number, with every digit it was written with.",
+          "type": "number"
+        },
+        {
+          "description": "A parameter.",
+          "$ref": "#/$defs/ParamRef"
+        }
+      ]
+    },
+    "Capture": {
+      "description": "One named search over a program's captured output.",
+      "type": "object",
+      "properties": {
+        "matches": {
+          "description": "The pattern, for the bounded matcher.",
+          "type": "string"
+        },
+        "type": {
+          "description": "How the search is read.",
+          "$ref": "#/$defs/CaptureType"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "matches",
+        "type"
+      ]
+    },
+    "CaptureType": {
+      "description": "How one named search over a program's captured output is read.",
+      "oneOf": [
+        {
+          "description": "How often the pattern matches.",
+          "type": "string",
+          "const": "count"
+        },
+        {
+          "description": "The first match.",
+          "type": "string",
+          "const": "first"
+        },
+        {
+          "description": "Whether it matches at all.",
+          "type": "string",
+          "const": "present"
+        }
+      ]
+    },
+    "Computed": {
+      "description": "A named value the evaluator computes from its context instead of a literal.",
+      "type": "object",
+      "properties": {
+        "artifacts_total": {
+          "description": "The candidate variant's total download size times this factor.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "artifacts_total"
+      ]
+    },
+    "ConfigDest": {
+      "description": "A configuration file outside Fire's roots, by the id under which the subject's article\ndeclares it.",
+      "type": "object",
+      "properties": {
+        "config": {
+          "description": "The id of a configuration path the subject's article declares.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "config"
+      ]
+    },
+    "ContainerDevice": {
+      "description": "A device node a container may be given.",
+      "oneOf": [
+        {
+          "description": "The direct-rendering device nodes.",
+          "type": "string",
+          "const": "dri"
+        },
+        {
+          "description": "The compute device node of one card vendor's driver.",
+          "type": "string",
+          "const": "kfd"
+        }
+      ]
+    },
+    "ContainerGpus": {
+      "description": "Whether a container sees the graphics cards.",
+      "oneOf": [
+        {
+          "description": "None of them.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "All of them.",
+          "type": "string",
+          "const": "all"
+        }
+      ]
+    },
+    "ContainerPort": {
+      "description": "One published port of a container.",
+      "type": "object",
+      "properties": {
+        "container": {
+          "description": "The port inside the container, 1 to 65535.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "host": {
+          "description": "The port on the host.",
+          "$ref": "#/$defs/HostPort"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "container"
+      ]
+    },
+    "ContainerRun": {
+      "description": "How a container is run. Every field is optional in the schema; absent means the recipe\ndoes not state it.",
+      "type": "object",
+      "properties": {
+        "args": {
+          "description": "The arguments. Empty: none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArgvItem"
+          }
+        },
+        "devices": {
+          "description": "The device nodes it is given. Empty: none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContainerDevice"
+          }
+        },
+        "env": {
+          "description": "The environment values it is started with. Empty: none.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/EnvValue"
+          }
+        },
+        "gpus": {
+          "description": "Whether it sees the graphics cards. Absent: not stated.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ContainerGpus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ports": {
+          "description": "The published ports. Empty: none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContainerPort"
+          }
+        },
+        "remove": {
+          "description": "Whether the container is removed when it ends. Absent: not stated.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "volumes": {
+          "description": "The folders it is given. Empty: none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContainerVolume"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ContainerVolume": {
+      "description": "One folder of Fire's given to a container.",
+      "type": "object",
+      "properties": {
+        "read_only": {
+          "description": "Whether the container may only read it. Absent: the recipe does not say.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "The folder under Fire's roots.",
+          "$ref": "#/$defs/FirePath"
+        },
+        "target": {
+          "description": "Where it appears inside the container: an absolute path there.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "target"
+      ]
+    },
+    "EnvValue": {
+      "description": "One environment value: one whole value, or a literal followed by one reference.",
+      "anyOf": [
+        {
+          "description": "One whole value.",
+          "$ref": "#/$defs/Value"
+        },
+        {
+          "description": "A literal followed by one reference, as one value.",
+          "$ref": "#/$defs/Prefixed"
+        }
+      ]
+    },
+    "ExitCodes": {
+      "description": "What an installer's exit codes mean.",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "description": "The codes that mean it worked. At least one.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "reboot_required": {
+          "description": "The codes that mean it worked and the machine has to be restarted. Empty: none stated.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "retry": {
+          "description": "The codes after which trying again may work. Empty: none stated.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "ok"
+      ]
+    },
+    "FactPath": {
+      "description": "A path into the machine profile, the plan or what is installed.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(os|cpu|memory|power|network|summary|plan|installed|load|found|gpus\\[(best|candidate|any|all)\\]|storage\\[(model_store|state_root)\\])(\\.[a-z0-9_]+)*$"
+    },
+    "FileFormat": {
+      "description": "What a written file is, so that a value is encoded for that format and can never become a\nsecond key or a second line. Stated, never guessed from the template's name.",
+      "oneOf": [
+        {
+          "description": "JSON.",
+          "type": "string",
+          "const": "json"
+        },
+        {
+          "description": "YAML.",
+          "type": "string",
+          "const": "yaml"
+        },
+        {
+          "description": "TOML.",
+          "type": "string",
+          "const": "toml"
+        },
+        {
+          "description": "An INI file.",
+          "type": "string",
+          "const": "ini"
+        },
+        {
+          "description": "Lines of `NAME=value`.",
+          "type": "string",
+          "const": "env"
+        },
+        {
+          "description": "Plain text: nothing is encoded, so only values that need no encoding are taken.",
+          "type": "string",
+          "const": "text"
+        }
+      ]
+    },
+    "FirePath": {
+      "type": "string",
+      "maxLength": 256,
+      "minLength": 1,
+      "not": {
+        "pattern": "(^|/)\\.\\.(/|$)"
+      },
+      "pattern": "^(?:\\{(?:[a-z][a-z0-9_]*|pin\\.(?:build|version))\\}|[A-Za-z0-9_])(?:\\{(?:[a-z][a-z0-9_]*|pin\\.(?:build|version))\\}|[A-Za-z0-9 ._/-])*$"
+    },
+    "FolderPath": {
+      "type": "string",
+      "maxLength": 256,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9 ._-]*(/[A-Za-z0-9_][A-Za-z0-9 ._-]*)*$"
+    },
+    "HostPort": {
+      "description": "A port on the host: a number, or the parameter that holds one.",
+      "anyOf": [
+        {
+          "description": "A fixed port, 1 to 65535.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        {
+          "description": "A parameter of type `ref: port`.",
+          "$ref": "#/$defs/ParamRef"
+        }
+      ]
+    },
+    "HttpExpect": {
+      "description": "What an answer must be.",
+      "type": "object",
+      "properties": {
+        "body": {
+          "description": "What an answer that is not JSON must be: its content type and its least length. Never\nstated together with `json`. Absent: the body is not looked at so.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BodyExpect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "json": {
+          "description": "What one member of its JSON body must be. Absent: the body is not looked at as JSON.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonExpect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "description": "The status the answer must have, 100 to 599.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ]
+    },
+    "HttpMethod": {
+      "description": "The methods a check may use.",
+      "oneOf": [
+        {
+          "description": "Read.",
+          "type": "string",
+          "const": "GET"
+        },
+        {
+          "description": "Read the headers only.",
+          "type": "string",
+          "const": "HEAD"
+        },
+        {
+          "description": "Send a body.",
+          "type": "string",
+          "const": "POST"
+        }
+      ]
+    },
+    "HttpRequest": {
+      "description": "The request of an `http_check` step. It is made only to a service this Fire supervises, on\nthe loopback address and the port Fire holds for it; no host can be written here.",
+      "type": "object",
+      "properties": {
+        "body_ref": {
+          "description": "The body: a file of the release, by its path there. Absent: the request has no such\nbody. Never stated together with `multipart`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "method": {
+          "description": "The method.",
+          "$ref": "#/$defs/HttpMethod"
+        },
+        "multipart": {
+          "description": "A multipart body, by part name. Absent: the request has none.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/MultipartValue"
+          }
+        },
+        "path": {
+          "description": "The path and query, starting with `/`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "path"
+      ]
+    },
+    "JsonEq": {
+      "description": "The value an answer must hold: a number, a boolean, or one whole value — a literal, or\nexactly one parameter, so that a recipe can read back a value it applied.",
+      "anyOf": [
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        },
+        {
+          "description": "A number, with every digit it was written with.",
+          "type": "number"
+        },
+        {
+          "description": "A literal, or one parameter.",
+          "$ref": "#/$defs/Value"
+        }
+      ]
+    },
+    "JsonExpect": {
+      "description": "What one member of a JSON answer must be. Exactly one of the five tests is stated.",
+      "type": "object",
+      "properties": {
+        "contains_any": {
+          "description": "The member, or one at `or_paths`, must be text that contains one of these words, both\ncompared without regard to letter case (spec F04, D-F04-118). Literal words, one to eight.\nEmpty: not this test.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "eq": {
+          "description": "The member must equal this.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonEq"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gte": {
+          "description": "The member must be at least this.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Bound"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lte": {
+          "description": "The member must be at most this.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Bound"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "non_empty": {
+          "description": "The member must be there and not empty.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/True"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "or_paths": {
+          "description": "Further members `contains_any` reads after `path`, one to four; stated only with it.\nEmpty: none.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "path": {
+          "description": "The member, as a dotted path with optional array positions.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ]
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "MultipartArtifact": {
+      "description": "An artifact sent as one part of a multipart body.",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The artifact whose stored file is sent.",
+          "$ref": "#/$defs/ArtifactRef"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "artifact"
+      ]
+    },
+    "MultipartText": {
+      "description": "A text file of the release sent as one plain field of a multipart body (spec F04,\nD-F04-167; the knowledge base's D-K07-41).",
+      "type": "object",
+      "properties": {
+        "text_ref": {
+          "description": "The file, by its path in the release, as `body_ref` names one. Its bytes are the field's\nvalue as they are: nothing is substituted in them, and a brace is a brace.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "text_ref"
+      ]
+    },
+    "MultipartValue": {
+      "description": "One part of a multipart body.",
+      "anyOf": [
+        {
+          "description": "The stored file of an artifact.",
+          "$ref": "#/$defs/MultipartArtifact"
+        },
+        {
+          "description": "The text of a file of the release, as a plain field.",
+          "$ref": "#/$defs/MultipartText"
+        },
+        {
+          "description": "A value written out.",
+          "$ref": "#/$defs/Written"
+        }
+      ]
+    },
+    "NumberOrComputed": {
+      "description": "A number or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal number.",
+          "type": "number",
+          "format": "double"
+        }
+      ]
+    },
+    "OsSetting": {
+      "description": "The kinds of operating-system setting a recipe may change.",
+      "oneOf": [
+        {
+          "description": "An environment variable of the user.",
+          "type": "string",
+          "const": "user_env"
+        },
+        {
+          "description": "A drop-in file of the system's service manager.",
+          "type": "string",
+          "const": "systemd_dropin"
+        },
+        {
+          "description": "A kernel parameter.",
+          "type": "string",
+          "const": "sysctl"
+        },
+        {
+          "description": "An option of a kernel module.",
+          "type": "string",
+          "const": "kernel_module_option"
+        },
+        {
+          "description": "A parameter of the boot loader.",
+          "type": "string",
+          "const": "boot_param"
+        },
+        {
+          "description": "Membership of a group.",
+          "type": "string",
+          "const": "group_member"
+        },
+        {
+          "description": "A value of the registry.",
+          "type": "string",
+          "const": "registry_value"
+        },
+        {
+          "description": "An environment variable of the session's service manager.",
+          "type": "string",
+          "const": "launchd_env"
+        },
+        {
+          "description": "The power plan.",
+          "type": "string",
+          "const": "power_plan"
+        },
+        {
+          "description": "Whether the account's own services keep running after it signs out: the service\nmanager's \"linger\" (Linux; spec F04, D-F04-101, D-F04-142).",
+          "type": "string",
+          "const": "linger"
+        }
+      ]
+    },
+    "Package": {
+      "description": "One package at one version.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The package's name.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The exact version.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ]
+    },
+    "ParamDefault": {
+      "description": "A parameter's default, as the recipe writes it.",
+      "anyOf": [
+        {
+          "description": "For a `bool`.",
+          "type": "boolean"
+        },
+        {
+          "description": "For an `int`.",
+          "type": "integer",
+          "format": "int64"
+        },
+        {
+          "description": "For an `enum`: one of its values. For a `ref: fire_path`: the path, which holds\nreferences and is read as a [`FirePath`] by `fire-recipe`.",
+          "type": "string"
+        }
+      ]
+    },
+    "ParamRange": {
+      "description": "The inclusive range of an `int` parameter.",
+      "type": "object",
+      "properties": {
+        "max": {
+          "description": "The highest value allowed.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "min": {
+          "description": "The lowest value allowed.",
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ]
+    },
+    "ParamRef": {
+      "type": "string",
+      "pattern": "^\\{[a-z][a-z0-9_]*\\}$"
+    },
+    "ParamSource": {
+      "description": "Where a parameter's value comes from.",
+      "oneOf": [
+        {
+          "description": "The plan.",
+          "type": "string",
+          "const": "plan"
+        },
+        {
+          "description": "The machine profile, or what is installed.",
+          "type": "string",
+          "const": "profile"
+        },
+        {
+          "description": "The brain's answer of that name, else the default.",
+          "type": "string",
+          "const": "brain"
+        },
+        {
+          "description": "The user's constraint or answer of that name, else the default.",
+          "type": "string",
+          "const": "user"
+        }
+      ]
+    },
+    "ParamType": {
+      "description": "The type of a parameter. There is no string type: nothing free-form can be a value.",
+      "oneOf": [
+        {
+          "description": "One of the recipe's `values`.",
+          "type": "string",
+          "const": "enum"
+        },
+        {
+          "description": "A whole number inside the recipe's `range`.",
+          "type": "string",
+          "const": "int"
+        },
+        {
+          "description": "Yes or no. It appears only as the condition of a conditional argument.",
+          "type": "string",
+          "const": "bool"
+        },
+        {
+          "description": "A reference of the kind `ref` names.",
+          "type": "string",
+          "const": "ref"
+        }
+      ]
+    },
+    "PkgManager": {
+      "description": "The package managers a recipe may name.",
+      "oneOf": [
+        {
+          "description": "The package manager of the Debian family.",
+          "type": "string",
+          "const": "apt"
+        },
+        {
+          "description": "The package manager of the Fedora family.",
+          "type": "string",
+          "const": "dnf"
+        },
+        {
+          "description": "The package manager of the Arch family.",
+          "type": "string",
+          "const": "pacman"
+        },
+        {
+          "description": "The package manager of the SUSE family.",
+          "type": "string",
+          "const": "zypper"
+        },
+        {
+          "description": "A package manager for macOS.",
+          "type": "string",
+          "const": "brew"
+        },
+        {
+          "description": "The package manager of Windows.",
+          "type": "string",
+          "const": "winget"
+        }
+      ]
+    },
+    "Predicate": {
+      "description": "The one closed condition form of the knowledge base: combinators all / any / not, or one fact term with exactly one operator. Data evaluated by Fire; there is no expression language.",
+      "type": "object",
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "any": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "eq": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "fact": {
+          "$ref": "#/$defs/FactPath"
+        },
+        "gt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "gte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "has": {
+          "$ref": "#/$defs/Scalar"
+        },
+        "has_all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "has_any": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "in": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "lt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "lte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "matches": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^\\^"
+        },
+        "ne": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "not": {
+          "$ref": "#"
+        },
+        "ver_gte": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ver_lt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "maxProperties": 1,
+          "required": [
+            "all"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "any"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "not"
+          ]
+        },
+        {
+          "maxProperties": 2,
+          "minProperties": 2,
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "all"
+                ]
+              },
+              {
+                "required": [
+                  "any"
+                ]
+              },
+              {
+                "required": [
+                  "not"
+                ]
+              }
+            ]
+          },
+          "required": [
+            "fact"
+          ]
+        }
+      ]
+    },
+    "Prefix": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._:=/@,+-]+$"
+    },
+    "Prefixed": {
+      "description": "A literal followed by exactly one reference, handed over as **one** argument or one\nenvironment value: `{ \"prefix\": \"127.0.0.1:\", \"ref\": \"{port}\" }` (spec F04, D-F04-172; the\nknowledge base's `KR-FREQ-3`). Not a template: one literal, then one reference, and nothing\nafter it.",
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "description": "The literal the value begins with.",
+          "$ref": "#/$defs/Prefix"
+        },
+        "ref": {
+          "description": "The reference whose value follows it: a declared parameter, or in a service definition one\nof the definition's own references.",
+          "$ref": "#/$defs/ParamRef"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "prefix",
+        "ref"
+      ]
+    },
+    "ProbeFacet": {
+      "description": "The part of the machine profile a `probe` step reads.",
+      "oneOf": [
+        {
+          "description": "The operating system.",
+          "type": "string",
+          "const": "os"
+        },
+        {
+          "description": "The processor.",
+          "type": "string",
+          "const": "cpu"
+        },
+        {
+          "description": "System memory.",
+          "type": "string",
+          "const": "memory"
+        },
+        {
+          "description": "The graphics cards.",
+          "type": "string",
+          "const": "gpus"
+        },
+        {
+          "description": "The volumes.",
+          "type": "string",
+          "const": "storage"
+        },
+        {
+          "description": "Power.",
+          "type": "string",
+          "const": "power"
+        },
+        {
+          "description": "The network.",
+          "type": "string",
+          "const": "network"
+        },
+        {
+          "description": "The engines found on the machine.",
+          "type": "string",
+          "const": "engines"
+        },
+        {
+          "description": "The model stores found on the machine.",
+          "type": "string",
+          "const": "model_stores"
+        },
+        {
+          "description": "The probe's own measurements.",
+          "type": "string",
+          "const": "measurements"
+        }
+      ]
+    },
+    "Provenance": {
+      "description": "What a variant rests on.",
+      "type": "object",
+      "properties": {
+        "derived_from": {
+          "description": "The sources it was read from. Stated exactly when the status is `derived`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        },
+        "status": {
+          "description": "Verified or derived.",
+          "$ref": "#/$defs/ProvenanceStatus"
+        },
+        "verified_on": {
+          "description": "The machines it was run on. Stated exactly when the status is `verified`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VerifiedOn"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ]
+    },
+    "ProvenanceStatus": {
+      "description": "Whether a variant was run on a real machine or derived from sources.",
+      "oneOf": [
+        {
+          "description": "Run by this project, on the machines `verified_on` lists.",
+          "type": "string",
+          "const": "verified"
+        },
+        {
+          "description": "Read from the sources `derived_from` lists, and not yet run by this project.",
+          "type": "string",
+          "const": "derived"
+        }
+      ]
+    },
+    "RebootUntil": {
+      "description": "What a run that waits for a restart waits for (spec F04, D-F04-84, D-F04-140).",
+      "oneOf": [
+        {
+          "description": "The machine has started again.",
+          "type": "string",
+          "const": "boot"
+        },
+        {
+          "description": "The person has signed in again.",
+          "type": "string",
+          "const": "sign_in"
+        }
+      ]
+    },
+    "RecipeParam": {
+      "description": "One typed parameter.\n\n`from: plan` or `from: profile` with a type of `enum`, `int`, `bool` or `ref: artifact`\nreads the fact named by `fact` and has no `default`: a fact the machine does not report\nleaves the parameter without a value, and the recipe is then not offered.",
+      "type": "object",
+      "properties": {
+        "default": {
+          "description": "The value used when the source gives none. Absent: there is no fallback, and a\nparameter with no value is unresolved; nothing is ever resolved to nought or to an\nempty string in its place.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParamDefault"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "describe": {
+          "description": "A line for a person. Absent: none was written.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fact": {
+          "description": "The fact this parameter reads: a path into the plan when `from` is `plan`, into the\nmachine profile or what is installed when `from` is `profile`. Absent: the parameter\nreads no fact — it is a `ref` with a meaning of its own, or it is answered by the brain\nor the user.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FactPath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "from": {
+          "description": "Where the value comes from.",
+          "$ref": "#/$defs/ParamSource"
+        },
+        "part": {
+          "description": "For a `ref: model_part`, and for it only: the role of the model's part whose stored\nfile this parameter is.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "range": {
+          "description": "For an `int`: the range it must lie in. Absent for every other type.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParamRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ref": {
+          "description": "For a `ref`: what it refers to. Absent for every other type.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RefKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "description": "The parameter's type.",
+          "$ref": "#/$defs/ParamType"
+        },
+        "values": {
+          "description": "For an `enum`: the values it may take. Absent for every other type.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "from"
+      ]
+    },
+    "RecipeSchema": {
+      "description": "The schema a recipe file states: the one this build reads.",
+      "oneOf": [
+        {
+          "description": "Schema major 1.",
+          "type": "string",
+          "const": "ever-fire/recipe@1"
+        }
+      ]
+    },
+    "RecipeStep": {
+      "description": "One step of the closed vocabulary: one member per kind, each a closed object.\n\nEvery member carries the three fields every step has: `id`, unique in its variant;\n`irreversible`, absent when the recipe does not say (which is not \"reversible\": Fire\ndecides that from the kind, spec F04 D-F04-17); and `note`, a line for a person.",
+      "oneOf": [
+        {
+          "description": "Download one pinned artifact into the store and verify it.",
+          "type": "object",
+          "properties": {
+            "artifact": {
+              "description": "The artifact to fetch.",
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "fetch"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "artifact"
+          ]
+        },
+        {
+          "description": "Unpack an artifact into a folder under Fire's roots.",
+          "type": "object",
+          "properties": {
+            "also": {
+              "description": "Further archives, already fetched, unpacked into the same folder after `artifact`,\nin this order, as one unpack (spec F04, D-F04-106). Empty: there are none.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ArtifactRef"
+              }
+            },
+            "also_into": {
+              "description": "With `also`: a folder at or under `dest` that each further archive's one folder is\nunpacked into, the folder's own name dropped (spec F04, D-F04-120). Absent: every\narchive is unpacked as it is.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FirePath"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "artifact": {
+              "description": "The archive, already fetched.",
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "dest": {
+              "description": "The folder it becomes.",
+              "$ref": "#/$defs/FirePath"
+            },
+            "drop_top_folder": {
+              "description": "`artifact` holds exactly one folder at its top and nothing beside it, and that\nfolder's own name is dropped (spec F04, D-F04-171; `KR-FREQ-2`). Absent: the archive\nis unpacked as it is.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/True"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "unpack"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "over": {
+              "description": "Archives, already fetched, unpacked into the same folder after `artifact` and `also`,\nin this order, as the same one unpack: a file of one that has exactly the name of a\nfile already written takes its place (spec F04, D-F04-170; the knowledge base's\n`KR-FREQ-1`). Empty: there are none.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ArtifactRef"
+              }
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "artifact",
+            "dest"
+          ]
+        },
+        {
+          "description": "Reference a model file found on the machine, without moving it.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "into": {
+              "description": "The parameter that names where the reference goes.",
+              "$ref": "#/$defs/ParamRef"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "link"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source": {
+              "description": "The parameter that names the file.",
+              "$ref": "#/$defs/ParamRef"
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "source",
+            "into"
+          ]
+        },
+        {
+          "description": "Create a Python environment from a hash-locked list.",
+          "type": "object",
+          "properties": {
+            "dest": {
+              "description": "The folder it is built in. Absent: the recipe leaves the place to Fire.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FirePath"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "env": {
+              "description": "The environment's name.",
+              "type": "string"
+            },
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "interpreter": {
+              "description": "The pinned archive of a self-contained interpreter the environment is built on (spec\nF04, D-F04-174; the knowledge base's `KR-FREQ-5`). Stated exactly when\n`interpreter_bin` is. Absent: the tool makes the interpreter itself.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ArtifactRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "interpreter_bin": {
+              "description": "With `interpreter`: the interpreter's program inside that archive, relative to the\nenvironment's folder.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FolderPath"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "py_env"
+            },
+            "lock": {
+              "description": "The lock file's pin.",
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "python": {
+              "description": "The Python version.",
+              "type": "string"
+            },
+            "tool": {
+              "description": "The pin of the tool that builds the environment.",
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "env",
+            "python",
+            "lock",
+            "tool"
+          ]
+        },
+        {
+          "description": "Run a pinned container image.",
+          "type": "object",
+          "properties": {
+            "expect": {
+              "description": "What the program must do to count as having worked. Absent: nothing is compared.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RunExpect"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "image": {
+              "description": "The image's pin.",
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "container"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "run": {
+              "description": "How it is run.",
+              "$ref": "#/$defs/ContainerRun"
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "image",
+            "run"
+          ]
+        },
+        {
+          "description": "Run a program from a pinned archive with an argument array. Never a shell.",
+          "type": "object",
+          "properties": {
+            "args": {
+              "description": "The arguments. Empty: none.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ArgvItem"
+              }
+            },
+            "bin": {
+              "description": "The program: a file an unpack manifest lists as executable.",
+              "$ref": "#/$defs/FirePath"
+            },
+            "env": {
+              "description": "Environment values added to the launcher's own. Empty: none.",
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/EnvValue"
+              }
+            },
+            "expect": {
+              "description": "What the program must do to count as having worked. Absent: nothing is compared.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RunExpect"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "keep_as": {
+              "description": "The folder the step's working folder becomes when the program ends as `expect` says\n(spec F04, D-F04-176; the knowledge base's `KR-FREQ-7`). Absent: the working folder\ngoes with the step.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FirePath"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "run"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "timeout_s": {
+              "description": "How long the program may run, in seconds. Absent: the recipe states no bound, and\nFire applies its own; never \"no bound\".",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint32",
+              "minimum": 0
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "bin"
+          ]
+        },
+        {
+          "description": "Write one file from a template shipped in the release.",
+          "type": "object",
+          "properties": {
+            "dest": {
+              "description": "Where the file is written.",
+              "$ref": "#/$defs/WriteDest"
+            },
+            "format": {
+              "description": "What the file is.",
+              "$ref": "#/$defs/FileFormat"
+            },
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "write_file"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "params": {
+              "description": "Values for the template's placeholders that are this step's own. Empty: every\nplaceholder is a parameter of the recipe.",
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/TemplateValue"
+              }
+            },
+            "template": {
+              "description": "The template: a file of the release, by its path there.",
+              "type": "string"
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "template",
+            "format",
+            "dest"
+          ]
+        },
+        {
+          "description": "Change one operating-system setting.",
+          "type": "object",
+          "properties": {
+            "hive": {
+              "description": "For `registry_value`: the hive. Absent for every other kind.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RegistryHive"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "key": {
+              "description": "Which setting.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "os_setting"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "setting": {
+              "description": "The kind of setting.",
+              "$ref": "#/$defs/OsSetting"
+            },
+            "value": {
+              "description": "The value it is given. Absent: the recipe states none, which is not an empty value.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/SettingValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "setting",
+            "key"
+          ]
+        },
+        {
+          "description": "Install pinned packages with the system's package manager.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "pkg"
+            },
+            "manager": {
+              "description": "The package manager.",
+              "$ref": "#/$defs/PkgManager"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "packages": {
+              "description": "The packages, at least one.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Package"
+              }
+            },
+            "repo": {
+              "description": "The pin of a repository key the packages need. Absent: none.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ArtifactRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "manager",
+            "packages"
+          ]
+        },
+        {
+          "description": "Run a pinned installer.",
+          "type": "object",
+          "properties": {
+            "args": {
+              "description": "The arguments. Empty: none.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ArgvItem"
+              }
+            },
+            "artifact": {
+              "description": "The installer's pin.",
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "exit_codes": {
+              "description": "What its exit codes mean.",
+              "$ref": "#/$defs/ExitCodes"
+            },
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "installer"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "artifact",
+            "exit_codes"
+          ]
+        },
+        {
+          "description": "Register, start, stop, restart or unregister a service.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "service"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "op": {
+              "description": "The operation.",
+              "$ref": "#/$defs/ServiceOp"
+            },
+            "service": {
+              "description": "The service definition, by the knowledge base's slug. Later steps of the same run\nthat name the definition mean the instance this run registered for the slot.",
+              "$ref": "#/$defs/KbRef"
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "op",
+            "service"
+          ]
+        },
+        {
+          "description": "Check a fact of the machine as it is now.",
+          "type": "object",
+          "properties": {
+            "expect": {
+              "description": "The condition that must hold.",
+              "$ref": "#/$defs/Predicate"
+            },
+            "facet": {
+              "description": "The part of the profile that is read again.",
+              "$ref": "#/$defs/ProbeFacet"
+            },
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "probe"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "facet",
+            "expect"
+          ]
+        },
+        {
+          "description": "Ask a service this Fire supervises, on the loopback address.",
+          "type": "object",
+          "properties": {
+            "expect": {
+              "description": "What the answer must be.",
+              "$ref": "#/$defs/HttpExpect"
+            },
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "http_check"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "request": {
+              "description": "The request.",
+              "$ref": "#/$defs/HttpRequest"
+            },
+            "service": {
+              "description": "The service definition whose instance is asked.",
+              "$ref": "#/$defs/KbRef"
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "service",
+            "request",
+            "expect"
+          ]
+        },
+        {
+          "description": "Run a benchmark profile against a service.",
+          "type": "object",
+          "properties": {
+            "expect": {
+              "description": "One comparison of one metric. Absent: the rows are written and nothing is compared.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/BenchExpect"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "benchmark"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "profile": {
+              "description": "The benchmark profile, `bench.<slug>`.",
+              "$ref": "#/$defs/KbRef"
+            },
+            "service": {
+              "description": "The service definition whose instance is measured.",
+              "$ref": "#/$defs/KbRef"
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "service",
+            "profile"
+          ]
+        },
+        {
+          "description": "Ask the user a prepared question.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "ask"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "options": {
+              "description": "The answers offered, one to five. Empty: the recipe states none.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "question": {
+              "description": "The question, `question.<slug>`.",
+              "$ref": "#/$defs/KbRef"
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "question"
+          ]
+        },
+        {
+          "description": "Wait until a condition holds.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "wait"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "timeout_s": {
+              "description": "How long to wait, in seconds.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "until": {
+              "description": "The condition waited for.",
+              "$ref": "#/$defs/Predicate"
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "until",
+            "timeout_s"
+          ]
+        },
+        {
+          "description": "Restart the machine.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The step's id, unique in its variant.",
+              "type": "string"
+            },
+            "irreversible": {
+              "description": "Whether the recipe states that the step cannot be undone. Absent: it does not\nsay, which is not \"it can\".",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "reboot"
+            },
+            "note": {
+              "description": "A line for a person. Absent: none was written.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "description": "Why, `reason.<slug>`.",
+              "$ref": "#/$defs/KbRef"
+            },
+            "until": {
+              "description": "What the run waits for before it goes on. Absent: a new boot.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RebootUntil"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "why_elevated": {
+              "description": "Why the step needs an administrator and no way without one fits: a reason of the\nrelease's `agent/reasons.yaml`, `reason.<slug>` (spec F04, D-F04-140). Absent:\nthe recipe does not say.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/KbRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "reason"
+          ]
+        }
+      ]
+    },
+    "RecipeVariant": {
+      "description": "One variant of a recipe: the steps for the machines its `when` holds on.",
+      "type": "object",
+      "properties": {
+        "backend": {
+          "description": "For a variant that installs an engine: the backend its build runs a model on, which is\nthe backend of the engine's candidates on a machine that selects it (spec F09,\nD-F09-70). Absent: the variant does not say, and the engine article's list is read.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Backend"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "guards": {
+          "description": "The known-bad combinations the variant's `when` keeps off a machine: fix articles, by id\n(spec F04, D-F04-177; the knowledge base's `KR-FREQ-12`). It selects nothing: `when`\ndecides. Empty: the variant states none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/KbRef"
+          }
+        },
+        "id": {
+          "description": "The variant's id, unique in its recipe.",
+          "type": "string"
+        },
+        "on_failure": {
+          "description": "What may follow a failed step, by the step's id, in the recipe's order. A step with no\nentry has one alternative: the run stops.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Alternative"
+            }
+          }
+        },
+        "priority": {
+          "description": "Among the variants that apply, the highest priority is selected; 0 to 100.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "provenance": {
+          "description": "What the variant rests on.",
+          "$ref": "#/$defs/Provenance"
+        },
+        "rollback": {
+          "description": "How the variant is undone.",
+          "$ref": "#/$defs/Rollback"
+        },
+        "steps": {
+          "description": "What the recipe does, in order. At least one step.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecipeStep"
+          }
+        },
+        "verify": {
+          "description": "What proves it worked, run at the end of the variant inside the same plan step. Empty:\nthe variant states no proof of its own.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecipeStep"
+          }
+        },
+        "when": {
+          "description": "The condition under which the variant applies.",
+          "$ref": "#/$defs/Predicate"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "when",
+        "priority",
+        "provenance",
+        "steps",
+        "rollback"
+      ]
+    },
+    "RefKind": {
+      "description": "What a `ref` parameter refers to. Each kind has one meaning and reads no fact, except\n`artifact`.",
+      "oneOf": [
+        {
+          "description": "A path under Fire's roots: the parameter's `default`, with the built-in references\nfilled in.",
+          "type": "string",
+          "const": "fire_path"
+        },
+        {
+          "description": "The id of a pin, read from the fact the parameter names.",
+          "type": "string",
+          "const": "artifact"
+        },
+        {
+          "description": "The service instance registered for the slot.",
+          "type": "string",
+          "const": "service"
+        },
+        {
+          "description": "The stored file of the model the recipe is run for.",
+          "type": "string",
+          "const": "model"
+        },
+        {
+          "description": "That model's id, as the plan names it (`model.<slug>`), so that an engine can serve the\nmodel under the name a client asks for.",
+          "type": "string",
+          "const": "model_id"
+        },
+        {
+          "description": "The port chosen when the service starts. It has no value before that.",
+          "type": "string",
+          "const": "port"
+        },
+        {
+          "description": "The stored file of one part of that model — its artifact's `parts`, by the role the\nparameter's `part` names (the knowledge base's K07; spec F01, D-F01-47).",
+          "type": "string",
+          "const": "model_part"
+        },
+        {
+          "description": "The folder Fire lays out for that model, when its build states a `folder` (spec F04,\nD-F04-175; the knowledge base's `KR-FREQ-4`). A build of one file has none.",
+          "type": "string",
+          "const": "model_folder"
+        }
+      ]
+    },
+    "RegistryHive": {
+      "description": "The half of the registry a value is under.",
+      "oneOf": [
+        {
+          "description": "The user's own.",
+          "type": "string",
+          "const": "hkcu"
+        },
+        {
+          "description": "The machine's.",
+          "type": "string",
+          "const": "hklm"
+        }
+      ]
+    },
+    "Rollback": {
+      "anyOf": [
+        {
+          "const": "auto"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecipeStep"
+          }
+        }
+      ]
+    },
+    "RunAssert": {
+      "description": "One comparison of one captured value with a literal. Exactly one of the operators is\nstated.",
+      "type": "object",
+      "properties": {
+        "captured": {
+          "description": "The name of a capture of this same step.",
+          "type": "string"
+        },
+        "eq": {
+          "description": "The value it must equal.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Written"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gt": {
+          "description": "It must be more than this.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "gte": {
+          "description": "It must be at least this.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lt": {
+          "description": "It must be less than this.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lte": {
+          "description": "It must be at most this.",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "captured"
+      ]
+    },
+    "RunExpect": {
+      "description": "What a program must do to count as having worked.\n\nA captured value is compared here, in the step that captured it, and written down. It is\n**never substituted**: no later step, argument, path or file can name it.",
+      "type": "object",
+      "properties": {
+        "assert": {
+          "description": "One comparison of one captured value. Absent: none is made.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RunAssert"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "capture": {
+          "description": "Named searches over the captured output. Empty: none.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Capture"
+          }
+        },
+        "exit": {
+          "description": "The exit code the program must end with.",
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "exit"
+      ]
+    },
+    "Scalar": {
+      "description": "A literal a term compares against.",
+      "anyOf": [
+        {
+          "description": "A string, usually an enumeration value.",
+          "type": "string"
+        },
+        {
+          "description": "A number.",
+          "type": "number",
+          "format": "double"
+        },
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        }
+      ]
+    },
+    "ScalarOrComputed": {
+      "description": "A literal or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value. Listed first: it is an object, and a scalar never is.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal.",
+          "$ref": "#/$defs/Scalar"
+        }
+      ]
+    },
+    "ServiceOp": {
+      "description": "What a `service` step does, and what an undo record's inverse does to an instance.",
+      "oneOf": [
+        {
+          "description": "Make a new instance of a definition.",
+          "type": "string",
+          "const": "register"
+        },
+        {
+          "description": "Start an instance's process.",
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "description": "Stop it.",
+          "type": "string",
+          "const": "stop"
+        },
+        {
+          "description": "Stop it and start it again.",
+          "type": "string",
+          "const": "restart"
+        },
+        {
+          "description": "Remove a stopped instance.",
+          "type": "string",
+          "const": "unregister"
+        }
+      ]
+    },
+    "SettingValue": {
+      "description": "The value a setting is given.",
+      "anyOf": [
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        },
+        {
+          "description": "A whole number.",
+          "type": "integer",
+          "format": "int64"
+        },
+        {
+          "description": "Text.",
+          "type": "string"
+        }
+      ]
+    },
+    "SourceRef": {
+      "description": "Where a fact in an article came from, and when it was read.",
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "The date the fact was checked.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "url": {
+          "description": "The source's address.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "read"
+      ]
+    },
+    "TemplateValue": {
+      "description": "A value for a template's placeholder that is the step's own.",
+      "anyOf": [
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        },
+        {
+          "description": "A whole number.",
+          "type": "integer",
+          "format": "int64"
+        },
+        {
+          "description": "One whole value: a literal, or one parameter.",
+          "$ref": "#/$defs/Value"
+        }
+      ]
+    },
+    "True": {
+      "const": true
+    },
+    "Value": {
+      "description": "One whole value: a literal with no brace in it, or exactly one reference to a declared parameter.",
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^[^{}]*$"
+        },
+        {
+          "type": "string",
+          "pattern": "^\\{[a-z][a-z0-9_]*\\}$"
+        }
+      ]
+    },
+    "Verb": {
+      "description": "What a recipe does to its subject. One recipe is one verb on one subject.",
+      "oneOf": [
+        {
+          "description": "Put the subject on the machine.",
+          "type": "string",
+          "const": "install"
+        },
+        {
+          "description": "Take over an install Fire did not make.",
+          "type": "string",
+          "const": "adopt"
+        },
+        {
+          "description": "Change the subject's settings.",
+          "type": "string",
+          "const": "configure"
+        },
+        {
+          "description": "Start the subject's server.",
+          "type": "string",
+          "const": "serve"
+        },
+        {
+          "description": "Prove the subject works.",
+          "type": "string",
+          "const": "verify"
+        },
+        {
+          "description": "Measure it.",
+          "type": "string",
+          "const": "benchmark"
+        },
+        {
+          "description": "Try configurations and keep the best.",
+          "type": "string",
+          "const": "tune"
+        },
+        {
+          "description": "Replace it with a newer pin.",
+          "type": "string",
+          "const": "update"
+        },
+        {
+          "description": "Remove it.",
+          "type": "string",
+          "const": "uninstall"
+        },
+        {
+          "description": "Undo an install, where the recipe declares how.",
+          "type": "string",
+          "const": "rollback"
+        }
+      ]
+    },
+    "VerifiedOn": {
+      "description": "One machine a variant was run on.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "The hardware class, `<family>.<tier>`.",
+          "type": "string"
+        },
+        "date": {
+          "description": "The day it was run.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "evidence": {
+          "description": "The result row or run log that shows it, `row:<id>` or `run:<id>`.",
+          "type": "string"
+        },
+        "os": {
+          "description": "The operating system, as a family and optional words after it.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "os",
+        "date",
+        "evidence"
+      ]
+    },
+    "WriteDest": {
+      "description": "Where a `write_file` step writes.",
+      "anyOf": [
+        {
+          "description": "A path under Fire's roots (class S1).",
+          "$ref": "#/$defs/FirePath"
+        },
+        {
+          "description": "A configuration path the subject's article declares (class S2).",
+          "$ref": "#/$defs/ConfigDest"
+        }
+      ]
+    },
+    "Written": {
+      "description": "A value written out to compare with: text, a number or a boolean.",
+      "anyOf": [
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        },
+        {
+          "description": "A number, with every digit it was written with.",
+          "type": "number"
+        },
+        {
+          "description": "Text.",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

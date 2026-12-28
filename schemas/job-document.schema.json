@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JobDocument",
+  "description": "Fire's own document of a job: what `POST /v1/videos` answers at once and `GET\n/v1/videos/{job_id}` answers after, with `Fire-Source: router` (spec F11, D-F11-47). Built\nfrom a [`JobRecord`]; no engine's id of the job is in it.",
+  "type": "object",
+  "properties": {
+    "completed_at": {
+      "description": "When it ended, in the same unit. Absent: it has not.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int64"
+    },
+    "created_at": {
+      "description": "When it was made, in seconds since 1970-01-01 UTC, as clients of this shape expect.",
+      "type": "integer",
+      "format": "int64"
+    },
+    "error": {
+      "description": "Why it failed. Absent: it did not.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/JobFailure"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "description": "The job's id.",
+      "$ref": "#/$defs/JobId"
+    },
+    "model": {
+      "description": "The model it was made for.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "object": {
+      "description": "Always `video`.",
+      "$ref": "#/$defs/JobObject"
+    },
+    "status": {
+      "description": "Where it stands, in Fire's words.",
+      "$ref": "#/$defs/JobState"
+    }
+  },
+  "required": [
+    "id",
+    "object",
+    "model",
+    "status",
+    "created_at"
+  ],
+  "$defs": {
+    "JobError": {
+      "description": "Why a job ended without its output. The list is closed.",
+      "oneOf": [
+        {
+          "description": "The engine said the job failed, or refused it.",
+          "type": "string",
+          "const": "ENGINE_FAILED"
+        },
+        {
+          "description": "The server ended while the job was queued or running, and its engine with it.",
+          "type": "string",
+          "const": "ENGINE_RESTARTED"
+        },
+        {
+          "description": "The engine had not finished when the job's deadline passed.",
+          "type": "string",
+          "const": "JOB_TIMEOUT"
+        },
+        {
+          "description": "The output was larger than a job may keep; what was written of it is removed.",
+          "type": "string",
+          "const": "OUTPUT_TOO_LARGE"
+        },
+        {
+          "description": "The engine's answer was not what its adapter says it is.",
+          "type": "string",
+          "const": "UPSTREAM_INVALID"
+        },
+        {
+          "description": "It was deleted while it ran.",
+          "type": "string",
+          "const": "CANCELLED"
+        }
+      ]
+    },
+    "JobFailure": {
+      "description": "Why a job failed, as its document shows it.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "The code.",
+          "$ref": "#/$defs/JobError"
+        },
+        "message": {
+          "description": "The code's sentence.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ]
+    },
+    "JobId": {
+      "type": "string",
+      "pattern": "^job_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "JobObject": {
+      "description": "The word clients of this shape expect in a job document's `object`.",
+      "oneOf": [
+        {
+          "description": "A video.",
+          "type": "string",
+          "const": "video"
+        }
+      ]
+    },
+    "JobState": {
+      "description": "Where a job stands.",
+      "oneOf": [
+        {
+          "description": "Made; the engine has not taken it yet.",
+          "type": "string",
+          "const": "queued"
+        },
+        {
+          "description": "The engine took it; it is polled.",
+          "type": "string",
+          "const": "running"
+        },
+        {
+          "description": "Its output was fetched whole.",
+          "type": "string",
+          "const": "done"
+        },
+        {
+          "description": "It ended without an output; its `error` says why.",
+          "type": "string",
+          "const": "failed"
+        },
+        {
+          "description": "It was deleted while it ran.",
+          "type": "string",
+          "const": "cancelled"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    }
+  }
+}

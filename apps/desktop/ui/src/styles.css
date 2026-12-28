@@ -1,0 +1,147 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * The shell's pages (spec F16, D-F16-22): the setup view's tokens and type (F13 D-F13-13), plain
+ * and calm. System fonts only; nothing fetched; nothing moves.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --page: #ffffff;
+  --text: #1b1b1f;
+  --quiet: #55555e;
+  --mark: #8f1d14;
+  --notice: #fff3dc;
+  --notice-text: #3d2a00;
+  --code: #ececf0;
+  --button: #1b1b1f;
+  --button-text: #ffffff;
+  --focus: #0b57d0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #16161a;
+    --text: #ececf1;
+    --quiet: #b4b4c0;
+    --mark: #ffb4a8;
+    --notice: #3a2d10;
+    --notice-text: #ffe2ad;
+    --code: #2b2b33;
+    --button: #ececf1;
+    --button-text: #16161a;
+    --focus: #a8c7fa;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 1.5rem 1rem 3rem;
+  background: var(--page);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.25;
+  margin: 0.25rem 0 1rem;
+}
+
+.product {
+  color: var(--mark);
+  font-weight: 700;
+  margin: 0;
+}
+
+.quiet,
+.codes {
+  color: var(--quiet);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+button {
+  font: inherit;
+  min-height: 2.75rem;
+  color: var(--button-text);
+  background: var(--button);
+  border: 0.125rem solid var(--button);
+  border-radius: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+
+button.primary {
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.125rem;
+}
+
+code {
+  background: var(--code);
+  padding: 0 0.25rem;
+  border-radius: 0.2rem;
+}
+
+.notice {
+  background: var(--notice);
+  color: var(--notice-text);
+  padding: 0.75rem 1rem;
+  border-radius: 0.35rem;
+}
+
+.notice code {
+  color: var(--text);
+}
+
+.facts > .fact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.facts dt {
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.live section {
+  border-block: 1px solid var(--code);
+  padding: .875rem 0;
+}
+.live section + section { border-top: 0; }
+.live h2, .live p { margin: 0; font-size: 1rem; }
+.live > p, .live > .actions, .live details { margin: .875rem 0; }
+.live section > * + * { margin-top: .5rem; }
+.live-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; }
+.live-line span { font-variant-numeric: tabular-nums; }
+.live progress { display: block; width: 100%; height: .75rem; accent-color: var(--mark); }
+.live .quiet, .live details { font-size: .925rem; }
+.live summary { cursor: pointer; color: var(--mark); font-weight: 600; }
+.live button:not(.primary) { background: var(--page); color: var(--text); border-color: var(--quiet); }
+.live button:disabled { opacity: .6; cursor: wait; }

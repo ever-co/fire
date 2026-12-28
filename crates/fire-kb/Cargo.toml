@@ -1,0 +1,51 @@
+[package]
+name = "fire-kb"
+description = "Ever Fire's knowledge-base client: fetch, verify, unpack, index and retrieve (spec F03)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["net"]
+# The network transport (spec F03, D-F03-14). On by default, and a feature rather than a plain
+# dependency so that a target which cannot link the TLS stack can still be built: without it
+# `NoTransport` is the only transport and `fire kb sync` without `--kb-source` says
+# `TRANSPORT_UNAVAILABLE`. No target needs that today — all six link it — but the day one does,
+# the answer is one feature flag and not a fork of this crate.
+net = ["dep:fire-net", "fire-net/https"]
+# The bundle builder the tests use. Off by default; `fire-cli` never enables it.
+test-support = []
+
+[dependencies]
+fire-net = { workspace = true, optional = true }
+fire-state = { workspace = true }
+fire-types = { workspace = true }
+# The status is served by the local API, whose OpenAPI document is generated from the types that
+# serve the responses (spec F12, D-F12-23).
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+# The archive's and every file's SHA-256.
+sha2 = { workspace = true }
+# The pre-hashed signature's digest (minisign's `ED` algorithm).
+blake2 = { workspace = true }
+# Signature verification. Pure Rust; no C library at link time (spec F17, D-F17-4).
+ed25519-dalek = { workspace = true }
+# Key and signature files are base64.
+base64 = { workspace = true }
+# The bundle's zstd frame. Pure Rust, the same decoder the knowledge base's compiler encodes with.
+ruzstd = { workspace = true }
+
+[dev-dependencies]
+# The integration tests build this crate as a dependency, so the bundle builder needs its feature
+# turned on for them and for nothing else.
+fire-kb = { path = ".", features = ["test-support"] }
+tempfile = { workspace = true }

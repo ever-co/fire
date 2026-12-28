@@ -1,0 +1,297 @@
+{
+  "set": "setup-first-run",
+  "flow": "setup-first-run",
+  "recorded_at": "2026-11-27T03:27:36.334Z",
+  "fire": null,
+  "kb": null,
+  "exchanges": [
+    {
+      "name": "status-new",
+      "file": "status-new.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "services",
+      "file": "services.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/services",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "active",
+      "file": "active.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/active",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "sharing",
+      "file": "sharing.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/sharing",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "kb-not-synced",
+      "file": "kb-not-synced.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/kb",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 409,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "kb-sync",
+      "file": "kb-sync.json",
+      "to": "forwarder",
+      "method": "POST",
+      "path": "/fire/v1/kb/sync",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json",
+        "origin": "http://127.0.0.1:51890",
+        "content-length": "0"
+      },
+      "status": 202,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "status-synced",
+      "file": "status-synced.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "kb",
+      "file": "kb.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/kb",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "brain",
+      "file": "brain.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/brain",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "brain-selection",
+      "file": "brain-selection.json",
+      "body_file": "brain-selection.body.json",
+      "to": "forwarder",
+      "method": "POST",
+      "path": "/fire/v1/brain/selection",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json",
+        "origin": "http://127.0.0.1:51890",
+        "content-length": "41",
+        "content-type": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "brain-selected",
+      "file": "brain-selected.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/brain",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "machine-class-quick",
+      "file": "machine-class-quick.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/machine/class",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "profile",
+      "file": "profile.json",
+      "to": "forwarder",
+      "method": "POST",
+      "path": "/fire/v1/machine/profile",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json",
+        "origin": "http://127.0.0.1:51890",
+        "content-length": "0"
+      },
+      "status": 202,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "status-measured",
+      "file": "status-measured.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "machine",
+      "file": "machine.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/machine",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "machine-class",
+      "file": "machine-class.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/machine/class",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "catalog",
+      "file": "catalog.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "workloads",
+      "file": "workloads.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/workloads",
+      "sent": {
+        "host": "127.0.0.1:51890",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    }
+  ],
+  "stream": {
+    "file": "events.txt",
+    "marks": [
+      {
+        "offset": 75,
+        "after": 0
+      },
+      {
+        "offset": 275,
+        "after": 0
+      },
+      {
+        "offset": 459,
+        "after": 1
+      },
+      {
+        "offset": 521,
+        "after": 1
+      },
+      {
+        "offset": 583,
+        "after": 1
+      },
+      {
+        "offset": 2084,
+        "after": 2
+      },
+      {
+        "offset": 2233,
+        "after": 2
+      },
+      {
+        "offset": 2422,
+        "after": 2
+      },
+      {
+        "offset": 2478,
+        "after": 2
+      },
+      {
+        "offset": 2541,
+        "after": 3
+      }
+    ]
+  },
+  "replaced": []
+}

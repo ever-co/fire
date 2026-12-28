@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TrustFloors",
+  "description": "`update/trust.json`: the highest sequence verified per channel (D-F17-37, D-F17-45).",
+  "type": "object",
+  "properties": {
+    "floors": {
+      "description": "Per channel, the highest sequence whose documents passed checks 1 to 4.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0
+      },
+      "default": {}
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    }
+  }
+}

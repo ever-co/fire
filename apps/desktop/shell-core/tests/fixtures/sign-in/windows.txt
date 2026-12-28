@@ -1,0 +1,1 @@
+"D:\Apps\Ever Fire\ever-fire-desktop.exe" --background

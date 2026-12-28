@@ -1,0 +1,1 @@
+{"error":{"code":"forbidden","exit_code":42,"message":"this server does not answer requests made by a page of another origin","reason":"ORIGIN_NOT_ALLOWED"}}

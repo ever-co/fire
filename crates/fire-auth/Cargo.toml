@@ -1,0 +1,26 @@
+[package]
+name = "fire-auth"
+description = "Signing in to Ever (Ever ID by default, or Rauthy): the device authorisation grant and the loopback flow with a proof key, token storage, refresh and sign-out (spec F08)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fire-brain = { workspace = true }
+fire-state = { workspace = true }
+fire-types = { workspace = true }
+getrandom = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

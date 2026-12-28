@@ -1,0 +1,27 @@
+[package]
+name = "ever-fire-usb-creator"
+version = "0.3.0"
+description = "Prepare a bootable Ever Fire Live drive"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+fire-usb = { path = ".." }
+tauri = { version = "2", default-features = false, features = ["wry", "compression", "custom-protocol", "common-controls-v6"] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+
+[build-dependencies]
+tauri-build = { version = "2", default-features = false }
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = "symbols"
+lto = "thin"

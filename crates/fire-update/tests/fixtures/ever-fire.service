@@ -1,0 +1,12 @@
+# Written by Ever Fire (`fire service install`); `fire service uninstall` removes it.
+[Unit]
+Description=Ever Fire
+
+[Service]
+Type=simple
+ExecStart=/home/you/.local/bin/fire serve --service
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

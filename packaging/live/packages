@@ -1,0 +1,11 @@
+# Debian trixie amd64 runtime. No desktop environment, external browser or compiler.
+linux-image-amd64 initramfs-tools busybox kmod udev systemd-sysv systemd-timesyncd
+libpam-systemd dbus-user-session dbus-daemon libnss-systemd e2fsprogs util-linux
+network-manager wpasupplicant iproute2 pciutils usbutils kbd polkitd
+libstdc++6 libgomp1 libatomic1 libssl3t64 libsecret-1-0 ca-certificates
+cage libwebkit2gtk-4.1-0 libgtk-3-0t64 libayatana-appindicator3-1 libegl-mesa0
+libgl1-mesa-dri fonts-dejavu-core fonts-noto-core xkb-data gsettings-desktop-schemas
+libvulkan1 mesa-vulkan-drivers firmware-amd-graphics firmware-intel-graphics
+firmware-nvidia-graphics firmware-iwlwifi firmware-realtek firmware-atheros
+firmware-brcm80211 firmware-mediatek amd64-microcode intel-microcode
+fuse3 python3 zenity network-manager-gnome xwayland foot

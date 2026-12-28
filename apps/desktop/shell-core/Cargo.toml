@@ -1,0 +1,23 @@
+[package]
+name = "shell-core"
+description = "Ever Fire desktop app: everything the shell decides, with no window and no operating system (spec F16)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fire-types = { workspace = true }
+fire-net = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+# The loopback server F03's tests script (`fire_net::test_support`), for the session's tests.
+fire-net = { path = "../../../crates/fire-net", default-features = false, features = ["test-support"] }

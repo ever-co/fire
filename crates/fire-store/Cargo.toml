@@ -1,0 +1,58 @@
+[package]
+name = "fire-store"
+description = "Ever Fire's model catalog and disk planning; later the model store and its downloads (spec F05)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# Two halves, and a feature between them (spec F05, D-F05-14).
+#
+# The catalog and the disk plan are arithmetic over data: they read no file and open no socket,
+# and they must not link the TLS stack, so that a planner is checked for every target on any
+# machine (D-F05-1). That half depends on the shared types alone; the caller, which holds the
+# verified release, passes the indices in.
+#
+# The store and its downloads are behind `store`: the state root, the release's host policy,
+# the download half of the one HTTPS client, and a SHA-256. A crate that only plans never
+# turns it on; `tests/discipline.rs` reads this file and keeps the two apart.
+[features]
+default = []
+# F21 mounts only the content store on the USB. Keep partials on that same filesystem.
+live-usb = []
+# `fire-net/https` is named, not left to a default: the store downloads, and the downloads are
+# behind that feature (spec F10, D-F10-41).
+store = [
+  "dep:fire-kb",
+  "dep:fire-net",
+  "fire-net/https",
+  "dep:fire-state",
+  "dep:serde",
+  "dep:sha2",
+]
+
+[dependencies]
+fire-types = { workspace = true }
+serde_json = { workspace = true }
+# With `store` only. The knowledge-base client is named by path so that its network feature
+# stays off: the store asks it the host policy, and fetches through `fire-net` itself.
+fire-kb = { path = "../fire-kb", default-features = false, optional = true }
+fire-net = { workspace = true, optional = true }
+fire-state = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+sha2 = { workspace = true, optional = true }
+
+[dev-dependencies]
+# The integration tests build this crate as a dependency, so the store needs its feature
+# turned on for them and for nothing else.
+fire-store = { path = ".", features = ["store"] }
+fire-kb = { path = "../fire-kb", default-features = false, features = ["test-support"] }
+fire-net = { workspace = true, features = ["test-support"] }
+fire-state = { workspace = true }
+tempfile = { workspace = true }

@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AvailableRelease",
+  "description": "`update/available.json`: the newest release verified, and what applies to it (D-F17-45).",
+  "type": "object",
+  "properties": {
+    "applies": {
+      "description": "What applies to it here.",
+      "$ref": "#/$defs/UpdateApplies"
+    },
+    "channel": {
+      "description": "The channel it is on.",
+      "$ref": "#/$defs/Channel"
+    },
+    "checked_at": {
+      "description": "When it was verified.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "layout_version": {
+      "description": "The layout it writes.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "reason": {
+      "description": "Why, when it is a notice or refused: a reason code of spec F17 §9.6.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "sequence": {
+      "description": "Its sequence.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "trust": {
+      "description": "How its documents were trusted.",
+      "$ref": "#/$defs/ReleaseTrust"
+    },
+    "version": {
+      "description": "Its version.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "channel",
+    "sequence",
+    "version",
+    "layout_version",
+    "trust",
+    "checked_at",
+    "applies"
+  ],
+  "$defs": {
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    },
+    "ReleaseTrust": {
+      "description": "How a release's documents were trusted (D-F17-26).",
+      "oneOf": [
+        {
+          "description": "Signed by a key compiled into this build and trusted for the channel.",
+          "type": "string",
+          "const": "verified"
+        },
+        {
+          "description": "Signed by a key given with `--update-keys`.",
+          "type": "string",
+          "const": "development"
+        },
+        {
+          "description": "Accepted without a valid signature, with `--unsigned`.",
+          "type": "string",
+          "const": "unsigned"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "UpdateApplies": {
+      "description": "What applies to an available release (D-F17-38).",
+      "oneOf": [
+        {
+          "description": "The person decides: nothing is downloaded until they apply it.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "It is applied without asking (`auto_patch`).",
+          "type": "string",
+          "const": "auto"
+        },
+        {
+          "description": "This install cannot update itself: the status says so and gives the command.",
+          "type": "string",
+          "const": "notice"
+        },
+        {
+          "description": "It was refused.",
+          "type": "string",
+          "const": "refused"
+        }
+      ]
+    }
+  }
+}

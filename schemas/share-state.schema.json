@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SharedState",
+  "description": "`telemetry/shared/state.json`: the sender's last attempt, its back-off, and the records\nexchanged for good — kept apart from the receipts, which a person may delete.",
+  "type": "object",
+  "properties": {
+    "exchanged": {
+      "description": "Records exchanged for good, oldest first.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ExchangedRecord"
+      }
+    },
+    "failures": {
+      "description": "Failures in a row since the last exchange that ended.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 0,
+      "minimum": 0
+    },
+    "last_attempt": {
+      "description": "When the sender last tried. Absent: never.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "last_failure": {
+      "description": "Why the last attempt failed. Absent: it did not.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SendFailure"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "next_attempt": {
+      "description": "The earliest the server's sender tries again. Absent: as soon as a row is queued.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "ExchangedRecord": {
+      "description": "What the sender knows of one record it has exchanged for good.",
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "description": "The record.",
+          "type": "string"
+        },
+        "recorded_at": {
+          "description": "When it was recorded: what it is pruned by, after 30 days.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "refused": {
+          "description": "Why it was refused. Absent: it was accepted.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RowRefusal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "row_id": {
+          "description": "The id the ingest gave its row. Absent: it was refused.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "recorded_at"
+      ]
+    },
+    "RowRefusal": {
+      "description": "Why the ingest refused one row: for good (D-F18-14, D-F18-22).",
+      "oneOf": [
+        {
+          "description": "The completed row fails the knowledge base's row schema: a bug on one side.",
+          "type": "string",
+          "const": "ROW_SCHEMA"
+        },
+        {
+          "description": "A field is unknown, outside its pattern, or a flag the release does not declare.",
+          "type": "string",
+          "const": "FIELD_REFUSED"
+        },
+        {
+          "description": "The engine or its build is not in the release.",
+          "type": "string",
+          "const": "ENGINE_UNKNOWN"
+        },
+        {
+          "description": "The model's file is not a pin of the release, or its digest differs.",
+          "type": "string",
+          "const": "ARTIFACT_UNKNOWN"
+        },
+        {
+          "description": "On battery, throttled, or the profile's requirement did not hold.",
+          "type": "string",
+          "const": "CONDITIONS_NOT_HELD"
+        },
+        {
+          "description": "The same row was received before.",
+          "type": "string",
+          "const": "DUPLICATE"
+        }
+      ]
+    },
+    "SendFailure": {
+      "description": "Why an exchange with the ingest did not happen or did not end (D-F18-22): exit 27,\n`sharing_unavailable`. The rows stay queued.",
+      "oneOf": [
+        {
+          "description": "The ingest could not be reached.",
+          "type": "string",
+          "const": "OFFLINE"
+        },
+        {
+          "description": "It did not answer in time.",
+          "type": "string",
+          "const": "TIMEOUT"
+        },
+        {
+          "description": "It answered with a status this build does not expect.",
+          "type": "string",
+          "const": "HTTP_STATUS"
+        },
+        {
+          "description": "The address is not HTTPS, and not a loopback address in a development build.",
+          "type": "string",
+          "const": "CONNECTION_NOT_SECURED"
+        },
+        {
+          "description": "It answered `429`.",
+          "type": "string",
+          "const": "INGEST_RATE_LIMITED"
+        },
+        {
+          "description": "It answered `503`.",
+          "type": "string",
+          "const": "INGEST_UNAVAILABLE"
+        },
+        {
+          "description": "This build knows no ingest that is open yet (D-F18-21).",
+          "type": "string",
+          "const": "INGEST_NOT_OPEN"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DiskPlan",
+  "description": "What fetching one model file would cost, against the free space the probe reported.\n\nNothing here downloads, reserves or writes anything: it is arithmetic over the pin's size and\nthe profile's volumes.",
+  "type": "object",
+  "properties": {
+    "artifact": {
+      "description": "The file.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "disk_bytes": {
+      "description": "Bytes the file occupies once it is in the store.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "download_bytes": {
+      "description": "Bytes that would arrive over the network.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "fits": {
+      "description": "Whether the file fits on the target volume. Absent when there is no target or the volume's\nfree space is not known.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "large_download": {
+      "description": "Whether the download is at or above the size the knowledge base asks consent for. Absent\nwhen the knowledge base states no such size.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "problems": {
+      "description": "What could not be worked out, and why.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DiskProblem"
+      }
+    },
+    "target": {
+      "description": "The volume the model store is on, by its device id. Absent when the probe marked none.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "volumes": {
+      "description": "The same question for every volume the probe reported, in its order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/VolumeFit"
+      }
+    }
+  },
+  "required": [
+    "artifact",
+    "download_bytes",
+    "disk_bytes",
+    "volumes"
+  ],
+  "$defs": {
+    "DiskProblem": {
+      "description": "Something the disk plan could not work out.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "What is wrong, as a stable code.",
+          "$ref": "#/$defs/DiskProblemCode"
+        },
+        "detail": {
+          "description": "What is wrong, in a sentence.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "detail"
+      ]
+    },
+    "DiskProblemCode": {
+      "description": "What a disk plan may be unable to work out.",
+      "oneOf": [
+        {
+          "description": "The release has no pin for the file, so its size is not known.",
+          "type": "string",
+          "const": "SIZE_UNKNOWN"
+        },
+        {
+          "description": "The probe marked no volume as holding the model store.",
+          "type": "string",
+          "const": "NO_STORE_VOLUME"
+        },
+        {
+          "description": "The store's volume did not report its free space.",
+          "type": "string",
+          "const": "FREE_SPACE_UNKNOWN"
+        },
+        {
+          "description": "The store's volume is read-only.",
+          "type": "string",
+          "const": "STORE_VOLUME_READ_ONLY"
+        },
+        {
+          "description": "The file is larger than the free space on the store's volume.",
+          "type": "string",
+          "const": "DOES_NOT_FIT"
+        },
+        {
+          "description": "The knowledge base states no large-download size, so that consent cannot be judged.",
+          "type": "string",
+          "const": "LARGE_DOWNLOAD_SIZE_NOT_STATED"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "StorageRole": {
+      "description": "What Fire keeps on a volume.",
+      "oneOf": [
+        {
+          "description": "The operating system is on it.",
+          "type": "string",
+          "const": "system"
+        },
+        {
+          "description": "Fire's state root is on it.",
+          "type": "string",
+          "const": "state_root"
+        },
+        {
+          "description": "The model store is on it.",
+          "type": "string",
+          "const": "model_store"
+        },
+        {
+          "description": "Fire's temporary folder is on it.",
+          "type": "string",
+          "const": "temp"
+        }
+      ]
+    },
+    "VolumeFit": {
+      "description": "Whether one file fits on one volume.",
+      "type": "object",
+      "properties": {
+        "fits": {
+          "description": "Whether the file fits. Absent when the free space is not known.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "free_after_bytes": {
+          "description": "Free space left once the file is there. Absent when it does not fit or the free space is\nnot known.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "free_bytes": {
+          "description": "Free space as the probe reported it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "holds": {
+          "description": "What Fire keeps on it.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StorageRole"
+          }
+        },
+        "id": {
+          "description": "The volume's stable device id.",
+          "type": "string"
+        },
+        "mount": {
+          "description": "Its mount point.",
+          "type": "string"
+        },
+        "writable": {
+          "description": "Whether the volume can be written at all: false for one the probe reports as read-only.\nAbsent when the probe could not tell.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "mount"
+      ]
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Unresolved",
+  "description": "A parameter Fire could not give a value. It is the absence, said out loud: nothing is ever\nresolved to nought, to an empty string or to \"whatever the program defaults to\".",
+  "type": "object",
+  "properties": {
+    "fact": {
+      "description": "The fact it asked for. Absent: the parameter reads no fact, or names none.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FactPath"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "name": {
+      "description": "The parameter's name in its recipe.",
+      "type": "string"
+    },
+    "why": {
+      "description": "Why it has no value.",
+      "$ref": "#/$defs/UnresolvedWhy"
+    }
+  },
+  "required": [
+    "name",
+    "why"
+  ],
+  "$defs": {
+    "FactPath": {
+      "description": "A path into the machine profile, the plan or what is installed.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(os|cpu|memory|power|network|summary|plan|installed|load|found|gpus\\[(best|candidate|any|all)\\]|storage\\[(model_store|state_root)\\])(\\.[a-z0-9_]+)*$"
+    },
+    "UnresolvedWhy": {
+      "description": "Why a parameter has no value.",
+      "oneOf": [
+        {
+          "description": "The parameter reads a fact and its recipe names none.",
+          "type": "string",
+          "const": "fact_not_stated"
+        },
+        {
+          "description": "The fact it names is not reported for this machine or this plan.",
+          "type": "string",
+          "const": "fact_not_reported"
+        },
+        {
+          "description": "The store does not hold the verified file.",
+          "type": "string",
+          "const": "not_in_store"
+        },
+        {
+          "description": "No instance is registered for the slot.",
+          "type": "string",
+          "const": "not_registered"
+        },
+        {
+          "description": "Nobody answered, and the recipe states no default.",
+          "type": "string",
+          "const": "no_default"
+        }
+      ]
+    }
+  }
+}

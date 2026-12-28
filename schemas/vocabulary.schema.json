@@ -1,0 +1,528 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vocabulary",
+  "description": "The shared enumerations and id patterns, for consumers that need only those.\n\nIt exists for its schema (`vocabulary.schema.json`); nothing writes it to a file.",
+  "type": "object",
+  "properties": {
+    "attachment_id": {
+      "description": "An attachment id (spec F19, D-F19-2).",
+      "$ref": "#/$defs/AttachmentId"
+    },
+    "benchmark_id": {
+      "description": "A benchmark id.",
+      "$ref": "#/$defs/BenchmarkId"
+    },
+    "channel": {
+      "description": "A release channel.",
+      "$ref": "#/$defs/Channel"
+    },
+    "install_scope": {
+      "description": "Where Fire is installed.",
+      "$ref": "#/$defs/InstallScope"
+    },
+    "intent": {
+      "description": "What the user wants from the machine.",
+      "$ref": "#/$defs/Intent"
+    },
+    "job_id": {
+      "description": "A job id (spec F11, D-F11-47).",
+      "$ref": "#/$defs/JobId"
+    },
+    "key_id": {
+      "description": "A key id.",
+      "$ref": "#/$defs/KeyId"
+    },
+    "machine_id": {
+      "description": "A machine id.",
+      "$ref": "#/$defs/MachineId"
+    },
+    "model_id": {
+      "description": "A model id.",
+      "$ref": "#/$defs/ModelId"
+    },
+    "plan_id": {
+      "description": "A plan id.",
+      "$ref": "#/$defs/PlanId"
+    },
+    "run_id": {
+      "description": "A run id.",
+      "$ref": "#/$defs/RunId"
+    },
+    "run_kind": {
+      "description": "Why a run exists.",
+      "$ref": "#/$defs/RunKind"
+    },
+    "run_state": {
+      "description": "A state of the run's state machine.",
+      "$ref": "#/$defs/RunState"
+    },
+    "run_status": {
+      "description": "A run's status in the local API.",
+      "$ref": "#/$defs/RunStatus"
+    },
+    "safety_class": {
+      "description": "How risky a step is.",
+      "$ref": "#/$defs/SafetyClass"
+    },
+    "service_id": {
+      "description": "A service id.",
+      "$ref": "#/$defs/ServiceId"
+    },
+    "step_kind": {
+      "description": "What a recipe step may be.",
+      "$ref": "#/$defs/StepKind"
+    },
+    "timestamp": {
+      "description": "A point in time.",
+      "$ref": "#/$defs/Timestamp"
+    }
+  },
+  "required": [
+    "safety_class",
+    "step_kind",
+    "install_scope",
+    "channel",
+    "intent",
+    "run_kind",
+    "run_state",
+    "run_status",
+    "timestamp",
+    "machine_id",
+    "run_id",
+    "plan_id",
+    "service_id",
+    "model_id",
+    "benchmark_id",
+    "key_id",
+    "job_id",
+    "attachment_id"
+  ],
+  "$defs": {
+    "AttachmentId": {
+      "type": "string",
+      "pattern": "^att_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "BenchmarkId": {
+      "type": "string",
+      "pattern": "^bch_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    },
+    "InstallScope": {
+      "description": "Where Fire is installed and whom it runs as.",
+      "oneOf": [
+        {
+          "description": "For the signed-in user, without administrator rights. The default.",
+          "type": "string",
+          "const": "user"
+        },
+        {
+          "description": "For the whole machine, as a service account. Managed nodes and servers.",
+          "type": "string",
+          "const": "system"
+        }
+      ]
+    },
+    "Intent": {
+      "description": "What the user wants from the machine, from speed at one end to capability at the other.",
+      "oneOf": [
+        {
+          "description": "The quickest answers this machine can give.",
+          "type": "string",
+          "const": "fastest"
+        },
+        {
+          "description": "Leaning towards speed.",
+          "type": "string",
+          "const": "faster"
+        },
+        {
+          "description": "The middle.",
+          "type": "string",
+          "const": "balanced"
+        },
+        {
+          "description": "Leaning towards capability.",
+          "type": "string",
+          "const": "smarter"
+        },
+        {
+          "description": "The most capable models this machine can run.",
+          "type": "string",
+          "const": "smartest"
+        }
+      ]
+    },
+    "JobId": {
+      "type": "string",
+      "pattern": "^job_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "KeyId": {
+      "type": "string",
+      "pattern": "^key_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "MachineId": {
+      "type": "string",
+      "pattern": "^mch_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "ModelId": {
+      "type": "string",
+      "pattern": "^mdl_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "PlanId": {
+      "type": "string",
+      "pattern": "^pln_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "RunId": {
+      "type": "string",
+      "pattern": "^run_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "RunKind": {
+      "description": "Why a run exists; each kind enters the state machine at its own point.",
+      "oneOf": [
+        {
+          "description": "A first setup, through every state.",
+          "type": "string",
+          "const": "setup"
+        },
+        {
+          "description": "The machine changed, or the user asked again.",
+          "type": "string",
+          "const": "resetup"
+        },
+        {
+          "description": "The user picked another engine or model.",
+          "type": "string",
+          "const": "change"
+        },
+        {
+          "description": "Benchmark and tune what is installed.",
+          "type": "string",
+          "const": "tune"
+        },
+        {
+          "description": "Apply a newer pinned engine, driver or model.",
+          "type": "string",
+          "const": "update"
+        },
+        {
+          "description": "Replay another run's undo records.",
+          "type": "string",
+          "const": "undo"
+        },
+        {
+          "description": "Remove everything Fire created.",
+          "type": "string",
+          "const": "uninstall"
+        }
+      ]
+    },
+    "RunState": {
+      "description": "The state of the run's state machine. Written to disk before it takes effect.",
+      "oneOf": [
+        {
+          "description": "First run only: what Fire will do and what leaves the machine.",
+          "type": "string",
+          "const": "WELCOME"
+        },
+        {
+          "description": "Fetch and verify the knowledge base.",
+          "type": "string",
+          "const": "KB_SYNC"
+        },
+        {
+          "description": "The user chooses the brain.",
+          "type": "string",
+          "const": "BRAIN_SELECT"
+        },
+        {
+          "description": "The chosen brain answers one constrained test call.",
+          "type": "string",
+          "const": "BRAIN_CHECK"
+        },
+        {
+          "description": "The full probe of the machine.",
+          "type": "string",
+          "const": "PROBE"
+        },
+        {
+          "description": "Candidates per slot, with fit and estimates.",
+          "type": "string",
+          "const": "FILTER"
+        },
+        {
+          "description": "The user chooses the intent, the slots and the constraints.",
+          "type": "string",
+          "const": "INTENT"
+        },
+        {
+          "description": "One choice per slot.",
+          "type": "string",
+          "const": "PLAN"
+        },
+        {
+          "description": "Hard constraints are checked.",
+          "type": "string",
+          "const": "VALIDATE"
+        },
+        {
+          "description": "The user, or a policy, reviews the plan.",
+          "type": "string",
+          "const": "REVIEW"
+        },
+        {
+          "description": "The steps run in order.",
+          "type": "string",
+          "const": "EXECUTE"
+        },
+        {
+          "description": "The benchmark of what was installed.",
+          "type": "string",
+          "const": "BENCH"
+        },
+        {
+          "description": "The time-boxed tuning search.",
+          "type": "string",
+          "const": "TUNE"
+        },
+        {
+          "description": "The readiness proof per slot.",
+          "type": "string",
+          "const": "VERIFY"
+        },
+        {
+          "description": "The active configuration is written.",
+          "type": "string",
+          "const": "PUBLISH"
+        },
+        {
+          "description": "The run finished.",
+          "type": "string",
+          "const": "DONE"
+        },
+        {
+          "description": "Waiting for a click on a system or disruptive step.",
+          "type": "string",
+          "const": "WAITING_APPROVAL"
+        },
+        {
+          "description": "Waiting for the machine to reboot.",
+          "type": "string",
+          "const": "WAITING_REBOOT"
+        },
+        {
+          "description": "The brain is rate-limited or unreachable.",
+          "type": "string",
+          "const": "PAUSED_BRAIN"
+        },
+        {
+          "description": "Undo records are being replayed.",
+          "type": "string",
+          "const": "ROLLING_BACK"
+        },
+        {
+          "description": "The run failed.",
+          "type": "string",
+          "const": "FAILED"
+        },
+        {
+          "description": "The run was cancelled.",
+          "type": "string",
+          "const": "CANCELLED"
+        }
+      ]
+    },
+    "RunStatus": {
+      "description": "The run's status as the local API shows it.",
+      "oneOf": [
+        {
+          "description": "Created, nothing done yet.",
+          "type": "string",
+          "const": "not_started"
+        },
+        {
+          "description": "Working.",
+          "type": "string",
+          "const": "in_progress"
+        },
+        {
+          "description": "Waiting for an approval.",
+          "type": "string",
+          "const": "waiting_approval"
+        },
+        {
+          "description": "Waiting for a reboot.",
+          "type": "string",
+          "const": "waiting_reboot"
+        },
+        {
+          "description": "Paused, for example while the brain is unreachable.",
+          "type": "string",
+          "const": "paused"
+        },
+        {
+          "description": "Finished well.",
+          "type": "string",
+          "const": "succeeded"
+        },
+        {
+          "description": "Finished with a failure.",
+          "type": "string",
+          "const": "failed"
+        },
+        {
+          "description": "Cancelled by the user or a controller.",
+          "type": "string",
+          "const": "cancelled"
+        }
+      ]
+    },
+    "SafetyClass": {
+      "description": "How risky a step is. A later class is riskier; the classes are ordered.",
+      "oneOf": [
+        {
+          "description": "Reads only.",
+          "type": "string",
+          "const": "S0"
+        },
+        {
+          "description": "Writes only inside Fire's state root and model store.",
+          "type": "string",
+          "const": "S1"
+        },
+        {
+          "description": "A reversible change outside Fire's root but inside the user's profile.",
+          "type": "string",
+          "const": "S2"
+        },
+        {
+          "description": "Needs elevation: drivers, system packages, system services, system settings.",
+          "type": "string",
+          "const": "S3"
+        },
+        {
+          "description": "Disruptive: a reboot, a sign-out, stopping software Fire did not start.",
+          "type": "string",
+          "const": "S4"
+        }
+      ]
+    },
+    "ServiceId": {
+      "type": "string",
+      "pattern": "^svc_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "StepKind": {
+      "description": "The closed vocabulary of what a recipe step may be. What each kind does is spec F04.",
+      "oneOf": [
+        {
+          "description": "Download one pinned artifact into the store and verify it.",
+          "type": "string",
+          "const": "fetch"
+        },
+        {
+          "description": "Unpack an artifact into a folder under Fire's root.",
+          "type": "string",
+          "const": "unpack"
+        },
+        {
+          "description": "Reference a model file found on the machine, without moving it.",
+          "type": "string",
+          "const": "link"
+        },
+        {
+          "description": "Create a Python environment from a hash-locked list.",
+          "type": "string",
+          "const": "py_env"
+        },
+        {
+          "description": "Run a pinned container image where a runtime already exists.",
+          "type": "string",
+          "const": "container"
+        },
+        {
+          "description": "Run an installed binary with an argument list. Never a shell.",
+          "type": "string",
+          "const": "run"
+        },
+        {
+          "description": "Write a file from a knowledge-base template.",
+          "type": "string",
+          "const": "write_file"
+        },
+        {
+          "description": "Change one typed operating-system setting.",
+          "type": "string",
+          "const": "os_setting"
+        },
+        {
+          "description": "Install pinned packages with the system's package manager.",
+          "type": "string",
+          "const": "pkg"
+        },
+        {
+          "description": "Run a pinned vendor installer.",
+          "type": "string",
+          "const": "installer"
+        },
+        {
+          "description": "Register, start, stop, restart or unregister a service.",
+          "type": "string",
+          "const": "service"
+        },
+        {
+          "description": "Read one fact about the machine and check it.",
+          "type": "string",
+          "const": "probe"
+        },
+        {
+          "description": "Ask a supervised local service over HTTP and check the answer.",
+          "type": "string",
+          "const": "http_check"
+        },
+        {
+          "description": "Run a benchmark profile.",
+          "type": "string",
+          "const": "benchmark"
+        },
+        {
+          "description": "Ask the user a prepared question.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Wait until a condition holds.",
+          "type": "string",
+          "const": "wait"
+        },
+        {
+          "description": "Reboot the machine.",
+          "type": "string",
+          "const": "reboot"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

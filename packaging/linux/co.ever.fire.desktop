@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ever Fire
+Comment=Set up, tune and run local AI inference on this computer
+Exec=ever-fire-desktop
+Icon=ever-fire
+Terminal=false
+Categories=Utility;
+StartupWMClass=ever-fire-desktop
+X-AppImage-Name=Ever Fire

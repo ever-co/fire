@@ -1,0 +1,19 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# The entry point of Ever Fire's AppImage (spec F17, D-F17-32 and D-F17-55; spec F16, AR-F16-41).
+#
+#   <the AppImage>                    the desktop app
+#   <the AppImage> fire <arguments>   the `fire` inside it, with those arguments
+#
+# The second form is what a per-user service names: the AppImage file itself with `fire` first,
+# never the folder it is mounted at, which changes at every start.
+#
+# The folder is this file's own. APPDIR is not read: a program started from another AppImage
+# inherits that one's.
+set -eu
+here="$(dirname "$(readlink -f "$0")")"
+if [ "${1:-}" = "fire" ]; then
+  shift
+  exec "$here/usr/bin/fire" "$@"
+fi
+exec "$here/usr/bin/ever-fire-desktop" "$@"

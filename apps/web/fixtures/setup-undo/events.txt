@@ -1,0 +1,83 @@
+event: hello
+data: {"api_version":"v1","heartbeat_s":15,"lifetime_s":900}
+
+id: 88
+event: operation
+data: {"op_id":"op_01M8DGQ4V3SHDTDY0KN3AS0YKW","kind":"undo","state":"running","run_id":"run_01M8DGPVV2H727QNSA59847VDV","started":"2026-11-27T03:27:53.187Z"}
+
+id: 89
+event: setup
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","offers":[],"writer":"self"}
+
+id: 90
+event: state_entered
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","seq":70,"at":"2026-11-27T03:27:53.238Z","type":"state_entered","from":"DONE","state":"ROLLING_BACK"}
+
+id: 91
+event: undo_applied
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","seq":71,"at":"2026-11-27T03:27:53.253Z","type":"undo_applied","undo_ref":8,"kept":false}
+
+id: 92
+event: undo_applied
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","seq":72,"at":"2026-11-27T03:27:53.264Z","type":"undo_applied","undo_ref":7,"kept":false}
+
+id: 93
+event: undo_applied
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","seq":73,"at":"2026-11-27T03:27:53.271Z","type":"undo_applied","undo_ref":6,"kept":false}
+
+id: 94
+event: undo_applied
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","seq":74,"at":"2026-11-27T03:27:53.287Z","type":"undo_applied","undo_ref":5,"kept":true}
+
+id: 95
+event: undo_applied
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","seq":75,"at":"2026-11-27T03:27:53.295Z","type":"undo_applied","undo_ref":3,"kept":false}
+
+id: 96
+event: undo_applied
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","seq":76,"at":"2026-11-27T03:27:53.372Z","type":"undo_applied","undo_ref":2,"kept":false}
+
+id: 97
+event: undo_applied
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","seq":77,"at":"2026-11-27T03:27:53.385Z","type":"undo_applied","undo_ref":1,"kept":false}
+
+id: 98
+event: state_entered
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","seq":78,"at":"2026-11-27T03:27:53.404Z","type":"state_entered","from":"ROLLING_BACK","state":"DONE"}
+
+id: 99
+event: operation
+data: {"op_id":"op_01M8DGQ4V3SHDTDY0KN3AS0YKW","kind":"undo","state":"succeeded","run_id":"run_01M8DGPVV2H727QNSA59847VDV","started":"2026-11-27T03:27:53.187Z","finished":"2026-11-27T03:27:53.425Z","result":{"runs":[{"run_id":"run_01M8DGPVV2H727QNSA59847VDV","undone":[8,7,6,3,2,1],"already_undone":[4],"kept":[{"undo_ref":5,"artifact":"qwen3-6-35b-a3b.gguf.q8-0","files":["store/blobs/e004beb62507cc25e4f6dec52cbf0cecccf9e9ff63423b803c5c548157304448","store/refs/e004beb62507cc25e4f6dec52cbf0cecccf9e9ff63423b803c5c548157304448.json"]}],"irreversible":[],"left":[],"unregistered":[]}]}}
+
+id: 100
+event: setup
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","offers":["plan","undo"],"writer":"self"}
+
+id: 101
+event: operation
+data: {"op_id":"op_01M8DGQ5C1Q7CMEBZS3750Q5M9","kind":"undo","state":"running","run_id":"run_01M8DGPVV2H727QNSA59847VDV","started":"2026-11-27T03:27:53.729Z"}
+
+id: 102
+event: state_entered
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","seq":79,"at":"2026-11-27T03:27:53.772Z","type":"state_entered","from":"DONE","state":"ROLLING_BACK"}
+
+id: 103
+event: setup
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","offers":[],"writer":"self"}
+
+id: 104
+event: undo_applied
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","seq":80,"at":"2026-11-27T03:27:53.789Z","type":"undo_applied","undo_ref":5,"kept":false}
+
+id: 105
+event: state_entered
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","seq":81,"at":"2026-11-27T03:27:53.811Z","type":"state_entered","from":"ROLLING_BACK","state":"DONE"}
+
+id: 106
+event: operation
+data: {"op_id":"op_01M8DGQ5C1Q7CMEBZS3750Q5M9","kind":"undo","state":"succeeded","run_id":"run_01M8DGPVV2H727QNSA59847VDV","started":"2026-11-27T03:27:53.729Z","finished":"2026-11-27T03:27:53.831Z","result":{"runs":[{"run_id":"run_01M8DGPVV2H727QNSA59847VDV","undone":[5],"already_undone":[8,7,6,4,3,2,1],"kept":[],"irreversible":[],"left":[],"unregistered":[]}]}}
+
+id: 107
+event: setup
+data: {"run_id":"run_01M8DGPVV2H727QNSA59847VDV","offers":["plan"],"writer":"self"}
+

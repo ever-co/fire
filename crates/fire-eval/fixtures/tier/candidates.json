@@ -1,0 +1,18 @@
+{
+  "archives": [
+    {
+      "bytes": 2280,
+      "from": "23",
+      "name": "kb-1-edge-368-candidates.tar.zst",
+      "sha256": "ff89adb034bf68a6bd9e53f82c6a507e627e3942797fa1bdaf8bc3246c63ec86",
+      "to": "e9",
+      "unpacked_bytes": 4297
+    }
+  ],
+  "builds": 15,
+  "claim": "Licence claimed by whoever uploaded this conversion; not checked; the original model's licence may be stricter.",
+  "count": 4,
+  "read": "2026-11-20",
+  "schema": "ever-fire/candidates@1",
+  "url": "https://huggingface.co/{repo}/resolve/{revision}/{file}"
+}

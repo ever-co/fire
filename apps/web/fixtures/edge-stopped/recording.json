@@ -1,0 +1,47 @@
+{
+  "set": "edge-stopped",
+  "recorded_at": "2026-11-13T23:56:25.936Z",
+  "fire": null,
+  "kb": null,
+  "exchanges": [
+    {
+      "name": "status",
+      "file": "status.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 502,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "kb",
+      "file": "kb.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/kb",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 502,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "events",
+      "file": "events.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/events",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "text/event-stream"
+      },
+      "status": 502,
+      "content_type": "application/json; charset=utf-8"
+    }
+  ]
+}

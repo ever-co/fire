@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PolicyIndex",
+  "description": "`index/policy.json`: the policy files, each `null` when the knowledge base ships none.",
+  "type": "object",
+  "properties": {
+    "hosts": {
+      "description": "The download host allowlist (D-F03-37).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HostPolicy"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "index": {
+      "description": "Always `policy`.",
+      "$ref": "#/$defs/IndexName"
+    },
+    "intents": {
+      "description": "What each intent weighs (F06, F09).",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": true
+    },
+    "licences": {
+      "description": "Which licences need which treatment (F05).",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": true
+    },
+    "residency": {
+      "description": "Which slots stay resident (F11).",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": true
+    },
+    "schema": {
+      "description": "The release's schema.",
+      "type": "string"
+    },
+    "thresholds": {
+      "description": "Thresholds the estimator and the consent flags use (F06).",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "schema",
+    "index"
+  ],
+  "$defs": {
+    "HostEntry": {
+      "description": "One host and what it may be used for.",
+      "type": "object",
+      "properties": {
+        "host": {
+          "description": "The host name, lower case.",
+          "type": "string"
+        },
+        "immutable_paths": {
+          "description": "Anchored patterns over the URL path; a download URL must match one of them, which is how\n\"always an immutable revision\" is enforced.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "description": "Why the host is on the list.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "What it may be used for.",
+          "$ref": "#/$defs/HostRole"
+        }
+      },
+      "required": [
+        "host",
+        "role"
+      ]
+    },
+    "HostPolicy": {
+      "description": "`policy/hosts.yaml`, as it is compiled into `index/policy.json`.",
+      "type": "object",
+      "properties": {
+        "hosts": {
+          "description": "Every host a pin may name, or a download may be redirected to.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HostEntry"
+          }
+        },
+        "reviewed": {
+          "description": "When the list was last reviewed. A new host needs two reviewers.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "sources": {
+          "description": "Where the list's entries come from.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        }
+      },
+      "required": [
+        "hosts",
+        "reviewed"
+      ]
+    },
+    "HostRole": {
+      "description": "What a host on the download allowlist may be used for.",
+      "oneOf": [
+        {
+          "description": "An artifact pin's URL may name it.",
+          "type": "string",
+          "const": "download"
+        },
+        {
+          "description": "Only reachable through a redirect from a download host.",
+          "type": "string",
+          "const": "redirect"
+        },
+        {
+          "description": "Container images, by digest.",
+          "type": "string",
+          "const": "registry"
+        }
+      ]
+    },
+    "IndexName": {
+      "description": "One of the fourteen compiled index files of a bundle (spec F03, §3.5).",
+      "oneOf": [
+        {
+          "description": "Every article's frontmatter and its sections.",
+          "type": "string",
+          "const": "articles"
+        },
+        {
+          "description": "Every validated recipe with its computed safety facts.",
+          "type": "string",
+          "const": "recipes"
+        },
+        {
+          "description": "Model families and model entries.",
+          "type": "string",
+          "const": "models"
+        },
+        {
+          "description": "Every artifact pin.",
+          "type": "string",
+          "const": "artifacts"
+        },
+        {
+          "description": "The class rules and the class articles.",
+          "type": "string",
+          "const": "classes"
+        },
+        {
+          "description": "Intents, residency, licences, thresholds and the download hosts.",
+          "type": "string",
+          "const": "policy"
+        },
+        {
+          "description": "Service definitions per engine.",
+          "type": "string",
+          "const": "services"
+        },
+        {
+          "description": "Protocol adapters per engine.",
+          "type": "string",
+          "const": "adapters"
+        },
+        {
+          "description": "Benchmark profiles.",
+          "type": "string",
+          "const": "bench"
+        },
+        {
+          "description": "Where other tools keep models.",
+          "type": "string",
+          "const": "scan"
+        },
+        {
+          "description": "Cloud provider capabilities.",
+          "type": "string",
+          "const": "providers"
+        },
+        {
+          "description": "The setup brain catalogue.",
+          "type": "string",
+          "const": "brains"
+        },
+        {
+          "description": "Agent prompts, questions and reasons.",
+          "type": "string",
+          "const": "prompts"
+        },
+        {
+          "description": "Aggregates over the measured results.",
+          "type": "string",
+          "const": "results"
+        }
+      ]
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "SourceRef": {
+      "description": "Where a fact in an article came from, and when it was read.",
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "The date the fact was checked.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "url": {
+          "description": "The source's address.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "read"
+      ]
+    }
+  }
+}

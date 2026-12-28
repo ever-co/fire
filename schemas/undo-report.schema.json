@@ -1,0 +1,432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UndoReport",
+  "description": "What an undo did: the document `fire undo --json` prints, and the `result` of an undo the\nlocal API carried (spec F15, D-F15-20 and D-F15-40; spec F12, D-F12-62; spec F01, D-F01-42).\nOne type, so the command and the route print one document.",
+  "type": "object",
+  "properties": {
+    "reason": {
+      "description": "Why the undo is not whole, when it is not: `UNDO_FAILED` when a record could not be\napplied, otherwise `UNDO_IRREVERSIBLE` when a record was left that the approved plan did\nnot say would be. Absent: the undo is whole, and the command exits 0.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ActionCode"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "runs": {
+      "description": "The runs that were undone, newest first.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RunUndone"
+      }
+    }
+  },
+  "required": [
+    "runs"
+  ],
+  "$defs": {
+    "ActionCode": {
+      "description": "Why an action was refused or failed. The list is closed; each code has one sentence and one\nexit code (spec F04, §3.3 and D-F04-40).\n\nThe codes of F10's [`StartError`] are members under the same names. Two of those names are\nused on both sides, and here **one name has one exit code**: `MANIFEST_MISMATCH` is an\nintegrity failure and `CANCELLED` is a cancel, whether the executor or the supervisor found\nit (spec F04, D-F04-42).",
+      "type": "string",
+      "enum": [
+        "RECIPE_INVALID",
+        "VARIANT_NONE",
+        "VARIANT_AMBIGUOUS",
+        "STEP_KIND_NOT_BUILT",
+        "SAFETY_CLASS_UNDERSTATED",
+        "PARAM_UNRESOLVED",
+        "PARAM_OUT_OF_RANGE",
+        "PATH_REFUSED",
+        "ARG_MIXED_TEMPLATE",
+        "PLAN_FACT_NOT_APPLIED",
+        "DEVICE_NOT_SELECTABLE",
+        "CONSENT_MISSING",
+        "CLASS_NOT_ALLOWED",
+        "ACTIONS_CHANGED",
+        "OFFLINE",
+        "HTTP_STATUS",
+        "TIMEOUT",
+        "GATED",
+        "CONNECTION_NOT_SECURED",
+        "SIZE_MISMATCH",
+        "DIGEST_MISMATCH",
+        "HOST_NOT_ALLOWED",
+        "REDIRECT_NOT_ALLOWED",
+        "UNPACK_REFUSED",
+        "MANIFEST_MISMATCH",
+        "FORMAT_NOT_STATED",
+        "DISK_FULL",
+        "WRITE_FAILED",
+        "DEST_EXISTS",
+        "EXIT_UNEXPECTED",
+        "ASSERT_FAILED",
+        "CHECK_FAILED",
+        "WAIT_TIMEOUT",
+        "RUN_TIMEOUT",
+        "BENCHMARK_BELOW",
+        "LIFECYCLE_NOT_BUILT",
+        "HARDENING_REFUSED",
+        "ENV_RESERVED",
+        "PORT_NOT_TAKEN",
+        "MEMORY_NOT_AVAILABLE",
+        "SPAWN_REFUSED",
+        "PORT_UNAVAILABLE",
+        "EXITED_BEFORE_READY",
+        "READY_TIMEOUT",
+        "PROOF_FAILED",
+        "NOT_LOOPBACK",
+        "DEVICE_NOT_FOUND",
+        "EXTERNAL_NOT_RUNNING",
+        "EXTERNAL_NOT_FIRES",
+        "EXTERNAL_NOT_ITS_OWNER",
+        "CANCELLED",
+        "UNDO_OUT_OF_ORDER",
+        "UNDO_FAILED",
+        "UNDO_IRREVERSIBLE",
+        "ELEVATION_DECLINED",
+        "ELEVATION_UNAVAILABLE",
+        "RELEASE_NOT_VERIFIED",
+        "BEFORE_CHANGED",
+        "CONFINEMENT_UNAVAILABLE",
+        "FOUND_FILE_CHANGED"
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "RunId": {
+      "type": "string",
+      "pattern": "^run_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "RunUndone": {
+      "description": "What an undo did to one run.",
+      "type": "object",
+      "properties": {
+        "already_undone": {
+          "description": "The records an earlier undo had applied.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        },
+        "failed": {
+          "description": "Where the undo stopped, when a record could not be applied.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UndoStopped"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "irreversible": {
+          "description": "The records that can never be applied: every one, whether the plan said so before\napproval or not.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        },
+        "kept": {
+          "description": "What was kept on purpose, with the files that hold it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UndoKept"
+          }
+        },
+        "left": {
+          "description": "Of those, the ones the approved plan did **not** show as irreversible: what the undo left\non the machine without the person having agreed to keep it (spec F15, D-F15-40).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UndoLeft"
+          }
+        },
+        "run_id": {
+          "description": "The run.",
+          "$ref": "#/$defs/RunId"
+        },
+        "undone": {
+          "description": "The undo records this undo applied, last effect first.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        },
+        "unregistered": {
+          "description": "The instances this run had registered that no undo record named, and that were\nunregistered first.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ServiceId"
+          }
+        }
+      },
+      "required": [
+        "run_id",
+        "undone",
+        "already_undone",
+        "kept",
+        "irreversible",
+        "left",
+        "unregistered"
+      ]
+    },
+    "ServiceId": {
+      "type": "string",
+      "pattern": "^svc_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "StepKind": {
+      "description": "The closed vocabulary of what a recipe step may be. What each kind does is spec F04.",
+      "oneOf": [
+        {
+          "description": "Download one pinned artifact into the store and verify it.",
+          "type": "string",
+          "const": "fetch"
+        },
+        {
+          "description": "Unpack an artifact into a folder under Fire's root.",
+          "type": "string",
+          "const": "unpack"
+        },
+        {
+          "description": "Reference a model file found on the machine, without moving it.",
+          "type": "string",
+          "const": "link"
+        },
+        {
+          "description": "Create a Python environment from a hash-locked list.",
+          "type": "string",
+          "const": "py_env"
+        },
+        {
+          "description": "Run a pinned container image where a runtime already exists.",
+          "type": "string",
+          "const": "container"
+        },
+        {
+          "description": "Run an installed binary with an argument list. Never a shell.",
+          "type": "string",
+          "const": "run"
+        },
+        {
+          "description": "Write a file from a knowledge-base template.",
+          "type": "string",
+          "const": "write_file"
+        },
+        {
+          "description": "Change one typed operating-system setting.",
+          "type": "string",
+          "const": "os_setting"
+        },
+        {
+          "description": "Install pinned packages with the system's package manager.",
+          "type": "string",
+          "const": "pkg"
+        },
+        {
+          "description": "Run a pinned vendor installer.",
+          "type": "string",
+          "const": "installer"
+        },
+        {
+          "description": "Register, start, stop, restart or unregister a service.",
+          "type": "string",
+          "const": "service"
+        },
+        {
+          "description": "Read one fact about the machine and check it.",
+          "type": "string",
+          "const": "probe"
+        },
+        {
+          "description": "Ask a supervised local service over HTTP and check the answer.",
+          "type": "string",
+          "const": "http_check"
+        },
+        {
+          "description": "Run a benchmark profile.",
+          "type": "string",
+          "const": "benchmark"
+        },
+        {
+          "description": "Ask the user a prepared question.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Wait until a condition holds.",
+          "type": "string",
+          "const": "wait"
+        },
+        {
+          "description": "Reboot the machine.",
+          "type": "string",
+          "const": "reboot"
+        }
+      ]
+    },
+    "StepPhase": {
+      "description": "The list of a recipe variant a step is in.",
+      "oneOf": [
+        {
+          "description": "The variant's `steps`: what the recipe does.",
+          "type": "string",
+          "const": "steps"
+        },
+        {
+          "description": "The variant's `verify`: what proves it worked, run at the end of the same plan step.",
+          "type": "string",
+          "const": "verify"
+        },
+        {
+          "description": "The variant's explicit `rollback` steps.",
+          "type": "string",
+          "const": "rollback"
+        }
+      ]
+    },
+    "StepRef": {
+      "description": "Which step of which recipe, or which built-in action of Fire.\n\nA line written before M3 holds `recipe`, `variant`, `n` and `kind` and nothing else, and\nstill reads: what it does not state is absent here, never a guess (spec F01, D-F01-24).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The step's id in its recipe: what `on_failure` and the knowledge base's run log are keyed\nby. Absent on a line written before M3, and for a built-in action, which is no step of a\nrecipe. Absent means \"not recorded\"; it is never an empty string.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "What kind of step it is. A built-in action states the kind it is carried out as.",
+          "$ref": "#/$defs/StepKind"
+        },
+        "n": {
+          "description": "Position of the step in its list, from 1. The list is the one `phase` names. On a line\nthat states no phase it is the position its writer counted, which before M3 was the\nposition in the recipe.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "phase": {
+          "description": "Which list of the variant the step is in. Absent on a line written before M3 and for a\nbuilt-in action. Absent means \"not recorded\": a reader must not take it for `steps`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StepPhase"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recipe": {
+          "description": "The recipe, as the knowledge base names it (`<subject>/<verb>`), or one of Fire's own\nbuilt-in actions, named `<area>/<action>` (see [`crate::BuiltinAction`]). The two cannot be\nconfused: a recipe id begins with an article id, and an article id has a dot in it.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "variant": {
+          "description": "The recipe variant the step belongs to. Absent for a built-in action, which has no\nvariant. Never an empty string.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "recipe",
+        "n",
+        "kind"
+      ]
+    },
+    "UndoKept": {
+      "description": "One effect an undo kept.",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The artifact, when what was kept is a stored file.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KbRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "files": {
+          "description": "The files that hold it, relative to the state root.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "undo_ref": {
+          "description": "The record.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "undo_ref",
+        "files"
+      ]
+    },
+    "UndoLeft": {
+      "description": "A record an undo left that the approved plan did not say it would (spec F15, D-F15-40).",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "description": "Why it cannot be undone, as its record says.",
+          "type": "string"
+        },
+        "step": {
+          "description": "The step that made the effect, when the record names it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StepRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "undo_ref": {
+          "description": "The record.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "undo_ref",
+        "reason"
+      ]
+    },
+    "UndoStopped": {
+      "description": "The record an undo stopped at.",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "description": "Why it could not be applied.",
+          "type": "string"
+        },
+        "undo_ref": {
+          "description": "The record.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "undo_ref",
+        "reason"
+      ]
+    }
+  }
+}

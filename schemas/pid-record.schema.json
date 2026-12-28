@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PidRecord",
+  "description": "`services/<service_id>/pid.json`: enough to recognise a process as one Fire started.\nWritten after a spawn, removed at stop. A process is the recorded one only if it exists,\nits creation time equals `started` and its program is `exe`.",
+  "type": "object",
+  "properties": {
+    "account": {
+      "description": "The account the process runs as, when it is not Fire's own: the engines' account at\nsystem scope (spec F19, D-F19-62). Absent: Fire's own account.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "at": {
+      "description": "When this record was written.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "confinement": {
+      "description": "How the launcher confined the process, as it applied it (spec F10, D-F10-70). Absent:\na record written before there could be — \"not recorded\", never \"confined\".",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Confinement"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "exe": {
+      "description": "The program's file, relative to the state root, with forward slashes.",
+      "type": "string"
+    },
+    "fire_pid": {
+      "description": "The process id of the Fire that started it.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "pid": {
+      "description": "The process id.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "port": {
+      "description": "The loopback port the process was told to listen on.",
+      "type": "integer",
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0
+    },
+    "started": {
+      "description": "The system's own creation time of that process.",
+      "$ref": "#/$defs/ProcessStart"
+    }
+  },
+  "required": [
+    "pid",
+    "started",
+    "exe",
+    "port",
+    "fire_pid",
+    "at"
+  ],
+  "$defs": {
+    "ConfineNote": {
+      "description": "What is less than whole about a confinement, said. The list is closed (spec F10, D-F10-70).",
+      "oneOf": [
+        {
+          "description": "This was not asked: an engine's writes are not confined.",
+          "type": "string",
+          "const": "NOT_ASKED"
+        },
+        {
+          "description": "The definition states `network: any`: its processes need the network.",
+          "type": "string",
+          "const": "NETWORK_NEEDED"
+        },
+        {
+          "description": "The definition does not state `network`. Linux and macOS ask for `none`; Windows adds no\nfirewall rule for it.",
+          "type": "string",
+          "const": "NETWORK_NOT_STATED"
+        },
+        {
+          "description": "The definition states `network: loopback`, and the kernel's rules name ports and not\naddresses, so \"to the loopback address only\" cannot be said (Linux).",
+          "type": "string",
+          "const": "LOOPBACK_BY_PORT"
+        },
+        {
+          "description": "The definition states `network: loopback`, and that the firewall leaves loopback\ntraffic alone is not yet shown on a machine, so no rule is added (Windows).",
+          "type": "string",
+          "const": "LOOPBACK_UNPROVEN"
+        },
+        {
+          "description": "The kernel offers no Landlock — older than 5.13, or switched off — so nothing is\nconfined.",
+          "type": "string",
+          "const": "LANDLOCK_UNAVAILABLE"
+        },
+        {
+          "description": "The kernel's Landlock has no network rules (a version before 4, a kernel before 6.7), so\nthe network is not confined.",
+          "type": "string",
+          "const": "LANDLOCK_NO_NETWORK"
+        },
+        {
+          "description": "Landlock's network rules cover TCP; UDP and other protocols are not confined.",
+          "type": "string",
+          "const": "TCP_ONLY"
+        },
+        {
+          "description": "`/usr/bin/sandbox-exec` is not on this machine, so nothing is confined (macOS).",
+          "type": "string",
+          "const": "SANDBOX_TOOL_MISSING"
+        },
+        {
+          "description": "No firewall rule of Fire's blocks this program (Windows).",
+          "type": "string",
+          "const": "FIREWALL_RULE_ABSENT"
+        },
+        {
+          "description": "Whether a firewall rule blocks this program could not be read (Windows).",
+          "type": "string",
+          "const": "FIREWALL_UNKNOWN"
+        },
+        {
+          "description": "This system offers no confinement of this without an administrator.",
+          "type": "string",
+          "const": "NETWORK_NOT_ON_THIS_SYSTEM"
+        },
+        {
+          "description": "A low-integrity process may also write the low places the system gives every one: the\nlow application-data and temporary folders, and the registry's low key (Windows).",
+          "type": "string",
+          "const": "LOW_FOLDERS"
+        },
+        {
+          "description": "A container is started on the runtime's default network and is not kept off it (spec\nF10, D-F10-81).",
+          "type": "string",
+          "const": "CONTAINER_NETWORK"
+        }
+      ]
+    },
+    "Confinement": {
+      "description": "How one process is confined, as the launcher applied it (spec F10, D-F10-70).",
+      "type": "object",
+      "properties": {
+        "landlock_abi": {
+          "description": "The Landlock version the kernel reported (Linux). Absent: not Linux, or not read.\nNought: the kernel offers none.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "network": {
+          "description": "What keeps it off the network.",
+          "$ref": "#/$defs/Sandbox"
+        },
+        "notes": {
+          "description": "What is less than whole, each said. Empty: nothing is.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConfineNote"
+          }
+        },
+        "writes": {
+          "description": "What keeps its writes in place.",
+          "$ref": "#/$defs/Sandbox"
+        }
+      },
+      "required": [
+        "network",
+        "writes"
+      ]
+    },
+    "ProcessStart": {
+      "description": "The system's own creation time of a process, exactly as the system reported it.\n\nIt is an identity, not a time to show: two readings name the same process only when both\nmembers are equal. It is never converted, so nothing is lost to rounding.",
+      "type": "object",
+      "properties": {
+        "clock": {
+          "description": "The clock the count is of.",
+          "$ref": "#/$defs/StartClock"
+        },
+        "ticks": {
+          "description": "The count, in the unit of `clock`.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "ticks",
+        "clock"
+      ]
+    },
+    "Sandbox": {
+      "description": "What keeps a process in.",
+      "oneOf": [
+        {
+          "description": "The kernel's Landlock rules, set in the process before its program ran (Linux).",
+          "type": "string",
+          "const": "landlock"
+        },
+        {
+          "description": "A sandbox profile the process was started under (macOS).",
+          "type": "string",
+          "const": "profile"
+        },
+        {
+          "description": "A rule of the system's firewall that blocks the program's outgoing connections\n(Windows).",
+          "type": "string",
+          "const": "firewall"
+        },
+        {
+          "description": "The process runs at low integrity, so it may write only where a low process may\n(Windows).",
+          "type": "string",
+          "const": "low_integrity"
+        },
+        {
+          "description": "Nothing: the notes say why.",
+          "type": "string",
+          "const": "none"
+        }
+      ]
+    },
+    "StartClock": {
+      "description": "The clock a process's creation time was read from. The systems do not count alike, so the\nfigure is kept as the system gave it and is compared only with a reading of the same clock.",
+      "oneOf": [
+        {
+          "description": "Windows: intervals of 100 nanoseconds since 1601-01-01 UTC.",
+          "type": "string",
+          "const": "windows_filetime"
+        },
+        {
+          "description": "Linux: clock ticks since the machine booted.",
+          "type": "string",
+          "const": "linux_boot_ticks"
+        },
+        {
+          "description": "macOS: microseconds since 1970-01-01 UTC.",
+          "type": "string",
+          "const": "unix_micros"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

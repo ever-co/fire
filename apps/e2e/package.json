@@ -1,0 +1,33 @@
+{
+  "name": "ever-fire-e2e",
+  "version": "0.1.0",
+  "description": "Ever Fire™ — the browser suite and the recording-drift gate: Fire's own page in a real browser, against fire serve and the stand-ins (spec F20, §9). Never shipped.",
+  "author": {
+    "name": "Ever Co. LTD",
+    "url": "https://github.com/ever-co/fire"
+  },
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "browser": "node scripts/playwright.ts install chromium-headless-shell",
+    "browser:libraries": "node scripts/playwright.ts install-deps chromium-headless-shell",
+    "test": "node scripts/playwright.ts test",
+    "pins": "node scripts/pins.ts",
+    "record": "node drift/record-sets.ts",
+    "drift": "node drift/gate.ts",
+    "test:drift": "node --test \"drift/*.test.ts\"",
+    "test:helpers": "node --test \"src/*.test.ts\"",
+    "test:nightly": "node --test \"nightly/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.19.5",
+    "typescript": "~7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

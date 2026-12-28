@@ -1,0 +1,71 @@
+event: hello
+data: {"api_version":"v1","heartbeat_s":15,"lifetime_s":900}
+
+id: 69
+event: status
+data: {"api_features":["active","alerts","attachment","benchmarks","brain","brain_select","calibration","capabilities","catalog","catalog_models","catalog_untested","events","health","kb","kb_candidates","kb_sync","keys","launch_tokens","machine","machine_class","metrics","models","openapi","profile_save","ready","residency","run_bench","run_tuning","runs","runs_write","service_logs","services","services_write","sessions","settings","settings_write","sharing","shutdown","sign_in","status","status_events","telemetry","telemetry_series","undo","update","usage","web","workloads"],"api_version":"v1","attachment":{"attached":false,"policy":{"licences":{"source":"settings","value":{"accept":false,"restrictions":[]}},"reboot":{"source":"settings","value":"ask"},"risky_steps":{"source":"settings","value":"ask"},"share_results":{"source":"settings","value":true},"updates":{"source":"settings","value":"ask"}}},"channel":"edge","commit":"135d3dcb2388","endpoint":{"base_url":"http://127.0.0.1:57092/v1","examples":[{"command":"'{\"model\":\"model.qwen3-6-35b-a3b\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}' | curl.exe http://127.0.0.1:57092/v1/chat/completions -H \"Authorization: Bearer <key>\" -H \"Content-Type: application/json\" --data-binary '@-'","model":"model.qwen3-6-35b-a3b","shell":"powershell"}],"models":[{"model":"model.qwen3-6-35b-a3b","resident":true,"service_id":"svc_01M8DGSVW4RFEAZ5NXZV3J1XDW","serving":true,"slot":"text"}]},"layout_version":1,"machine_id":"mch_01M8DGSQNM51C4BCQ8CYJHMZD7","profile":"debug","read_only":false,"schema_version":1,"scope":"user","server_id":"srv_01M8DGSQYTGKS93JC63A8NB0DQ","setup":{"offers":["plan","undo"],"run_id":"run_01M8DGSTMFZHMESV2B16S1RGW6","writer":"self"},"state":"ready","target":"x86_64-pc-windows-msvc","version":"0.2.0-dev"}
+
+id: 70
+event: services
+data: {"services":[{"confinement":{"network":"none","notes":["NOT_ASKED","LOOPBACK_UNPROVEN"],"writes":"none"},"definition":"llama-server","engine":"engine.llama-cpp","last_exit":{"at":"2026-11-27T03:29:31.760Z","by":"fire","code":3221225786,"fixes":[],"log":"services/svc_01M8DGSVW4RFEAZ5NXZV3J1XDW/logs/engine.log","phase":"stopping"},"load":{"available_after_bytes":13754511360,"available_before_bytes":13762875392,"before":{"at":"2026-11-27T03:29:32.882Z","cpu_busy_percent":10.852713178294573,"logical_processors":4,"memory_available_bytes":13765451776,"memory_total_bytes":34240770048,"window_ms":1005},"during":{"at":"2026-11-27T03:29:33.434Z","logical_processors":4,"memory_available_bytes":13754511360,"memory_total_bytes":34240770048,"window_ms":283},"load_ms":14,"process":{"at":"2026-11-27T03:29:33.428Z","cpu_ms":15,"private_bytes":856064,"resident_bytes":4046848,"resident_peak_bytes":4071424,"scope":"process","source":{"cpu_ms":"GetProcessTimes","private_bytes":"PrivateUsage","resident_bytes":"WorkingSetSize","resident_peak_bytes":"PeakWorkingSetSize"}},"proof_ms":1,"ready_at":"2026-11-27T03:29:33.161Z","service_id":"svc_01M8DGSVW4RFEAZ5NXZV3J1XDW","spawned":"2026-11-27T03:29:33.147Z"},"log":"services/svc_01M8DGSVW4RFEAZ5NXZV3J1XDW/logs/engine.log","model":"model.qwen3-6-35b-a3b","offers":["stop","restart"],"pid":15636,"port":57852,"restarts":0,"service_id":"svc_01M8DGSVW4RFEAZ5NXZV3J1XDW","since":"2026-11-27T03:29:33.434Z","slot":"text","state":"ready","upstream_auth":"bearer"}]}
+
+id: 71
+event: setup
+data: {"run_id":"run_01M8DGSTMFZHMESV2B16S1RGW6","offers":["plan","undo"],"writer":"self"}
+
+id: 72
+event: setup
+data: {"run_id":"run_01M8DGSTMFZHMESV2B16S1RGW6","offers":["plan","undo"],"writer":"self"}
+
+id: 73
+event: setup
+data: {"run_id":"run_01M8DGSTMFZHMESV2B16S1RGW6","offers":["plan","undo"],"writer":"self"}
+
+id: 74
+event: setup
+data: {"run_id":"run_01M8DGSTMFZHMESV2B16S1RGW6","offers":["plan","undo"],"writer":"self"}
+
+id: 75
+event: operation
+data: {"op_id":"op_01M8DGT8TBBE7Y80C61BK7KX3Y","kind":"update_check","state":"running","started":"2026-11-27T03:29:35.563Z"}
+
+id: 76
+event: setup
+data: {"run_id":"run_01M8DGSTMFZHMESV2B16S1RGW6","offers":[],"writer":"self"}
+
+id: 77
+event: operation
+data: {"op_id":"op_01M8DGT8TBBE7Y80C61BK7KX3Y","kind":"update_check","state":"failed","started":"2026-11-27T03:29:35.563Z","finished":"2026-11-27T03:29:36.007Z","error":{"code":"release_unavailable","exit_code":26,"message":"`edge` has no release yet","reason":"NO_RELEASE_ON_CHANNEL"}}
+
+id: 78
+event: setup
+data: {"run_id":"run_01M8DGSTMFZHMESV2B16S1RGW6","offers":["plan","undo"],"writer":"self"}
+
+id: 79
+event: setup
+data: {"run_id":"run_01M8DGSTMFZHMESV2B16S1RGW6","offers":["plan","undo"],"writer":"self"}
+
+id: 80
+event: setup
+data: {"run_id":"run_01M8DGSTMFZHMESV2B16S1RGW6","offers":["plan","undo"],"writer":"self"}
+
+id: 81
+event: operation
+data: {"op_id":"op_01M8DGT9PTHKCE9ZEDXZCF974D","kind":"share","state":"running","started":"2026-11-27T03:29:36.474Z"}
+
+id: 82
+event: operation
+data: {"op_id":"op_01M8DGT9PTHKCE9ZEDXZCF974D","kind":"share","state":"failed","started":"2026-11-27T03:29:36.474Z","finished":"2026-11-27T03:29:36.497Z","error":{"code":"sharing_unavailable","exit_code":27,"message":"sharing is not open yet: this build knows no ingest to send to, and the rows stay queued on this machine","reason":"INGEST_NOT_OPEN"}}
+
+id: 83
+event: setup
+data: {"run_id":"run_01M8DGSTMFZHMESV2B16S1RGW6","offers":[],"writer":"self"}
+
+id: 84
+event: setup
+data: {"run_id":"run_01M8DGSTMFZHMESV2B16S1RGW6","offers":["plan","undo"],"writer":"self"}
+
+id: 85
+event: status
+data: {"api_features":["active","alerts","attachment","benchmarks","brain","brain_select","calibration","capabilities","catalog","catalog_models","catalog_untested","events","health","kb","kb_candidates","kb_sync","keys","launch_tokens","machine","machine_class","metrics","models","openapi","profile_save","ready","residency","run_bench","run_tuning","runs","runs_write","service_logs","services","services_write","sessions","settings","settings_write","sharing","shutdown","sign_in","status","status_events","telemetry","telemetry_series","undo","update","usage","web","workloads"],"api_version":"v1","attachment":{"attached":false,"policy":{"licences":{"source":"settings","value":{"accept":false,"restrictions":[]}},"reboot":{"source":"settings","value":"ask"},"risky_steps":{"source":"settings","value":"ask"},"share_results":{"source":"settings","value":true},"updates":{"source":"settings","value":"ask"}}},"channel":"edge","commit":"135d3dcb2388","endpoint":{"base_url":"http://127.0.0.1:57092/v1","examples":[{"command":"'{\"model\":\"model.qwen3-6-35b-a3b\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}' | curl.exe http://127.0.0.1:57092/v1/chat/completions -H \"Authorization: Bearer <key>\" -H \"Content-Type: application/json\" --data-binary '@-'","model":"model.qwen3-6-35b-a3b","shell":"powershell"}],"models":[{"model":"model.qwen3-6-35b-a3b","resident":true,"service_id":"svc_01M8DGSVW4RFEAZ5NXZV3J1XDW","serving":true,"slot":"text"}]},"layout_version":1,"machine_id":"mch_01M8DGSQNM51C4BCQ8CYJHMZD7","operation":{"error":{"code":"sharing_unavailable","exit_code":27,"message":"sharing is not open yet: this build knows no ingest to send to, and the rows stay queued on this machine","reason":"INGEST_NOT_OPEN"},"finished":"2026-11-27T03:29:36.497Z","kind":"share","op_id":"op_01M8DGT9PTHKCE9ZEDXZCF974D","started":"2026-11-27T03:29:36.474Z","state":"failed"},"profile":"debug","read_only":false,"schema_version":1,"scope":"user","server_id":"srv_01M8DGSQYTGKS93JC63A8NB0DQ","setup":{"offers":["plan","undo"],"run_id":"run_01M8DGSTMFZHMESV2B16S1RGW6","writer":"self"},"state":"ready","target":"x86_64-pc-windows-msvc","version":"0.2.0-dev"}
+

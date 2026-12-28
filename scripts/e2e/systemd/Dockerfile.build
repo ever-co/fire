@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# The machine of `Dockerfile`, with what the M8 Linux demo's machine phases build Fire with (spec
+# F20, D-F20-51; `scripts/demo-m8-linux.sh`): a C compiler and linker for the crates that compile C,
+# Git for the commit a release names, and `ip` for the address the fake controller reaches Fire at.
+# The Rust toolchain is not installed here: `demo.sh` copies in the one the job already has, the
+# version `rust-toolchain.toml` names, so nothing is downloaded twice and nothing is left unpinned.
+#
+# Built by `scripts/e2e/systemd/demo.sh` from the image `run.sh` builds (`fire-e2e-systemd`).
+ARG BASE=fire-e2e-systemd
+FROM ${BASE}
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      build-essential pkg-config git iproute2 curl \
+ && rm -rf /var/lib/apt/lists/*

@@ -1,0 +1,37 @@
+{
+  "name": "ever-fire-web",
+  "version": "0.1.0",
+  "description": "Ever Fire™ — the setup view: a read-only page over the local API of the machine Fire runs on",
+  "author": {
+    "name": "Ever Co. LTD",
+    "url": "https://github.com/ever-co/fire"
+  },
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "generate": "node scripts/generate-api.ts",
+    "record": "node scripts/record-fixtures.ts",
+    "embed": "node scripts/embed.ts"
+  },
+  "dependencies": {
+    "solid-js": "^1.9.21"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "ajv": "^8.21.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.6",
+    "vite-plugin-solid": "^2.11.17",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OwnershipRecord",
+  "description": "One line of the ownership manifest.",
+  "type": "object",
+  "properties": {
+    "at": {
+      "description": "When the line was written.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "change": {
+      "description": "What happened to it.",
+      "$ref": "#/$defs/OwnershipChange"
+    },
+    "detail": {
+      "description": "Anything else uninstall needs to know.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "kind": {
+      "description": "What kind of thing it is.",
+      "$ref": "#/$defs/OwnedKind"
+    },
+    "run_id": {
+      "description": "The run that made the change; absent for what initialisation itself creates.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RunId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "target": {
+      "description": "Which one: a path (relative to the state root when inside it), a service id, a setting\nkey, a package name.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "at",
+    "kind",
+    "target",
+    "change"
+  ],
+  "$defs": {
+    "OwnedKind": {
+      "description": "What kind of thing Fire owns.",
+      "oneOf": [
+        {
+          "description": "A file.",
+          "type": "string",
+          "const": "file"
+        },
+        {
+          "description": "A folder.",
+          "type": "string",
+          "const": "dir"
+        },
+        {
+          "description": "A registered service.",
+          "type": "string",
+          "const": "service"
+        },
+        {
+          "description": "An operating-system setting.",
+          "type": "string",
+          "const": "setting"
+        },
+        {
+          "description": "A system package.",
+          "type": "string",
+          "const": "package"
+        },
+        {
+          "description": "A link Fire made under its root to a file it did not make (spec F04, D-F04-85).",
+          "type": "string",
+          "const": "link"
+        },
+        {
+          "description": "The one-shot resume of a run that waits for a restart (spec F04, D-F04-84).",
+          "type": "string",
+          "const": "hook"
+        },
+        {
+          "description": "A container image in a container runtime's store (spec F04, D-F04-87).",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "A container a step kept (spec F04, D-F04-87).",
+          "type": "string",
+          "const": "container"
+        }
+      ]
+    },
+    "OwnershipChange": {
+      "description": "What happened to an owned thing.",
+      "oneOf": [
+        {
+          "description": "Fire created it.",
+          "type": "string",
+          "const": "created"
+        },
+        {
+          "description": "It existed and Fire changed it.",
+          "type": "string",
+          "const": "changed"
+        },
+        {
+          "description": "Fire removed it, or put it back; it is no longer owned.",
+          "type": "string",
+          "const": "removed"
+        }
+      ]
+    },
+    "RunId": {
+      "type": "string",
+      "pattern": "^run_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

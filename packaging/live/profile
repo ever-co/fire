@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+# Only a physical login on vt1 runs the appliance.
+if [ "$(tty)" = /dev/tty1 ]; then
+    export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=Fire
+    export GDK_BACKEND=wayland MOZ_ENABLE_WAYLAND=1
+    export FIRE_LIVE_ROOT=/usr/lib/ever-fire-live
+    export FIRE_LIVE_EXTRAS=/run/fire-extras/blobs
+    export FIRE_STATE_DIR=/run/fire-state
+    export TMPDIR="${HOME:?}/tmp"
+    export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+    umask 077
+    mkdir -p "$TMPDIR"
+    if [ ! -f /run/fire-ready ]; then
+        echo 'Fire could not verify this USB. Shut down and check the drive.'
+        exec sleep infinity
+    fi
+    exec dbus-run-session -- cage -- "$FIRE_LIVE_ROOT/session"
+fi
+exit 1

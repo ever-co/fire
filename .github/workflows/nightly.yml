@@ -1,0 +1,198 @@
+name: nightly
+
+# Tier 2 of the end-to-end suite (spec F20, §9): what is too long for every change, on the newest
+# `develop`. It runs on the project's own runners, once a night on a schedule and by hand; never by a
+# pull request.
+#
+# Three jobs, each building Fire in release, which is why they are here and not in `ci.yml`:
+# tier 1's budget is used up (D-F20-53, §9.11). Fire under a real service manager (D-F20-51;
+# E2E-7); the M8 Linux demo's machine phases across a restart of the machine (E2E-8); and real
+# engines on the processor over the knowledge base's test build (D-F20-52, D-F20-55; E2E-9).
+on:
+  schedule:
+    - cron: "37 1 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Node, as `ci.yml` pins it (scripts/ci/node-and-pnpm.sh): by version AND SHA-256 (D-F17-5), the
+  # same three values, so the repository has one Node; a bump changes both files.
+  NODE_VERSION: "26.12.1"
+  NODE_SHA256: 6170b2d474e1c626f43cff3adc118df9fe3b573258a4fc3d850c8dbc6b079bbd
+  COREPACK_VERSION: "0.36.0"
+
+jobs:
+  # A container whose first process is systemd, on the runner's own container daemon — which
+  # allows it (spec F20, §9.11) — with a boot identity of its own, so that a restart of the
+  # container is a new boot to Fire as a machine's restart is (`scripts/e2e/systemd/`).
+  # Not named `services`: the self-hosted runner reads a job of that name as the job's service
+  # containers and tries to start each of its keys as one.
+  service-manager:
+    runs-on: ${{ vars.RUNNER_LINUX_X64_8 || vars.RUNNER_LINUX_X64_4 || 'ubuntu-latest' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The release base plus the commit count needs full history.
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10
+        with:
+          toolchain: "1.99"
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          key: nightly
+
+      - name: three releases of this commit — A, the one installed; B, newer; R, which cannot serve
+        # Built for the runner's own target: nothing here is shipped, and the container is the
+        # distribution the runner's programs run on. R is a program of its own version behind a
+        # wrapper that refuses `serve`: it passes an update's preflight, which runs the staged
+        # program and holds it to its version, and the service it is swapped into cannot start.
+        # B and R are signed with a key made here; A is installed unsigned, as a development
+        # build is.
+        run: |
+          set -euo pipefail
+          work="${RUNNER_TEMP:-/tmp}/fire-nightly"
+          rm -rf "$work"
+          mkdir -p "$work"
+          echo "FIRE_NIGHTLY_WORK=$work" >> "$GITHUB_ENV"
+          target="$(rustc -vV | sed -n 's/^host: //p')"
+          echo "$target" > "$work/target"
+          sequence="$(bash .github/release-number.sh)"
+          commit="$(git rev-parse HEAD)"
+
+          # <name> <sequence>: the two programs built as that release, and its document.
+          release() {
+            local name="$1" at="$2" version
+            version="$(cargo xtask version --channel edge --sequence "$at")"
+            FIRE_BUILD_VERSION="$version" cargo build --release --locked -p fire-cli -p fire-helper
+            mkdir -p "$work/$name"
+            cp target/release/fire "$work/$name/fire-$target"
+            cp target/release/fire-helper "$work/$name/fire-helper-$target"
+            echo "$version" > "$work/$name.version"
+            echo "$name is $version"
+          }
+          document() {
+            cargo xtask release-manifest --dist "$work/$1" --channel edge --commit "$commit" \
+              --sequence "$2" --version "$(cat "$work/$1.version")"
+          }
+
+          release R $((sequence + 2))
+          mkdir -p "$work/R-real"
+          mv "$work/R/fire-$target" "$work/R-real/fire"
+          printf '%s\n' '#!/bin/sh' \
+            '# Release R of the nightly: its own program for everything but serving.' \
+            'case "${1:-}" in serve) echo "R does not serve" >&2; exit 3 ;; esac' \
+            'exec /e2e/R-real/fire "$@"' > "$work/R/fire-$target"
+          chmod 0755 "$work/R/fire-$target"
+          document R $((sequence + 2))
+
+          release B $((sequence + 1))
+          document B $((sequence + 1))
+
+          release A "$sequence"
+          document A "$sequence"
+
+          cargo xtask keygen --role dev --name nightly --out "$work/keys" --seed-file "$work/seed"
+          for signed in B R; do
+            FIRE_NIGHTLY_KEY="$(cat "$work/seed")" cargo xtask sign --document "$work/$signed/release.json" \
+              --sign-key-env FIRE_NIGHTLY_KEY
+          done
+          rm -f "$work/seed"
+
+          # A's package, as install.sh takes it: the per-user scenario installs from it.
+          mtime="$(git log -1 --format=%ct)"
+          cargo xtask package --dist "$work/A" --target "$target" --mtime "$mtime" --version "$(cat "$work/A.version")"
+          mkdir -p "$work/unpacked"
+          tar -xzf "$work"/A/packages/ever-fire-*-"$target".tar.gz -C "$work/unpacked"
+          mv "$(find "$work/unpacked" -mindepth 1 -maxdepth 1 -type d | head -n 1)" "$work/package"
+          ls -l "$work" "$work/package"
+
+      - name: Fire under a real service manager — the system service, a restart, an update committed and one rolled back, a person's own service
+        run: scripts/e2e/systemd/run.sh "$FIRE_NIGHTLY_WORK"
+
+  # The M8 exit demo on Linux (spec F19, D-F19-60) as a machine runs it: `before-reboot` and
+  # `after-reboot` of `scripts/demo-m8-linux.sh`, in a container whose first process is systemd,
+  # the container stopped by the demo's own `systemctl reboot` and started again as the machine's
+  # next boot (spec F20, D-F20-51; E2E-8). The demo builds two releases and the fake controller
+  # inside the container, from the checkout and the toolchain `scripts/e2e/systemd/demo.sh` copies in.
+  demo:
+    runs-on: ${{ vars.RUNNER_LINUX_X64_8 || vars.RUNNER_LINUX_X64_4 || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A release names its commit (D-F17-23): the history goes into the container with the tree.
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10
+        with:
+          toolchain: "1.99"
+      - name: the M8 Linux demo — before the restart, the machine restarted, after the restart
+        run: scripts/e2e/systemd/demo.sh
+
+  # Real engines on the processor (spec F20, D-F20-52, D-F20-55; E2E-9): over a test build of the
+  # knowledge base's `develop` (its spec K16), a setup of the three slots the test catalogue serves
+  # on Linux — text, embeddings, speech to text — carried out to DONE, each slot asked once through
+  # the endpoint, the run's logs printed for the knowledge base (`KB-RUN-LOG`, its R-K16-4), and
+  # everything undone (`apps/e2e/nightly/real-engines.ts`).
+  engines:
+    runs-on: ${{ vars.RUNNER_LINUX_X64_8 || vars.RUNNER_LINUX_X64_4 || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    env:
+      # Our own package cache where the build has one, the public registry where it has not.
+      npm_config_registry: ${{ vars.VERDACCIO_REGISTRY || 'https://registry.npmjs.org/' }}
+      COREPACK_NPM_REGISTRY: ${{ vars.VERDACCIO_REGISTRY || 'https://registry.npmjs.org/' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: the knowledge base's token
+        env:
+          FIRE_KB_READ_TOKEN: ${{ secrets.FIRE_KB_READ_TOKEN }}
+        run: |
+          if [ -z "${FIRE_KB_READ_TOKEN}" ]; then
+            echo "::warning::FIRE_KB_READ_TOKEN is not set: ever-co/fire-kb is read with the job's own token"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ever-co/fire-kb
+          ref: develop
+          path: fire-kb
+          token: ${{ secrets.FIRE_KB_READ_TOKEN || github.token }}
+          # The release number includes the commit count (the knowledge base's D-K01): the whole history.
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10
+        with:
+          toolchain: "1.99"
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          key: nightly-engines
+          workspaces: |
+            . -> target
+            fire-kb/tools -> target
+
+      - name: fire, and the knowledge base's tool
+        run: |
+          set -euo pipefail
+          cargo build --release --locked -p fire-cli
+          cargo build --release --locked --manifest-path fire-kb/tools/Cargo.toml --bin kb
+      - name: the system's libraries the speech engine's Linux build loads (K16, D-K16-15)
+        run: |
+          set -euo pipefail
+          as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
+          as_root apt-get update
+          as_root apt-get install -y --no-install-recommends libstdc++6 libgomp1
+      - name: Node, pinned by version and SHA-256
+        run: scripts/ci/node-and-pnpm.sh
+      - name: the run logs' own tests
+        working-directory: apps/e2e
+        run: node --test "nightly/*.test.ts"
+      - name: real engines — plan, setup to DONE, each slot asked, the run's logs, undo
+        working-directory: apps/e2e
+        run: >-
+          node nightly/real-engines.ts --fire ../../target/release/fire --kb ../../fire-kb
+          --kb-tool ../../fire-kb/tools/target/release/kb --work "${RUNNER_TEMP:-/tmp}/fire-engines"

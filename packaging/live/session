@@ -1,0 +1,28 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+set -eu
+# Keep an expired/untrusted bundle out of the planner and make the cause visible.
+initialize() {
+    fire state init --json >/dev/null || return 1
+    "$FIRE_LIVE_ROOT/updates.py" boot --root "$FIRE_LIVE_ROOT" --state "$FIRE_STATE_DIR" || return 1
+    if [ ! -f "$FIRE_STATE_DIR/.first-session" ]; then
+        fire brain set local --json >/dev/null || return 1
+        touch "$FIRE_STATE_DIR/.first-session"
+    fi
+}
+until initialize; do
+    choice=$(zenity --list --title='Fire Live recovery' \
+        --text='Fire could not verify a current knowledge base. Check the clock, network and image version.' \
+        --column=Action 'Retry verification' 'Connect to a network' 'Configure signed updates' 'Shut down') || choice=
+    case "$choice" in
+        'Connect to a network') "$FIRE_LIVE_ROOT/controls" network || : ;;
+        'Configure signed updates') "$FIRE_LIVE_ROOT/updates.py" configure || : ;;
+        'Shut down') "$FIRE_LIVE_ROOT/controls" power || : ;;
+    esac
+done
+while true; do
+    if ! ever-fire-desktop --live; then
+        zenity --question --text='The Fire window stopped. Try again?' --ok-label='Restart Fire' --cancel-label='Power options' || "$FIRE_LIVE_ROOT/controls" power || :
+    fi
+    sleep 1
+done

@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SharingStatus",
+  "description": "`GET /fire/v1/sharing` and `fire share status` (D-F18-16).",
+  "type": "object",
+  "properties": {
+    "decided_by": {
+      "description": "Who decided it last. Absent: nobody yet.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DecidedBy"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "endpoint": {
+      "description": "Where rows are sent. Absent: this build knows no ingest that is open yet (D-F18-21).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "last_exchange": {
+      "description": "The last exchange. Absent: none yet.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LastExchange"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "last_failure": {
+      "description": "Why the last attempt failed. Absent: it did not.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SendFailure"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "managed": {
+      "description": "The attachment to a controller states the switch (spec F19, D-F19-19): it is the\ncontroller's, and a person's `on` or `off` is refused with `SETTING_MANAGED`. Absent: the\nperson's.",
+      "type": "boolean"
+    },
+    "next_attempt": {
+      "description": "The earliest the server's sender tries again. Absent: no attempt is due.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "offers": {
+      "description": "What a person may do now.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SharingOffer"
+      }
+    },
+    "on_since": {
+      "description": "When it was last turned on. Absent: it was left at its default.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "queued": {
+      "description": "Records the next send would post.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "results": {
+      "description": "Whether anonymous hardware and benchmark results are shared.",
+      "type": "boolean"
+    },
+    "shown_at": {
+      "description": "When the switch was shown to a person or decided by a flag or a controller. Absent:\nnever — and then nothing is sent, whatever `results` says.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "what": {
+      "description": "What is shared, in one sentence.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "results",
+    "queued",
+    "what",
+    "offers"
+  ],
+  "$defs": {
+    "DecidedBy": {
+      "description": "Who last decided the sharing switch (D-F18-10).",
+      "oneOf": [
+        {
+          "description": "A person, on setup's welcome or the dashboard.",
+          "type": "string",
+          "const": "setup"
+        },
+        {
+          "description": "A person, with `fire share on|off`.",
+          "type": "string",
+          "const": "cli"
+        },
+        {
+          "description": "A headless install's `--share-results on|off`.",
+          "type": "string",
+          "const": "flag"
+        },
+        {
+          "description": "The controller the node is attached to (F19).",
+          "type": "string",
+          "const": "controller"
+        }
+      ]
+    },
+    "LastExchange": {
+      "description": "The last exchange with the ingest, in short.",
+      "type": "object",
+      "properties": {
+        "accepted": {
+          "description": "Rows accepted.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "at": {
+          "description": "When it ended.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "receipt_id": {
+          "description": "The receipt.",
+          "type": "string"
+        },
+        "rejected": {
+          "description": "Rows refused, the whole envelope's included.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "status": {
+          "description": "The HTTP status.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "receipt_id",
+        "at",
+        "status",
+        "accepted",
+        "rejected"
+      ]
+    },
+    "SendFailure": {
+      "description": "Why an exchange with the ingest did not happen or did not end (D-F18-22): exit 27,\n`sharing_unavailable`. The rows stay queued.",
+      "oneOf": [
+        {
+          "description": "The ingest could not be reached.",
+          "type": "string",
+          "const": "OFFLINE"
+        },
+        {
+          "description": "It did not answer in time.",
+          "type": "string",
+          "const": "TIMEOUT"
+        },
+        {
+          "description": "It answered with a status this build does not expect.",
+          "type": "string",
+          "const": "HTTP_STATUS"
+        },
+        {
+          "description": "The address is not HTTPS, and not a loopback address in a development build.",
+          "type": "string",
+          "const": "CONNECTION_NOT_SECURED"
+        },
+        {
+          "description": "It answered `429`.",
+          "type": "string",
+          "const": "INGEST_RATE_LIMITED"
+        },
+        {
+          "description": "It answered `503`.",
+          "type": "string",
+          "const": "INGEST_UNAVAILABLE"
+        },
+        {
+          "description": "This build knows no ingest that is open yet (D-F18-21).",
+          "type": "string",
+          "const": "INGEST_NOT_OPEN"
+        }
+      ]
+    },
+    "SharingOffer": {
+      "description": "What a person may do with the switch now (`AR-F12-F14-12`).",
+      "oneOf": [
+        {
+          "description": "Turn it on (or confirm the default, when it was never shown).",
+          "type": "string",
+          "const": "on"
+        },
+        {
+          "description": "Turn it off.",
+          "type": "string",
+          "const": "off"
+        },
+        {
+          "description": "Send what is queued now.",
+          "type": "string",
+          "const": "send"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

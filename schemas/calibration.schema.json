@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Calibration",
+  "description": "The calibration of one machine.",
+  "type": "object",
+  "properties": {
+    "buffers": {
+      "description": "Buffers, one entry per engine and backend.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/BufferCalibration"
+      }
+    },
+    "fingerprint": {
+      "description": "The machine it is of: its profile's `profile_hash`. A calibration is read only for the\nmachine it is of.",
+      "type": "string"
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "speeds": {
+      "description": "Speeds, one entry per engine, backend and set of devices.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SpeedCalibration"
+      }
+    },
+    "updated": {
+      "description": "When it was last changed.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "working_sets": {
+      "description": "Working sets, one entry per engine, backend and model (spec F06, D-F06-72). Empty: none\nwas observed, and the document is written as it was before there could be.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/WorkingSetCalibration"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "fingerprint",
+    "updated"
+  ],
+  "$defs": {
+    "Backend": {
+      "description": "A way of running a model on a device, as the knowledge base names them.",
+      "oneOf": [
+        {
+          "description": "The processor.",
+          "type": "string",
+          "const": "cpu"
+        },
+        {
+          "description": "One vendor's compute toolkit, major 12.",
+          "type": "string",
+          "const": "cuda12"
+        },
+        {
+          "description": "The same toolkit, major 13.",
+          "type": "string",
+          "const": "cuda13"
+        },
+        {
+          "description": "That toolkit as one engine bundles it.",
+          "type": "string",
+          "const": "ollama-cuda"
+        },
+        {
+          "description": "Another vendor's compute stack.",
+          "type": "string",
+          "const": "rocm"
+        },
+        {
+          "description": "The cross-vendor graphics and compute interface.",
+          "type": "string",
+          "const": "vulkan"
+        },
+        {
+          "description": "A cross-vendor compute language.",
+          "type": "string",
+          "const": "sycl"
+        },
+        {
+          "description": "One vendor's graphics and compute interface for its own machines.",
+          "type": "string",
+          "const": "metal"
+        },
+        {
+          "description": "The compute layer of one operating system's graphics interface.",
+          "type": "string",
+          "const": "directml"
+        },
+        {
+          "description": "One vendor's inference toolkit.",
+          "type": "string",
+          "const": "openvino"
+        }
+      ]
+    },
+    "BufferCalibration": {
+      "description": "What an engine was seen to hold beyond what a plan states of it, for one engine and backend.",
+      "type": "object",
+      "properties": {
+        "backend": {
+          "description": "The backend. Absent: the candidate stated none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Backend"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bytes": {
+          "description": "What replaces the proposal terms of the engine's buffers, in bytes: the largest of the\nobservations, because what was needed once is needed.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "engine": {
+          "description": "The engine.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "observations": {
+          "description": "Every observation, oldest first. At least one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BufferObservation"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "bytes",
+        "observations"
+      ]
+    },
+    "BufferObservation": {
+      "description": "One load's observed buffers, or working set.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "The engine's private memory less everything its plan states other than the proposal\nterms, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "record_id": {
+          "description": "The record of `bench/results.jsonl` the load was measured with.",
+          "type": "string"
+        },
+        "source": {
+          "description": "The system counter the private memory was read from.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "bytes",
+        "source"
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "SpeedCalibration": {
+      "description": "What generation speed was measured, against what the prior gave, for one engine on one set\nof devices.",
+      "type": "object",
+      "properties": {
+        "backend": {
+          "description": "The backend. Absent: the candidate stated none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Backend"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "devices": {
+          "description": "The devices that held the weights, in the plan's order.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "engine": {
+          "description": "The engine.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "metric": {
+          "description": "The test kind the ratio is of (spec F06, D-F06-72). Absent: `tg`, as every entry\nwritten before there could be another. The ratio is always of a speed in the better\ndirection: measured over estimated where more is better, estimated over measured where\nless is.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TestKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observations": {
+          "description": "Every observation the ratio rests on, oldest first. At least one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpeedObservation"
+          }
+        },
+        "ratio": {
+          "description": "What an estimate on these devices is multiplied by: the middle value of the\nobservations' ratios of measured to prior.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "devices",
+        "ratio",
+        "observations"
+      ]
+    },
+    "SpeedObservation": {
+      "description": "One benchmark's generation speed against the prior's.",
+      "type": "object",
+      "properties": {
+        "measured_tps": {
+          "description": "Measured, in tokens per second: the engine's count over the time Fire measured.",
+          "type": "number",
+          "format": "double"
+        },
+        "prior_tps": {
+          "description": "What the prior gave for the same model at the time, before any calibration, in tokens\nper second: the middle of its range.",
+          "type": "number",
+          "format": "double"
+        },
+        "record_id": {
+          "description": "The record of `bench/results.jsonl` it was measured in.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "measured_tps",
+        "prior_tps"
+      ]
+    },
+    "TestKind": {
+      "description": "What a test of a benchmark measures.",
+      "oneOf": [
+        {
+          "description": "Prompt processing, in tokens per second.",
+          "type": "string",
+          "const": "pp"
+        },
+        {
+          "description": "Generation, in tokens per second.",
+          "type": "string",
+          "const": "tg"
+        },
+        {
+          "description": "The time to the first token of an answer, in milliseconds.",
+          "type": "string",
+          "const": "ttft"
+        },
+        {
+          "description": "From starting the engine to its being ready, in milliseconds.",
+          "type": "string",
+          "const": "load"
+        },
+        {
+          "description": "Speech recognition, as a real-time factor.",
+          "type": "string",
+          "const": "asr_rtf"
+        },
+        {
+          "description": "Speech synthesis, as a real-time factor.",
+          "type": "string",
+          "const": "tts_rtf"
+        },
+        {
+          "description": "Speech synthesis, the time to the first audio in milliseconds.",
+          "type": "string",
+          "const": "tts_ttfa_ms"
+        },
+        {
+          "description": "An image, in seconds.",
+          "type": "string",
+          "const": "img_s"
+        },
+        {
+          "description": "A video, in seconds.",
+          "type": "string",
+          "const": "vid_s"
+        },
+        {
+          "description": "Embeddings, in tokens per second.",
+          "type": "string",
+          "const": "emb_tps"
+        },
+        {
+          "description": "Generation with several streams at once, in tokens per second over all of them (the\nknowledge base's R-F06-8; spec F06, D-F06-112).",
+          "type": "string",
+          "const": "tg_streams"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "WorkingSetCalibration": {
+      "description": "What a model was seen to hold beyond its weights, its engine's buffers and the working-set\nterms the knowledge base publishes, for one engine, backend and model (spec F06,\nD-F06-72): the figure that replaces the proposal terms of the model's working set.",
+      "type": "object",
+      "properties": {
+        "backend": {
+          "description": "The backend. Absent: the candidate stated none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Backend"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bytes": {
+          "description": "What replaces the proposal terms, in bytes: the largest of the observations.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "engine": {
+          "description": "The engine.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "model": {
+          "description": "The model.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "observations": {
+          "description": "Every observation, oldest first. At least one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BufferObservation"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "model",
+        "bytes",
+        "observations"
+      ]
+    }
+  }
+}

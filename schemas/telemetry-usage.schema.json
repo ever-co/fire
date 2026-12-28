@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UsageDocument",
+  "description": "`GET /fire/v1/usage` (D-F18-23).",
+  "type": "object",
+  "properties": {
+    "days": {
+      "description": "Each day and model, in date order, then the order of `active.json`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/UsageDay"
+      }
+    },
+    "kept_days": {
+      "description": "How many days of minutes are kept (`telemetry.minutes_days`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "days",
+    "kept_days"
+  ],
+  "$defs": {
+    "QuantileSource": {
+      "description": "Where a quantile was read from.",
+      "oneOf": [
+        {
+          "description": "From fixed buckets: the bound of the bucket the quantile falls in.",
+          "type": "string",
+          "const": "buckets"
+        }
+      ]
+    },
+    "Quantiles": {
+      "description": "A quantile pair read from buckets: the bucket's upper bound where the count is reached.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "Always `buckets`: read from D-F18-3's buckets, so each is a bucket's bound.",
+          "$ref": "#/$defs/QuantileSource"
+        },
+        "p50": {
+          "description": "The median.",
+          "type": "number",
+          "format": "double"
+        },
+        "p95": {
+          "description": "The 95th percentile. Absent: not stated for this figure.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "p50",
+        "from"
+      ]
+    },
+    "UsageDay": {
+      "description": "One model on one UTC day (D-F18-23, `AR-F18-F14-2`).",
+      "type": "object",
+      "properties": {
+        "completion_tokens": {
+          "description": "The completion tokens engines stated. Absent: none stated a count.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "date": {
+          "description": "The UTC day, `yyyy-mm-dd`.",
+          "type": "string"
+        },
+        "errors": {
+          "description": "Requests answered `4xx`, `5xx` or with an engine's error.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "model": {
+          "description": "The id the model is served under.",
+          "type": "string"
+        },
+        "prompt_tokens": {
+          "description": "The prompt tokens engines stated. Absent: none stated a count.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "requests": {
+          "description": "Requests, of every class.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "tg_tps": {
+          "description": "Generation speed, in tokens per second. Absent: no answer gave one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quantiles"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ttft_ms": {
+          "description": "The engine's time to its first byte, in milliseconds. Absent: no request reached one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quantiles"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "model",
+        "requests",
+        "errors"
+      ]
+    }
+  }
+}

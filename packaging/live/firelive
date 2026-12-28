@@ -1,0 +1,35 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Sourced by Debian initramfs-tools after device discovery. Keep the lower mount
+# and volatile overlay backing under /run so they survive the switch to systemd.
+mountroot() {
+    modprobe squashfs
+    modprobe overlay
+    number=
+    for item in $(cat /proc/cmdline); do
+        case "$item" in
+            fire.bytes=*) number=${item#*=} ;;
+            fire.sha256=*) expected=${item#*=} ;;
+        esac
+    done
+    case "$number" in ''|*[!0-9]*) panic "Missing Fire image length";; esac
+    id=${ROOT#PARTUUID=}
+    tries=60
+    while [ ! -b "/dev/disk/by-partuuid/$id" ]; do
+        [ "$tries" -gt 0 ] || panic "Fire USB not found"
+        tries=$((tries - 1))
+        sleep 1
+    done
+    udevadm settle --timeout=15 || panic "USB discovery timed out"
+    dev=$(readlink -f "/dev/disk/by-partuuid/$id")
+    echo "Fire Live: checking the read-only system on $dev"
+    actual=$(head -c "$number" "$dev" | sha256sum)
+    [ "${actual%% *}" = "$expected" ] || panic "Fire system checksum mismatch"
+    mkdir /run/fire-base /run/fire-ram
+    mount -t squashfs -o ro "$dev" /run/fire-base || panic "Cannot mount Fire system"
+    mount -t tmpfs -o mode=0700,size=65% tmpfs /run/fire-ram || panic "No RAM overlay"
+    mkdir /run/fire-ram/upper /run/fire-ram/work
+    mount -t overlay -o lowerdir=/run/fire-base,upperdir=/run/fire-ram/upper,workdir=/run/fire-ram/work overlay "$rootmnt" || panic "Cannot mount Fire overlay"
+    printf '%s\n' "$dev" > /run/fire-boot-device
+    echo "Fire Live: system verified"
+}

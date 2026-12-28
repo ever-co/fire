@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SharePreview",
+  "description": "`GET /fire/v1/sharing/preview` and `fire share preview` (D-F18-14).",
+  "type": "object",
+  "properties": {
+    "envelopes": {
+      "description": "The envelopes the next send would post, in the order it would post them.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PreviewEnvelope"
+      }
+    },
+    "not_shared": {
+      "description": "The records that will not be sent, newest first.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/NotSharedRecord"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "envelopes",
+    "not_shared"
+  ],
+  "$defs": {
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    },
+    "NotShared": {
+      "description": "Why a record of `bench/results.jsonl` is not shared (D-F18-11, D-F18-12).",
+      "oneOf": [
+        {
+          "description": "The record states no row.",
+          "type": "string",
+          "const": "NO_ROW"
+        },
+        {
+          "description": "The profile's requirement of the machine did not hold, or could not be judged.",
+          "type": "string",
+          "const": "REQUIREMENT_NOT_HELD"
+        },
+        {
+          "description": "Measured on battery.",
+          "type": "string",
+          "const": "ON_BATTERY"
+        },
+        {
+          "description": "Measured while the processor was slowed for heat.",
+          "type": "string",
+          "const": "THROTTLED"
+        },
+        {
+          "description": "The record does not state the knowledge-base release it was made under (a record\nwritten before M7).",
+          "type": "string",
+          "const": "RELEASE_NOT_STATED"
+        },
+        {
+          "description": "The model's file is not a pin of that release with that digest.",
+          "type": "string",
+          "const": "MODEL_NOT_PINNED"
+        },
+        {
+          "description": "The engine or its build is not in that release.",
+          "type": "string",
+          "const": "ENGINE_NOT_IN_RELEASE"
+        },
+        {
+          "description": "The engine drafted tokens while it was measured, and the row of the knowledge base has no\nplace to say so yet: it would be read as one measured without (D-F18-55).",
+          "type": "string",
+          "const": "DRAFTING_NOT_IN_ROW"
+        },
+        {
+          "description": "That release was accepted at development trust.",
+          "type": "string",
+          "const": "DEVELOPMENT_TRUST"
+        },
+        {
+          "description": "Recorded before the switch was shown to a person, or before it was last turned on.",
+          "type": "string",
+          "const": "BEFORE_CONSENT"
+        },
+        {
+          "description": "The switch is off.",
+          "type": "string",
+          "const": "SWITCH_OFF"
+        },
+        {
+          "description": "More than 30 days old.",
+          "type": "string",
+          "const": "TOO_OLD"
+        },
+        {
+          "description": "The ingest refused it for good before.",
+          "type": "string",
+          "const": "REJECTED_BY_INGEST"
+        },
+        {
+          "description": "The ingest accepted it before.",
+          "type": "string",
+          "const": "ALREADY_SHARED"
+        },
+        {
+          "description": "A text field would not pass the row's schema: refused, never trimmed (D-F18-12 step 5).",
+          "type": "string",
+          "const": "FIELD_REFUSED"
+        }
+      ]
+    },
+    "NotSharedRecord": {
+      "description": "One record that will not be sent, and why.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When it was recorded.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "code": {
+          "description": "Why it is not sent.",
+          "$ref": "#/$defs/NotShared"
+        },
+        "record_id": {
+          "description": "The record.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "at",
+        "code"
+      ]
+    },
+    "PreviewEnvelope": {
+      "description": "One envelope the next send would post, as the exact bytes (D-F18-14).",
+      "type": "object",
+      "properties": {
+        "body": {
+          "description": "The body, as the string that would be sent.",
+          "type": "string"
+        },
+        "body_sha256": {
+          "description": "The SHA-256 of `body`'s bytes, lower-case hexadecimal.",
+          "type": "string"
+        },
+        "dropped_flags": {
+          "description": "Engine flags the scrub dropped, as `<record id>: <flag>`. Empty: none.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "kb": {
+          "description": "The release its rows were measured under.",
+          "$ref": "#/$defs/ShareKb"
+        },
+        "records": {
+          "description": "The records it carries, in row order.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kb",
+        "body",
+        "body_sha256",
+        "records"
+      ]
+    },
+    "ShareKb": {
+      "description": "The knowledge-base release a set of rows was measured under (D-F18-13).",
+      "type": "object",
+      "properties": {
+        "channel": {
+          "description": "The release's channel.",
+          "$ref": "#/$defs/Channel"
+        },
+        "release": {
+          "description": "The release number.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "release"
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LoadSample",
+  "description": "What the machine was doing over a stated window.\n\nThere is no field that says \"busy\": whether twenty per cent is busy is a threshold, and\nthresholds are knowledge-base data. These are the `load.*` facts a benchmark profile's\n`require` reads.",
+  "type": "object",
+  "properties": {
+    "at": {
+      "description": "When the window ended.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "cpu_busy_percent": {
+      "description": "The share of all logical processors' time that was not idle, by every program on the\nmachine, the engine included: per cent, 0 to 100. Absent: the counter could not be\nread, or the window was too short to mean anything.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "cpu_other_percent": {
+      "description": "The same, less the share the named instance's own processes used in that window: per\ncent, 0 to 100, never below nought. Absent: no instance was named, its processor time\ncould not be read, or `cpu_busy_percent` is absent.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "logical_processors": {
+      "description": "How many logical processors the percentages are of.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "memory_available_bytes": {
+      "description": "What the system says a new program could take without pushing others out, in bytes: the\nprobe's own reading. Absent: the system did not give it.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "memory_total_bytes": {
+      "description": "System memory installed, in bytes: the probe's own reading. Absent: the system did not\ngive it.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "window_ms": {
+      "description": "The length of time the sample covers, in milliseconds.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "at",
+    "window_ms",
+    "logical_processors"
+  ],
+  "$defs": {
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

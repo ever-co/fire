@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FoundFiles",
+  "description": "`store/found.json`: what was read of the files found on this machine in another program's\nstore or a model hub's cache (spec F05, D-F05-46). Written only by a run that holds the lock;\nread by anyone, and believed for a file only while that file is still what was read.",
+  "type": "object",
+  "properties": {
+    "files": {
+      "description": "Every file read, in the order of their paths.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FoundRecord"
+      }
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "FoundRecord": {
+      "description": "One found file that was read whole (spec F05, D-F05-46).",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "Its size, in bytes, when it was read.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "digest_named": {
+          "description": "Whether that store names its files by their digest, so that it never rewrites one in\nplace.",
+          "type": "boolean"
+        },
+        "identity": {
+          "description": "Which file it was: `unix:<device>:<file number>`, or on Windows `windows:<created>`,\nthe nanoseconds since 1970 at which the file was made.",
+          "type": "string"
+        },
+        "modified_ns": {
+          "description": "When it was last changed, when it was read: nanoseconds since 1970 began, UTC.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "path": {
+          "description": "Where it is, as the probe shows it: `~`-relative where it is under the home folder.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "The SHA-256 of its bytes as they were read.",
+          "$ref": "#/$defs/Sha256Hex"
+        },
+        "store": {
+          "description": "The store the scan found it in, by the knowledge base's slug.",
+          "$ref": "#/$defs/KbRef"
+        }
+      },
+      "required": [
+        "path",
+        "store",
+        "digest_named",
+        "bytes",
+        "modified_ns",
+        "identity",
+        "sha256"
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

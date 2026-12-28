@@ -1,0 +1,1 @@
+{"base":{"threads":4},"budget_seconds":300,"engine":"engine.llama-cpp","metric":"tg","rows":[],"run_id":"run_01M8DGPVV2H727QNSA59847VDV","schema_version":1,"status":"NOTHING_TO_TUNE","unit":"tokens/s","updated":"2026-11-27T03:27:49.928Z","why":"The release states no knob that can be tried."}

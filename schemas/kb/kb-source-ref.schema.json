@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SourceRef",
+  "description": "Where a fact in an article came from, and when it was read.",
+  "type": "object",
+  "properties": {
+    "read": {
+      "description": "The date the fact was checked.",
+      "$ref": "#/$defs/KbDate"
+    },
+    "url": {
+      "description": "The source's address.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "url",
+    "read"
+  ],
+  "$defs": {
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    }
+  }
+}

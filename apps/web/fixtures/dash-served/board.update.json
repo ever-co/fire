@@ -1,0 +1,1 @@
+{"channel":"edge","checks":true,"helper":{"current":false,"placed":false},"install":{"method":"unmanaged","scope":"user","writable":false},"mode":"ask","next_check":"2026-11-27T03:34:18.299Z","offers":["check","channel"],"running":{"version":"0.2.0-dev"}}

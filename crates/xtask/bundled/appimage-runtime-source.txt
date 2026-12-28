@@ -1,0 +1,8 @@
+The runtime in front of each AppImage is a program of its own: Ever Fire is not linked with it. It is
+used as its project releases it. Its source, the scripts that build it and its changes to libfuse:
+
+  https://github.com/AppImage/type2-runtime/tree/20251108
+
+libfuse 3.15.0, the version it is built with, is at
+
+  https://github.com/libfuse/libfuse/releases/tag/fuse-3.15.0

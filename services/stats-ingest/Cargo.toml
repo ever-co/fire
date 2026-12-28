@@ -1,0 +1,38 @@
+[package]
+name = "stats-ingest"
+description = "The stats ingest: takes the anonymous result rows people chose to share, checks them against the knowledge base, and writes the daily pull request's rows (spec F18). Never shipped in a Fire bundle."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "stats-ingest"
+path = "src/main.rs"
+
+[dependencies]
+# The releases rows are checked against, read from a state root `fire kb sync` filled, at
+# built-in trust. Without the network feature: the ingest fetches nothing itself.
+fire-kb = { path = "../../crates/fire-kb", default-features = false }
+# The shared row's checks are Fire's own: one scrub, read by both ends (D-F18-17).
+fire-telemetry = { workspace = true }
+fire-types = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+# The listener: the standard library's sockets and a header parser, as Fire's own server is.
+httparse = { workspace = true }
+# The rate limit's key, made at start and never written.
+getrandom = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+fire-kb = { path = "../../crates/fire-kb", default-features = false, features = ["test-support"] }
+fire-state = { workspace = true }
+tempfile = { workspace = true }

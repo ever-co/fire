@@ -1,0 +1,711 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ResidencyView",
+  "description": "`GET /fire/v1/residency`: the administrator's view of the ledger — every device's budget and\nwhat is held there, and every instance with what it holds and why it is or is not loaded\n(spec F11, D-F11-58).",
+  "type": "object",
+  "properties": {
+    "devices": {
+      "description": "Every device of `active.json`'s budget. Empty: the configuration states no budget (one\npublished before M6), and nothing is loaded on demand.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DeviceLedger"
+      }
+    },
+    "idle_unload_s": {
+      "description": "Seconds without a use after which an on-demand model is unloaded. Absent: none is\nunloaded for being idle.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "instances": {
+      "description": "Every configured instance, in the order of `active.json`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/InstanceResidency"
+      }
+    }
+  },
+  "required": [
+    "devices",
+    "instances"
+  ],
+  "$defs": {
+    "Act": {
+      "description": "An act a person may ask of something a document describes — an engine instance, a model, a\nkey — as the server offers it now (spec F01, D-F01-52; spec F12, `AR-F12-F14-12`; spec F14,\nD-F14-8). A document lists the acts it would accept, in this order; one it does not list is\nnot drawn. The list is closed, and only ever added to.",
+      "oneOf": [
+        {
+          "description": "Start an engine instance that is not running.",
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "description": "Stop a running engine instance; it stays stopped until it is started or the server\nstarts again.",
+          "type": "string",
+          "const": "stop"
+        },
+        {
+          "description": "Stop a running engine instance and start it again.",
+          "type": "string",
+          "const": "restart"
+        },
+        {
+          "description": "Load a model that is set up and not loaded.",
+          "type": "string",
+          "const": "load"
+        },
+        {
+          "description": "Unload a loaded model.",
+          "type": "string",
+          "const": "unload"
+        },
+        {
+          "description": "Remove what the store keeps of a model.",
+          "type": "string",
+          "const": "remove"
+        },
+        {
+          "description": "Revoke a key of the model endpoint.",
+          "type": "string",
+          "const": "revoke"
+        }
+      ]
+    },
+    "ClaimedMemory": {
+      "description": "One part of what the plan says an instance will hold.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "How much, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "device": {
+          "description": "The device: `ram`, or a stable device id of the machine profile.",
+          "type": "string"
+        },
+        "floor": {
+          "description": "What has to stay available beside it when an instance is started (spec F10, D-F10-141).\nAbsent: the plan's budget did not come from the memory that was available, and a start\ncompares the claim with what is available and nothing more.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MemoryFloor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pool": {
+          "description": "The kind of memory on that device.",
+          "$ref": "#/$defs/MemoryPool"
+        }
+      },
+      "required": [
+        "device",
+        "pool",
+        "bytes"
+      ]
+    },
+    "DeviceLedger": {
+      "description": "One device of the residency manager's ledger.",
+      "type": "object",
+      "properties": {
+        "budget_bytes": {
+          "description": "What the plan may hold there, from `active.json`.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "device": {
+          "description": "The device: [`crate::RAM_DEVICE`], or a card's stable id.",
+          "type": "string"
+        },
+        "free_now_bytes": {
+          "description": "What the machine says is free there now, in bytes. Absent: the machine did not say.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "held_bytes": {
+          "description": "The claims of every instance that is starting, ready, or stopping and not yet reported\ngone, summed.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "device",
+        "budget_bytes",
+        "held_bytes"
+      ]
+    },
+    "InstanceResidency": {
+      "description": "One instance in the residency manager's view.",
+      "type": "object",
+      "properties": {
+        "claim": {
+          "description": "What it holds, per device, while it is starting, ready or stopping. Absent: its\ndefinition claims nothing, and the ledger counts it as holding the whole budget of\nevery device (spec F11, D-F11-52).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MemoryClaim"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idle_since": {
+          "description": "Since when it has been ready with nothing in flight. Absent: it is busy, or not ready.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "in_flight": {
+          "description": "What keeps it busy now: requests served or waiting for it, realtime sessions and jobs\nrunning on it. `0` is a count.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "last_used": {
+          "description": "When its last use ended: an answer, a session or a job's fetch. Absent: it was never\nasked.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "load_refused": {
+          "description": "Why the last request for its load was refused (`NO_ROOM`, `MEMORY_NOT_AVAILABLE`,\n`LOAD_FAILED`, `LOADING`). Absent: none was, since its last load.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RefusalReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model": {
+          "description": "The model it serves.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "notes": {
+          "description": "What is less than whole about it. Empty: nothing is.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ResidencyNote"
+          }
+        },
+        "offers": {
+          "description": "The acts the server would accept for it now (D-F01-52): `load`, `unload`, in that order.\nEmpty: none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Act"
+          }
+        },
+        "residency": {
+          "description": "Whether it stays loaded.",
+          "$ref": "#/$defs/ResidencyMode"
+        },
+        "service_id": {
+          "description": "The instance.",
+          "$ref": "#/$defs/ServiceId"
+        },
+        "slot": {
+          "description": "Its slot.",
+          "type": "string"
+        },
+        "start_error": {
+          "description": "With `LOAD_FAILED`: the start's own code (spec F10, D-F10-17), which the data plane never\nshows. Absent otherwise.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StartError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "description": "Its state, as the supervisor says it.",
+          "$ref": "#/$defs/ServiceState"
+        },
+        "unloaded": {
+          "description": "Its last unload. Absent: it has not been unloaded since the server started.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Unloaded"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "service_id",
+        "model",
+        "slot",
+        "residency",
+        "state",
+        "in_flight"
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "MemoryClaim": {
+      "description": "What the plan says an instance will hold, per device. Which bytes of a memory plan are the\nclaim is F06's to say.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ClaimedMemory"
+      }
+    },
+    "MemoryFloor": {
+      "description": "What has to stay available beside a claim on memory the whole machine lives in (spec F10,\nD-F10-141): the larger of a fixed amount and a share of what is available, and what the\nthresholds keep on top. The knowledge base's margin, carried as it was stated, so that a start\nworks it out from the memory that is available then.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "At least this much, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "headroom_bytes": {
+          "description": "What is kept on top of the larger of the two, in bytes. Absent: nothing.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "share_per_10000": {
+          "description": "At least this share of what is available, in hundredths of a per cent: 1500 is 15 %.\nAbsent: the rule states no share.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "bytes"
+      ]
+    },
+    "MemoryPool": {
+      "description": "The memory a model's weights are held in and read from.",
+      "oneOf": [
+        {
+          "description": "A card's own memory.",
+          "type": "string",
+          "const": "vram"
+        },
+        {
+          "description": "Memory shared by the processor and the graphics processor, read by the graphics processor.",
+          "type": "string",
+          "const": "unified"
+        },
+        {
+          "description": "System memory read by the processor.",
+          "type": "string",
+          "const": "ram"
+        }
+      ]
+    },
+    "RefusalReason": {
+      "description": "Why a request to the model endpoint is not served: the `reason` of an error document,\nbeside its class. The list is closed.",
+      "oneOf": [
+        {
+          "description": "The request states no length for its body.",
+          "type": "string",
+          "const": "LENGTH_REQUIRED"
+        },
+        {
+          "description": "The body is larger than the endpoint accepts.",
+          "type": "string",
+          "const": "BODY_TOO_LARGE"
+        },
+        {
+          "description": "The body is not a JSON object.",
+          "type": "string",
+          "const": "BODY_NOT_JSON"
+        },
+        {
+          "description": "The body names no model.",
+          "type": "string",
+          "const": "MODEL_MISSING"
+        },
+        {
+          "description": "A path this build does not serve, or one the engine's adapter does not list.",
+          "type": "string",
+          "const": "ROUTE_NOT_SERVED"
+        },
+        {
+          "description": "The model named is not a slot's model.",
+          "type": "string",
+          "const": "MODEL_NOT_CONFIGURED"
+        },
+        {
+          "description": "Nothing is set up.",
+          "type": "string",
+          "const": "NOT_CONFIGURED"
+        },
+        {
+          "description": "The instance is registered or stopped.",
+          "type": "string",
+          "const": "NOT_RUNNING"
+        },
+        {
+          "description": "The instance is loading.",
+          "type": "string",
+          "const": "STARTING"
+        },
+        {
+          "description": "It ended by itself and its restart is pending.",
+          "type": "string",
+          "const": "RESTARTING"
+        },
+        {
+          "description": "It ended by itself too often and is not started again.",
+          "type": "string",
+          "const": "DEGRADED"
+        },
+        {
+          "description": "Every sequence is busy and the wait is full or over.",
+          "type": "string",
+          "const": "QUEUE_FULL"
+        },
+        {
+          "description": "The engine closed before it answered.",
+          "type": "string",
+          "const": "UPSTREAM_CLOSED"
+        },
+        {
+          "description": "The engine sent nothing in time.",
+          "type": "string",
+          "const": "UPSTREAM_TIMEOUT"
+        },
+        {
+          "description": "The engine's adapter is a shape this build does not carry out.",
+          "type": "string",
+          "const": "ADAPTER_NOT_BUILT"
+        },
+        {
+          "description": "Two places of the release disagree about the engine's adapter.",
+          "type": "string",
+          "const": "ADAPTER_CONFLICT"
+        },
+        {
+          "description": "The model is configured, and its slot is not the route's or its engine's adapter does\nnot list the route. 404, `not_found`.",
+          "type": "string",
+          "const": "MODEL_DOES_NOT_SERVE_ROUTE"
+        },
+        {
+          "description": "No job of that id for this key: never made, made with another key, or removed. 404,\n`not_found`.",
+          "type": "string",
+          "const": "JOB_NOT_FOUND"
+        },
+        {
+          "description": "The content of a job that has not finished. 409, `conflict`, with a `Retry-After`.",
+          "type": "string",
+          "const": "JOB_NOT_DONE"
+        },
+        {
+          "description": "A form route's body is not `multipart/form-data` with a boundary. 415, `bad_request`.",
+          "type": "string",
+          "const": "MEDIA_TYPE_NOT_ALLOWED"
+        },
+        {
+          "description": "The form cannot be read inside its bounds. 400, `bad_request`.",
+          "type": "string",
+          "const": "MULTIPART_INVALID"
+        },
+        {
+          "description": "A field asks for something Fire does not offer on this route; `param` names it. 400,\n`bad_request`.",
+          "type": "string",
+          "const": "FIELD_NOT_SUPPORTED"
+        },
+        {
+          "description": "A conversion the adapter asks for cannot read this file's format. 415, `bad_request`.",
+          "type": "string",
+          "const": "MEDIA_FORMAT_NOT_SUPPORTED"
+        },
+        {
+          "description": "The file is not what its own header says. 400, `bad_request`.",
+          "type": "string",
+          "const": "MEDIA_NOT_DECODABLE"
+        },
+        {
+          "description": "Decoded, the file would pass a bound of length or of size. 413, `bad_request`.",
+          "type": "string",
+          "const": "MEDIA_TOO_LARGE"
+        },
+        {
+          "description": "An on-demand model was not ready within the wait for its load. 503,\n`engine_unavailable`, with a `Retry-After`.",
+          "type": "string",
+          "const": "LOADING"
+        },
+        {
+          "description": "An on-demand model's start failed; the start's own code is in the administrator's view.\n503, `engine_unavailable`.",
+          "type": "string",
+          "const": "LOAD_FAILED"
+        },
+        {
+          "description": "The model cannot be loaded now, because what would have to be unloaded is busy. 503,\n`overloaded`, with a `Retry-After`.",
+          "type": "string",
+          "const": "NO_ROOM"
+        },
+        {
+          "description": "The model cannot be loaded even with every idle on-demand model unloaded. 503,\n`engine_unavailable`.",
+          "type": "string",
+          "const": "MEMORY_NOT_AVAILABLE"
+        },
+        {
+          "description": "A realtime model already holds as many sessions as its adapter allows. 503,\n`overloaded`, with a `Retry-After`.",
+          "type": "string",
+          "const": "TOO_MANY_SESSIONS"
+        },
+        {
+          "description": "Under `rewrite`, or for a job, the engine's answer is not what the adapter says it is.\n502, `engine_unavailable`.",
+          "type": "string",
+          "const": "UPSTREAM_INVALID"
+        },
+        {
+          "description": "The adapter's kind is built and its statement cannot be used: a map, a workflow or a job\ndescription this build cannot read, or one that is missing. 503, `engine_unavailable`.",
+          "type": "string",
+          "const": "ADAPTER_INVALID"
+        }
+      ]
+    },
+    "ResidencyMode": {
+      "description": "Whether a configured model stays loaded (spec F11, D-F11-51).",
+      "oneOf": [
+        {
+          "description": "Started with the server and never unloaded by the residency manager.",
+          "type": "string",
+          "const": "resident"
+        },
+        {
+          "description": "Loaded by the first request for it, unloaded when idle or to make room.",
+          "type": "string",
+          "const": "on_demand"
+        }
+      ]
+    },
+    "ResidencyNote": {
+      "description": "What the administrator's view must say of an instance that is less than whole. The list is\nclosed.",
+      "oneOf": [
+        {
+          "description": "Its last release was completed without the card being seen to give its memory back:\nthe card's list of processes could not be read, or still named the process when the\nwait ended (spec F10, D-F10-78).",
+          "type": "string",
+          "const": "RELEASE_UNOBSERVED"
+        }
+      ]
+    },
+    "ServiceId": {
+      "type": "string",
+      "pattern": "^svc_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "ServiceState": {
+      "description": "The states of an instance. The list is closed, and so are the moves (spec F10, D-F10-18).",
+      "oneOf": [
+        {
+          "description": "The record exists; nothing has been started.",
+          "type": "string",
+          "const": "registered"
+        },
+        {
+          "description": "A process exists and is not ready.",
+          "type": "string",
+          "const": "starting"
+        },
+        {
+          "description": "Ready and proven; requests may be routed to it.",
+          "type": "string",
+          "const": "ready"
+        },
+        {
+          "description": "Fire is ending it.",
+          "type": "string",
+          "const": "stopping"
+        },
+        {
+          "description": "Ended because Fire was asked to.",
+          "type": "string",
+          "const": "stopped"
+        },
+        {
+          "description": "Ended by itself, or failed to start; the status carries the report.",
+          "type": "string",
+          "const": "exited"
+        },
+        {
+          "description": "Ended by itself more often than its limit allows; not started again until asked.",
+          "type": "string",
+          "const": "degraded"
+        }
+      ]
+    },
+    "StartError": {
+      "description": "Why a start fails. The list is closed and each code has one sentence (spec F10, D-F10-17).",
+      "oneOf": [
+        {
+          "description": "The definition's lifecycle is one this build does not start.",
+          "type": "string",
+          "const": "LIFECYCLE_NOT_BUILT"
+        },
+        {
+          "description": "The definition says the program replaces its own files.",
+          "type": "string",
+          "const": "HARDENING_REFUSED"
+        },
+        {
+          "description": "The definition sets an environment name that changes what a process loads.",
+          "type": "string",
+          "const": "ENV_RESERVED"
+        },
+        {
+          "description": "The definition never uses the port Fire chooses.",
+          "type": "string",
+          "const": "PORT_NOT_TAKEN"
+        },
+        {
+          "description": "The program is not the one that was unpacked.",
+          "type": "string",
+          "const": "MANIFEST_MISMATCH"
+        },
+        {
+          "description": "The claim exceeds what is free now.",
+          "type": "string",
+          "const": "MEMORY_NOT_AVAILABLE"
+        },
+        {
+          "description": "The system would not create the process.",
+          "type": "string",
+          "const": "SPAWN_REFUSED"
+        },
+        {
+          "description": "Every attempt found its port taken by someone else.",
+          "type": "string",
+          "const": "PORT_UNAVAILABLE"
+        },
+        {
+          "description": "The process ended while loading.",
+          "type": "string",
+          "const": "EXITED_BEFORE_READY"
+        },
+        {
+          "description": "A `ready` probe did not hold within its time.",
+          "type": "string",
+          "const": "READY_TIMEOUT"
+        },
+        {
+          "description": "A `proof` probe did not hold.",
+          "type": "string",
+          "const": "PROOF_FAILED"
+        },
+        {
+          "description": "The program listens on more than the loopback address.",
+          "type": "string",
+          "const": "NOT_LOOPBACK"
+        },
+        {
+          "description": "The device the plan was made for is not among those the machine lists now (D-F10-63).",
+          "type": "string",
+          "const": "DEVICE_NOT_FOUND"
+        },
+        {
+          "description": "An instance Fire did not install does not answer, and Fire does not start it\n(D-F10-130).",
+          "type": "string",
+          "const": "EXTERNAL_NOT_RUNNING"
+        },
+        {
+          "description": "An instance Fire did not install was asked to be stopped, restarted or changed, which\nFire never does (D-F10-130).",
+          "type": "string",
+          "const": "EXTERNAL_NOT_FIRES"
+        },
+        {
+          "description": "What listens on the port of an instance Fire did not install is another account's than\nthe install's, or its owner could not be read (D-F10-130).",
+          "type": "string",
+          "const": "EXTERNAL_NOT_ITS_OWNER"
+        },
+        {
+          "description": "The caller's cancel flag was set.",
+          "type": "string",
+          "const": "CANCELLED"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "UnloadCause": {
+      "description": "Why an on-demand instance was last unloaded.",
+      "oneOf": [
+        {
+          "description": "It was idle longer than `idle_unload_s`.",
+          "type": "string",
+          "const": "idle"
+        },
+        {
+          "description": "Its memory was needed to load another model.",
+          "type": "string",
+          "const": "room"
+        },
+        {
+          "description": "A person unloaded it through the administrator's route.",
+          "type": "string",
+          "const": "by_hand"
+        }
+      ]
+    },
+    "Unloaded": {
+      "description": "The last unload of an instance.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When it was asked.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "cause": {
+          "description": "Why.",
+          "$ref": "#/$defs/UnloadCause"
+        },
+        "for_model": {
+          "description": "With `room`: the model whose load needed the memory. Absent otherwise.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KbRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "at",
+        "cause"
+      ]
+    }
+  }
+}

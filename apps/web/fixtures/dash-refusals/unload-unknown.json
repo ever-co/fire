@@ -1,0 +1,1 @@
+{"error":{"code":"not_found","exit_code":44,"message":"no model with that id is set up on this machine; `GET /fire/v1/residency` lists those that are","reason":"MODEL_NOT_CONFIGURED"}}

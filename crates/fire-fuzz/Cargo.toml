@@ -1,0 +1,26 @@
+[package]
+name = "fire-fuzz"
+description = "The fuzz harness over every parser of outside input (spec F20, D-F20-14). Never shipped."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fire-helper = { workspace = true }
+# A knowledge-base release is read from bytes: no network transport.
+fire-kb = { workspace = true, default-features = false }
+fire-probe = { workspace = true }
+fire-recipe = { workspace = true }
+# The request head's parser is private; the `fuzz` feature hands it over as a function of bytes.
+fire-server = { workspace = true, features = ["fuzz"] }
+fire-types = { workspace = true }
+fire-update = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }

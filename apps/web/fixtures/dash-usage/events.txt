@@ -1,0 +1,19 @@
+event: hello
+data: {"api_version":"v1","heartbeat_s":15,"lifetime_s":900}
+
+event: sample
+data: {"at":"2026-11-27T03:29:38.970Z","interval_ms":10000,"cpu":{"busy_percent":35.310077519379846},"memory":{"total_bytes":34240770048,"available_bytes":13752463360},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M8DGSVW4RFEAZ5NXZV3J1XDW","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":4046848}],"storage":{"models_free_bytes":13660831744}}
+
+event: sample
+data: {"at":"2026-11-27T03:29:49.030Z","interval_ms":10000,"cpu":{"busy_percent":22.66718506998445},"memory":{"total_bytes":34240770048,"available_bytes":13798580224},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M8DGSVW4RFEAZ5NXZV3J1XDW","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":4046848,"cpu_percent":0.0}],"storage":{"models_free_bytes":13660766208}}
+
+event: sample
+data: {"at":"2026-11-27T03:29:59.088Z","interval_ms":10000,"cpu":{"busy_percent":13.509316770186336},"memory":{"total_bytes":34240770048,"available_bytes":13871423488},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M8DGSVW4RFEAZ5NXZV3J1XDW","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":4046848,"cpu_percent":0.0}],"storage":{"models_free_bytes":13660622848}}
+
+event: sample
+data: {"at":"2026-11-27T03:30:09.153Z","interval_ms":10000,"cpu":{"busy_percent":14.635093167701863},"memory":{"total_bytes":34240770048,"available_bytes":13867753472},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M8DGSVW4RFEAZ5NXZV3J1XDW","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":4001792,"cpu_percent":0.0}],"storage":{"models_free_bytes":13660491776}}
+
+id: 87
+event: setup
+data: {"run_id":"run_01M8DGSTMFZHMESV2B16S1RGW6","offers":["plan","undo"],"writer":"self"}
+

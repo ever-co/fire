@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CandidatesBlock",
+  "description": "The manifest's `candidates` block: where the tier of a release is, and what it holds.\n\nIt is signed with the rest of the manifest, so an archive is checked against it before it is\nopened, exactly as a pin is. Closed, as the knowledge base's schema closes it (spec F01,\nD-F01-59): a member this Fire does not know costs the tier, and the manifest keeps it as\nwritten.",
+  "type": "object",
+  "properties": {
+    "archives": {
+      "description": "The archives, each holding the shards `from` to `to`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CandidatesArchive"
+      }
+    },
+    "builds": {
+      "description": "How many builds they name.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "claim": {
+      "description": "What a reader says of every licence in the tier, word for word. Absent in a release\nfrom before the sentence.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "count": {
+      "description": "How many candidates the archives hold.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "read": {
+      "description": "The day the newest listing was read from the hub.",
+      "$ref": "#/$defs/KbDate"
+    },
+    "schema": {
+      "description": "The schema of the tier: [`CANDIDATES_SCHEMA_1`].",
+      "type": "string"
+    },
+    "url": {
+      "description": "The address of a build, with `{repo}`, `{revision}` and `{file}` each once. Its host is\namong the manifest's hosts.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "read",
+    "count",
+    "builds",
+    "url",
+    "archives"
+  ],
+  "$defs": {
+    "ArchiveKind": {
+      "description": "What the lines of an archive of the tier are (spec F03, D-F03-62).",
+      "oneOf": [
+        {
+          "description": "Lines whose builds are single files: `candidates/hub/<xx>.jsonl`.",
+          "type": "string",
+          "const": "file"
+        },
+        {
+          "description": "Lines whose build is a folder: `candidates/folders/<xx>.jsonl`.",
+          "type": "string",
+          "const": "folder"
+        }
+      ]
+    },
+    "CandidatesArchive": {
+      "description": "One archive of the tier, in the bundle's own format.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "The archive's size in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "from": {
+          "description": "The first shard it holds, two hexadecimal digits.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "What its lines are (spec F03, D-F03-62; the knowledge base's K17, R-K17-5): single-file\nbuilds in `candidates/hub/<xx>.jsonl`, or folder builds in\n`candidates/folders/<xx>.jsonl`. Absent: single files.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArchiveKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "description": "The asset's name beside the bundle.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "The archive's SHA-256.",
+          "$ref": "#/$defs/Sha256Hex"
+        },
+        "to": {
+          "description": "The last shard it holds, two hexadecimal digits.",
+          "type": "string"
+        },
+        "unpacked_bytes": {
+          "description": "The sum of the unpacked shards' sizes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "sha256",
+        "bytes",
+        "unpacked_bytes",
+        "from",
+        "to"
+      ]
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

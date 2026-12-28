@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tuned",
+  "description": "`machine/tuned.json`: what the tunings of one machine kept, one entry per key (spec F06,\nD-F06-110). A tuning whose key has an entry tries that entry's changes only.",
+  "type": "object",
+  "properties": {
+    "entries": {
+      "description": "One entry per key.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/TunedEntry"
+      }
+    },
+    "fingerprint": {
+      "description": "The machine it is of: its profile's `profile_hash`, which covers every device and its\ndriver. It is read only for the machine it is of.",
+      "type": "string"
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "updated": {
+      "description": "When it was last changed.",
+      "$ref": "#/$defs/Timestamp"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "fingerprint",
+    "updated"
+  ],
+  "$defs": {
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "RunId": {
+      "type": "string",
+      "pattern": "^run_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "ServeFacts": {
+      "description": "What a plan's memory rests on, and so what its engine must be started with (spec F06,\nD-F06-26, D-F06-42). A recipe reads them as the facts [`ServeFacts::CONTEXT`],\n[`ServeFacts::SEQUENCES`], [`ServeFacts::LAYERS_ON_DEVICE`] and [`ServeFacts::SPLIT`].",
+      "type": "object",
+      "properties": {
+        "context": {
+          "description": "The context **one sequence** is served with, in tokens. An engine whose own option is\na total for all sequences is handed the product by its recipe; this figure never\nchanges meaning with the engine. Absent: the slot has none.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "layers_on_device": {
+          "description": "How many of the model's layers the plan places on the best device: all of them in a full\nplacement, on a card or on the processor (D-F06-42). Layers as the model's entry counts\nthem; which option of an engine they become is the knowledge base's. Absent: no memory\nplan stated it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "sequences": {
+          "description": "How many sequences are served at once. Absent: not stated, and never taken to be one.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "split": {
+          "description": "Whether the plan places the model's other layers in system memory: true exactly for a\npartial offload (D-F06-42). Absent: no memory plan stated it.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "TunedEntry": {
+      "description": "One remembered tuning.",
+      "type": "object",
+      "properties": {
+        "base_value": {
+          "description": "What the plan's own configuration measured in that run. Absent: it did not count.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "kept": {
+          "description": "The configuration kept. Absent: the plan's own stayed the best.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "key": {
+          "description": "What it holds for.",
+          "$ref": "#/$defs/TuningKey"
+        },
+        "metric": {
+          "description": "The metric, by the result row's name of the test.",
+          "type": "string"
+        },
+        "run_id": {
+          "description": "The run whose walk it was.",
+          "$ref": "#/$defs/RunId"
+        },
+        "unit": {
+          "description": "Its unit.",
+          "type": "string"
+        },
+        "updated": {
+          "description": "When it was remembered.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "value": {
+          "description": "What the configuration kept measured. Absent with `kept`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "run_id",
+        "metric",
+        "unit",
+        "updated"
+      ]
+    },
+    "TuningKey": {
+      "description": "What a tuning's result holds for (spec F06, D-F06-110). The machine — its devices and\ntheir drivers — is the document's fingerprint.",
+      "type": "object",
+      "properties": {
+        "backend": {
+          "description": "The backend of the candidate. Absent: it states none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "engine": {
+          "description": "The engine.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "engine_build": {
+          "description": "The engine's build: its article's `pin.build`. Absent: the article states none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "The model file, by its pin's id.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "model_sha256": {
+          "description": "The model file's digest. Absent: the release states none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profile": {
+          "description": "The benchmark profile that measured it.",
+          "type": "string"
+        },
+        "serve": {
+          "description": "What the instance was registered with: its context, sequences and placement.",
+          "$ref": "#/$defs/ServeFacts"
+        },
+        "slot": {
+          "description": "The slot.",
+          "type": "string"
+        },
+        "space": {
+          "description": "A SHA-256 over the knob space: the article, the recipe, the stop rule and every knob\ntried with its values, its answer, its memory and its check.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "model",
+        "slot",
+        "serve",
+        "profile",
+        "space"
+      ]
+    }
+  }
+}

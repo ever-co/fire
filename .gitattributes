@@ -1,0 +1,25 @@
+# Normalise to LF in the repo; check out native on Windows only where it is safe.
+# Mixed line endings break YAML/JSON tooling and make files look changed when only their
+# line endings differ — so text is normalised on commit, everywhere.
+* text=auto eol=lf
+
+*.rs      text eol=lf
+*.toml    text eol=lf
+*.ts      text eol=lf
+*.tsx     text eol=lf
+*.json    text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.md      text eol=lf
+*.sql     text eol=lf
+*.sh      text eol=lf
+Dockerfile* text eol=lf
+
+*.png     binary
+*.jpg     binary
+*.woff2   binary
+*.ico     binary
+
+Cargo.lock      -diff linguist-generated
+pnpm-lock.yaml  -diff linguist-generated
+schema.sql      -diff linguist-generated

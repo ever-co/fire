@@ -1,0 +1,144 @@
+[
+  {
+    "set": "*",
+    "exchange": "load.machine",
+    "pointer": "",
+    "reason": "the quick look at the hardware of the machine that recorded: its processor, its memory, its disks, its operating system, and the warnings the look itself gives"
+  },
+  {
+    "set": "*",
+    "exchange": "machine",
+    "pointer": "",
+    "reason": "the quick look at the hardware of the machine that recorded, as above, read once more by the flow"
+  },
+  {
+    "set": "*",
+    "exchange": "load.machine-class",
+    "pointer": "",
+    "reason": "the class of that quick look, where no profile was saved through the server: its tier follows the memory the machine had free at that moment"
+  },
+  {
+    "set": "setup-first-run",
+    "exchange": "machine-class-quick",
+    "pointer": "",
+    "reason": "the class of the quick look, before the page saves the recorded profile"
+  },
+  {
+    "set": "*",
+    "exchange": "*",
+    "pointer": "/services/*/load",
+    "reason": "what Fire measured of the machine while the engine instance loaded: a reading of the processor is there only when the load took long enough to take one"
+  },
+  {
+    "set": "*",
+    "exchange": "*",
+    "pointer": "/services/*/confinement",
+    "reason": "how an engine instance is confined is the operating system's own means: an integrity level on Windows, Landlock on Linux, each with its own notes"
+  },
+  {
+    "set": "*",
+    "exchange": "*",
+    "pointer": "/services/*/last_exit",
+    "reason": "how an instance's last process ended is said the operating system's way: an exit code on Windows, a signal on Linux"
+  },
+  {
+    "set": "*",
+    "exchange": "*",
+    "pointer": "/records/*/outputs/sandbox",
+    "reason": "the confinement a recipe's step ran under, written to the journal: the operating system's own means, as above"
+  },
+  {
+    "set": "*",
+    "exchange": "*",
+    "pointer": "/endpoint/examples",
+    "reason": "a command for the shell of the machine that recorded: PowerShell's on Windows, a POSIX shell's elsewhere"
+  },
+  {
+    "set": "*",
+    "exchange": "*usage",
+    "pointer": "/days/*/tg_tps",
+    "reason": "the generation speed of the requests sent to the endpoint: the stand-in answers them whole, three tokens at once, and an answer gives a speed only when its first byte and its last arrived a millisecond or more apart"
+  },
+  {
+    "set": "dash-usage",
+    "exchange": "series-*-device.*",
+    "itself": true,
+    "reason": "the flow asks five series for each graphics adapter the quick look at the machine names, as the page does: a machine with none is asked none"
+  },
+  {
+    "set": "dash-usage",
+    "exchange": "series-*",
+    "pointer": "/points",
+    "reason": "the readings the sampler had taken of the machine by then: a machine too busy to be read gives none, and a series is then empty"
+  },
+  {
+    "set": "*",
+    "exchange": "*",
+    "pointer": "/records/*/require/held",
+    "requirement": true,
+    "reason": "whether the benchmark's requirement held — the machine on mains power, and its other programs at 20% of the processor or less — is the load of the runner that recorded, at that moment: `held` on an idle runner, `not_met` on a busy one; recordings of one flow have measured 99.9%, 18.75% and 52%. Said by the benchmark's record, on its own and among the benchmarks"
+  },
+  {
+    "set": "*",
+    "exchange": "*capabilities",
+    "pointer": "/models/*/measured/record/require/held",
+    "requirement": true,
+    "reason": "the same requirement, as the capabilities say of the model's measured record: the load of the runner that recorded, as above"
+  },
+  {
+    "set": "*",
+    "exchange": "*journal",
+    "pointer": "/records/*/outputs/require_held",
+    "requirement": true,
+    "reason": "the same requirement, as the run's journal notes the benchmark's record: the load of the runner that recorded, as above"
+  },
+  {
+    "set": "*",
+    "exchange": "*journal",
+    "pointer": "/records/*/outputs/speed",
+    "requirement": true,
+    "reason": "what the calibration judged of the generation speed where the benchmark's requirement held, and `REQUIREMENT_NOT_HELD` where it did not: the load of the runner that recorded, as above"
+  },
+  {
+    "set": "*",
+    "exchange": "*journal",
+    "pointer": "/records/*/outputs/working_set",
+    "requirement": true,
+    "reason": "what the calibration judged of the working set, or `REQUIREMENT_NOT_HELD`: as the speed above"
+  },
+  {
+    "set": "*",
+    "exchange": "*journal",
+    "pointer": "/records/*/outputs/buffers",
+    "requirement": true,
+    "reason": "what the calibration judged of the buffers, or `REQUIREMENT_NOT_HELD`: as the speed above"
+  },
+  {
+    "set": "*",
+    "exchange": "*journal",
+    "pointer": "/records/*/outputs/base_value",
+    "requirement": true,
+    "reason": "the tuning's base value, as the journal notes it: measured where the benchmark's requirement held, null where it did not, as above"
+  },
+  {
+    "set": "*",
+    "exchange": "*tuning",
+    "pointer": "/base_value",
+    "requirement": true,
+    "reason": "the tuning's base value, sent only where the benchmark's requirement held, as above"
+  },
+  {
+    "set": "*",
+    "exchange": "*sharing-preview*",
+    "pointer": "/not_shared/*/code",
+    "requirement": true,
+    "reason": "why a benchmark record is not shared: `REQUIREMENT_NOT_HELD` where the requirement was not met, and where it held the next reason, `DEVELOPMENT_TRUST`, since the recorder's release is a development build: the load of the runner that recorded, as above"
+  },
+  {
+    "set": "*",
+    "exchange": "calibration",
+    "itself": true,
+    "requirement": true,
+    "reason": "the calibration's document: there only where the benchmark's requirement held and the calibration measured (200), and not found where it did not (404): the load of the runner that recorded, as above"
+  }
+]

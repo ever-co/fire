@@ -1,0 +1,28 @@
+node_modules/
+dist/
+.cache/
+.turbo/
+*.tsbuildinfo
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# build outputs
+.output/
+.vinxi/
+
+# graphify knowledge-graph output (rebuildable)
+graphify-out/
+
+# Rust build output
+/target
+target-*/
+
+# Agent worktrees
+.claude/worktrees/
+
+# Docusaurus (apps/docs) outputs
+.docusaurus/
+apps/docs/build/

@@ -1,0 +1,74 @@
+# =============================================================================
+#  Ever Fire — the desktop app (spec F16): a shell around the page Fire serves.
+#
+#  A workspace of its own (D-F16-2), excluded from the root one: its windowing crates and, on
+#  Linux, their system libraries stay out of the root workspace's builds and target folder.
+#
+#  `shell-core` is everything the shell decides, as plain Rust with no window and no operating
+#  system, tested anywhere. `shell` is the program: thin implementations of its traits.
+#
+#  Dependency rule (D-F16-1): no crate of Fire's but `fire-types` and `fire-net` with its default
+#  features off — the loopback client alone. A test reads these manifests.
+# =============================================================================
+
+[workspace]
+resolver = "3"
+members = ["shell-core", "shell"]
+# Upstream code kept in its own style. See `vendor/README.md`.
+exclude = ["vendor"]
+
+[workspace.package]
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+repository = "https://github.com/ever-co/fire"
+authors = ["Ever Co. LTD and contributors"]
+# Nothing is published to a public registry.
+publish = false
+
+# The root workspace's lints, as they are there.
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "warn"
+print_stdout = "deny"
+print_stderr = "deny"
+todo = "warn"
+dbg_macro = "deny"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+
+[workspace.dependencies]
+# Fire's two crates the shell may link (D-F16-1).
+fire-types = { path = "../../crates/fire-types" }
+fire-net = { path = "../../crates/fire-net", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The program (D-F16-21): the newest 2.x when the code landed, pinned by this workspace's lock.
+tauri = { version = "2", default-features = false, features = ["wry", "tray-icon", "image-png", "common-controls-v6", "compression"] }
+tauri-build = { version = "2", default-features = false }
+tauri-plugin-single-instance = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-dialog = "2"
+shell-core = { path = "shell-core" }
+
+# Two of Tauri's plugins ask for zbus 5, which has no release with the fix for RUSTSEC-2026-0724.
+# These copies ask for zbus 6.9. `vendor/README.md` says what differs and when they go.
+[patch.crates-io]
+tauri-plugin-notification = { path = "vendor/tauri-plugin-notification" }
+tauri-plugin-single-instance = { path = "vendor/tauri-plugin-single-instance" }
+
+[profile.release]
+# A small program: it holds no logic of Fire's.
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

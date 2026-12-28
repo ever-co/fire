@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ShareAnswer",
+  "description": "The ingest's `200` answer (D-F18-13).",
+  "type": "object",
+  "properties": {
+    "accepted": {
+      "description": "The rows it kept.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ShareAccepted"
+      }
+    },
+    "rejected": {
+      "description": "The rows it refused.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ShareRejected"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "accepted",
+    "rejected"
+  ],
+  "$defs": {
+    "RowRefusal": {
+      "description": "Why the ingest refused one row: for good (D-F18-14, D-F18-22).",
+      "oneOf": [
+        {
+          "description": "The completed row fails the knowledge base's row schema: a bug on one side.",
+          "type": "string",
+          "const": "ROW_SCHEMA"
+        },
+        {
+          "description": "A field is unknown, outside its pattern, or a flag the release does not declare.",
+          "type": "string",
+          "const": "FIELD_REFUSED"
+        },
+        {
+          "description": "The engine or its build is not in the release.",
+          "type": "string",
+          "const": "ENGINE_UNKNOWN"
+        },
+        {
+          "description": "The model's file is not a pin of the release, or its digest differs.",
+          "type": "string",
+          "const": "ARTIFACT_UNKNOWN"
+        },
+        {
+          "description": "On battery, throttled, or the profile's requirement did not hold.",
+          "type": "string",
+          "const": "CONDITIONS_NOT_HELD"
+        },
+        {
+          "description": "The same row was received before.",
+          "type": "string",
+          "const": "DUPLICATE"
+        }
+      ]
+    },
+    "ShareAccepted": {
+      "description": "One row the ingest accepted.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "description": "Its place in the envelope, from 0.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "row_id": {
+          "description": "The id the ingest gave it.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "row_id"
+      ]
+    },
+    "ShareRejected": {
+      "description": "One row the ingest refused.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "Why.",
+          "$ref": "#/$defs/RowRefusal"
+        },
+        "index": {
+          "description": "Its place in the envelope, from 0.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "code"
+      ]
+    }
+  }
+}

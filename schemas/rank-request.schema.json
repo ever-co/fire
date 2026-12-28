@@ -1,0 +1,404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RankRequest",
+  "description": "What the ranking is asked for.",
+  "type": "object",
+  "properties": {
+    "backends": {
+      "description": "The backend each engine would run on here, as the caller's choice of recipe variant\nfound it. The prior table keys its rows on the backend they were measured on, so a\ncandidate whose engine has no entry here matches only the rows that name no backend.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Backend"
+      }
+    },
+    "engines": {
+      "description": "The engines that can be used on this machine, as the caller's own filter found them.\nAbsent: every engine a model file names is taken as usable.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/KbRef"
+      }
+    },
+    "intent": {
+      "description": "The intent to rank for.",
+      "$ref": "#/$defs/Intent"
+    },
+    "licence": {
+      "description": "What the user allows.",
+      "$ref": "#/$defs/LicenceConstraints",
+      "default": {
+        "enabled": []
+      }
+    },
+    "model": {
+      "description": "Only this model: what \"pick another model\" asks. Its candidates are still judged by every\nfilter, so the answer shows whether it fits and what it would do.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KbRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reserved": {
+      "description": "What the slots of the same plan decided before this one already hold, one claim per\nslot (spec F06, D-F06-69; F09, D-F09-96). Each device's budget less its headroom is\nreduced by what is reserved on it before a candidate is planned. Empty: nothing is\nreserved, and the ranking is what it was before there could be.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MemoryClaim"
+      }
+    },
+    "slot": {
+      "description": "The slot to fill.",
+      "$ref": "#/$defs/Slot"
+    },
+    "task": {
+      "description": "The task quality is judged for, as the model entries name their tasks. Absent: quality is\nnot judged, and the ranking says so on every candidate.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "untested": {
+      "description": "Which models nobody has run the ranking may judge (spec F09, D-F09-142). `none`, the\ndefault: not one, which is what every plan nobody asked otherwise is made from.",
+      "$ref": "#/$defs/UntestedAsk"
+    },
+    "workload": {
+      "description": "What the model is for, by the id of one of the release's workloads (spec F06, D-F06-44).\nAbsent: the release's default workload.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "intent",
+    "slot"
+  ],
+  "$defs": {
+    "Backend": {
+      "description": "A way of running a model on a device, as the knowledge base names them.",
+      "oneOf": [
+        {
+          "description": "The processor.",
+          "type": "string",
+          "const": "cpu"
+        },
+        {
+          "description": "One vendor's compute toolkit, major 12.",
+          "type": "string",
+          "const": "cuda12"
+        },
+        {
+          "description": "The same toolkit, major 13.",
+          "type": "string",
+          "const": "cuda13"
+        },
+        {
+          "description": "That toolkit as one engine bundles it.",
+          "type": "string",
+          "const": "ollama-cuda"
+        },
+        {
+          "description": "Another vendor's compute stack.",
+          "type": "string",
+          "const": "rocm"
+        },
+        {
+          "description": "The cross-vendor graphics and compute interface.",
+          "type": "string",
+          "const": "vulkan"
+        },
+        {
+          "description": "A cross-vendor compute language.",
+          "type": "string",
+          "const": "sycl"
+        },
+        {
+          "description": "One vendor's graphics and compute interface for its own machines.",
+          "type": "string",
+          "const": "metal"
+        },
+        {
+          "description": "The compute layer of one operating system's graphics interface.",
+          "type": "string",
+          "const": "directml"
+        },
+        {
+          "description": "One vendor's inference toolkit.",
+          "type": "string",
+          "const": "openvino"
+        }
+      ]
+    },
+    "ClaimedMemory": {
+      "description": "One part of what the plan says an instance will hold.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "How much, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "device": {
+          "description": "The device: `ram`, or a stable device id of the machine profile.",
+          "type": "string"
+        },
+        "floor": {
+          "description": "What has to stay available beside it when an instance is started (spec F10, D-F10-141).\nAbsent: the plan's budget did not come from the memory that was available, and a start\ncompares the claim with what is available and nothing more.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MemoryFloor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pool": {
+          "description": "The kind of memory on that device.",
+          "$ref": "#/$defs/MemoryPool"
+        }
+      },
+      "required": [
+        "device",
+        "pool",
+        "bytes"
+      ]
+    },
+    "Intent": {
+      "description": "What the user wants from the machine, from speed at one end to capability at the other.",
+      "oneOf": [
+        {
+          "description": "The quickest answers this machine can give.",
+          "type": "string",
+          "const": "fastest"
+        },
+        {
+          "description": "Leaning towards speed.",
+          "type": "string",
+          "const": "faster"
+        },
+        {
+          "description": "The middle.",
+          "type": "string",
+          "const": "balanced"
+        },
+        {
+          "description": "Leaning towards capability.",
+          "type": "string",
+          "const": "smarter"
+        },
+        {
+          "description": "The most capable models this machine can run.",
+          "type": "string",
+          "const": "smartest"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "LicenceConstraints": {
+      "description": "The licence constraints the user set.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Restrictions the user has switched on. A model whose licence carries a restriction that\nthe knowledge base's licences policy marks as off by default is offered only when the\nrestriction is listed here.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Restriction"
+          }
+        }
+      }
+    },
+    "MemoryClaim": {
+      "description": "What the plan says an instance will hold, per device. Which bytes of a memory plan are the\nclaim is F06's to say.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ClaimedMemory"
+      }
+    },
+    "MemoryFloor": {
+      "description": "What has to stay available beside a claim on memory the whole machine lives in (spec F10,\nD-F10-141): the larger of a fixed amount and a share of what is available, and what the\nthresholds keep on top. The knowledge base's margin, carried as it was stated, so that a start\nworks it out from the memory that is available then.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "At least this much, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "headroom_bytes": {
+          "description": "What is kept on top of the larger of the two, in bytes. Absent: nothing.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "share_per_10000": {
+          "description": "At least this share of what is available, in hundredths of a per cent: 1500 is 15 %.\nAbsent: the rule states no share.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "bytes"
+      ]
+    },
+    "MemoryPool": {
+      "description": "The memory a model's weights are held in and read from.",
+      "oneOf": [
+        {
+          "description": "A card's own memory.",
+          "type": "string",
+          "const": "vram"
+        },
+        {
+          "description": "Memory shared by the processor and the graphics processor, read by the graphics processor.",
+          "type": "string",
+          "const": "unified"
+        },
+        {
+          "description": "System memory read by the processor.",
+          "type": "string",
+          "const": "ram"
+        }
+      ]
+    },
+    "Restriction": {
+      "description": "What a licence restricts.",
+      "oneOf": [
+        {
+          "description": "Nothing that affects a local install.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Commercial use below a revenue or user threshold only.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "Nothing for whoever installs and runs it; duties for whoever passes it on or changes it.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use for what the publisher's use policy names is excluded, and the policy passes on with\nthe model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use by a named kind of business is excluded without a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only.",
+          "type": "string",
+          "const": "research-only"
+        },
+        {
+          "description": "A restriction this Fire has no word for. Fire's own word, which no knowledge base writes:\na model's entry that states its restriction in a word of a newer knowledge base is read\nwith this in its place, so that the model is kept out by name and for that reason (spec\nF03, D-F03-53). No class of a licences policy is ever the class of it.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "Slot": {
+      "description": "A modality slot a model or an engine serves.",
+      "oneOf": [
+        {
+          "description": "Text generation.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "stt"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "tts"
+        },
+        {
+          "description": "Images.",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "video"
+        },
+        {
+          "description": "Realtime audio.",
+          "type": "string",
+          "const": "realtime"
+        }
+      ]
+    },
+    "UntestedAsk": {
+      "description": "Which models of the knowledge base's unverified tier a ranking may judge (spec F09,\nD-F09-142; F06, D-F06-100). Whatever it says, every curated candidate stands before every one\nof them.",
+      "oneOf": [
+        {
+          "description": "None of them.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "The one a person named, by its model id.",
+          "type": "object",
+          "properties": {
+            "named": {
+              "$ref": "#/$defs/KbRef"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "named"
+          ]
+        },
+        {
+          "description": "Every one a person took on this machine: they asked to see the untested models.",
+          "type": "string",
+          "const": "all"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+[package]
+name = "fire-bench"
+description = "Ever Fire's benchmark: a client of Fire's own model endpoint, and the record of what it measured (spec F06)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# What this crate cannot do is part of what it is (spec F06, D-F06-28): it opens no listener,
+# starts no process and takes no lock of its own. `tests/discipline.rs` reads this file and the
+# sources and fails when that stops being true.
+[dependencies]
+# The predicate a profile requires of the machine, and the facts it is asked over. Without the
+# network feature: nothing here fetches.
+fire-kb = { path = "../fire-kb", default-features = false }
+# The loopback client, and nothing of the HTTPS one: a benchmark asks `127.0.0.1` only.
+fire-net = { path = "../fire-net", default-features = false }
+# The record file a benchmark's records are added to, under the lock the caller holds.
+fire-state = { workspace = true }
+fire-types = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+# The endpoint a benchmark is a client of, mounted on a listener of the test's own.
+fire-router = { workspace = true }
+fire-server = { workspace = true }
+# The engine behind it: a program of this workspace, started by the test and ended through the
+# handle the test holds. Tests only.
+fire-standin-engine = { workspace = true }
+# A calibration is tested through the estimator that reads it, over a release's own indices.
+fire-estimate = { workspace = true }
+fire-store = { workspace = true }
+tempfile = { workspace = true }

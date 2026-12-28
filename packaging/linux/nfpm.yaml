@@ -1,0 +1,75 @@
+# The Linux system packages of Ever Fire: `.deb` and `.rpm` (spec F17, D-F17-32), built in the
+# pipeline by a pinned `nfpm` from the programs of one target. A system package, so an
+# administrator installs it: `fire` in /usr/bin, the helper and its polkit action at the places
+# D-F17-13 names, and the install manifest `method: package`, which tells Fire that the package
+# manager owns these files and that it updates nothing itself (D-F17-29). A package registers no
+# per-user service: each person's first `fire service install` does.
+#
+# A template: nfpm never reads this file. `cargo xtask nfpm-config` fills each FIRE_ name below
+# (FIRE_ARCH amd64 or arm64, FIRE_VERSION, and the absolute paths FIRE_PROGRAM, FIRE_HELPER,
+# FIRE_POLICY, FIRE_RELEASE, FIRE_MANIFEST, FIRE_LICENSE, FIRE_NOTICE, FIRE_NOTICES) and refuses a name it does not fill or a source that
+# is not there, so nothing is left for nfpm to expand: nfpm expands variables in `contents` only
+# where an entry says `expand: true` (D-F17-65).
+name: ever-fire
+arch: ${FIRE_ARCH}
+platform: linux
+version: ${FIRE_VERSION}
+version_schema: semver
+section: utils
+priority: optional
+maintainer: Ever
+description: |
+  Ever Fire makes one machine run AI inference the best possible way: it probes the
+  hardware, sets up and tunes local inference engines from reviewed recipes, and serves
+  them on one local endpoint.
+vendor: Ever
+license: Apache-2.0
+contents:
+  # The three folders that are the package's own, so that removing it leaves none of them: rpm
+  # removes only a folder a package owns, where dpkg removes one it has emptied (found by the
+  # packages' installation in the pipeline, spec F20, D-F20-50).
+  - dst: /usr/libexec/ever-fire
+    type: dir
+    file_info:
+      mode: 0755
+  - dst: /usr/share/ever-fire
+    type: dir
+    file_info:
+      mode: 0755
+  - dst: /usr/share/doc/ever-fire
+    type: dir
+    file_info:
+      mode: 0755
+  - src: ${FIRE_PROGRAM}
+    dst: /usr/bin/fire
+    file_info:
+      mode: 0755
+  - src: ${FIRE_HELPER}
+    dst: /usr/libexec/ever-fire/fire-helper
+    file_info:
+      mode: 0755
+  - src: ${FIRE_POLICY}
+    dst: /usr/share/polkit-1/actions/co.ever.fire.helper.policy
+    file_info:
+      mode: 0644
+  - src: ${FIRE_RELEASE}
+    dst: /usr/share/ever-fire/release.json
+    file_info:
+      mode: 0644
+  - src: ${FIRE_MANIFEST}
+    dst: /usr/share/ever-fire/install.json
+    file_info:
+      mode: 0644
+  # The licence, the notice and the third-party notices (spec F20, D-F20-17).
+  - src: ${FIRE_LICENSE}
+    dst: /usr/share/doc/ever-fire/LICENSE
+    file_info:
+      mode: 0644
+  - src: ${FIRE_NOTICE}
+    dst: /usr/share/doc/ever-fire/NOTICE
+    file_info:
+      mode: 0644
+  - src: ${FIRE_NOTICES}
+    dst: /usr/share/doc/ever-fire/THIRD-PARTY-NOTICES.txt
+    file_info:
+      mode: 0644

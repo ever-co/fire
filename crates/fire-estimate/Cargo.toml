@@ -1,0 +1,28 @@
+[package]
+name = "fire-estimate"
+description = "Ever Fire's memory planner, speed estimator and ranking, parameterised from the knowledge base (spec F06)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# Pure functions over data: no file, no socket, no clock (spec F06, D-F06-1).
+[dependencies]
+fire-types = { workspace = true }
+fire-store = { workspace = true }
+# For the four things that are how a machine reaches a rule: the `Facts` trait, the profile
+# adapter, the predicate evaluator and the class-rule summary. Named by path rather than through
+# the workspace table so that its network feature stays off here: this crate must not link the TLS
+# stack, and is checked for every target on any machine (spec F06, D-F06-1).
+fire-kb = { path = "../fire-kb", default-features = false }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+# The example reads the indices of a release from disk through a generic reader.
+serde = { workspace = true }

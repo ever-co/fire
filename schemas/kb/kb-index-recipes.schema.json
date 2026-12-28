@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RecipesIndex",
+  "description": "`index/recipes.json`: every validated recipe with what the validator computed.",
+  "type": "object",
+  "properties": {
+    "index": {
+      "description": "Always `recipes`.",
+      "$ref": "#/$defs/IndexName"
+    },
+    "items": {
+      "description": "Every recipe, sorted by id.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RecipeEntry"
+      }
+    },
+    "schema": {
+      "description": "The release's schema.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "index",
+    "items"
+  ],
+  "$defs": {
+    "ConsentFlag": {
+      "description": "Something the user must agree to before a variant may run.",
+      "oneOf": [
+        {
+          "description": "A licence has to be accepted before the download.",
+          "type": "string",
+          "const": "licence"
+        },
+        {
+          "description": "The download is larger than the knowledge base's threshold.",
+          "type": "string",
+          "const": "large_download"
+        },
+        {
+          "description": "Anything is downloaded at all, which may cost on a metered connection.",
+          "type": "string",
+          "const": "metered_network"
+        },
+        {
+          "description": "The licence restricts what the result may be used for.",
+          "type": "string",
+          "const": "restricted_licence"
+        },
+        {
+          "description": "The model has not been run by the project: a build of the knowledge base's candidates,\nwhich a person asked for, by naming it or by picking it on the review. Fire asks for it\nitself, and no policy gives it.",
+          "type": "string",
+          "const": "untested_model"
+        }
+      ]
+    },
+    "IndexName": {
+      "description": "One of the fourteen compiled index files of a bundle (spec F03, §3.5).",
+      "oneOf": [
+        {
+          "description": "Every article's frontmatter and its sections.",
+          "type": "string",
+          "const": "articles"
+        },
+        {
+          "description": "Every validated recipe with its computed safety facts.",
+          "type": "string",
+          "const": "recipes"
+        },
+        {
+          "description": "Model families and model entries.",
+          "type": "string",
+          "const": "models"
+        },
+        {
+          "description": "Every artifact pin.",
+          "type": "string",
+          "const": "artifacts"
+        },
+        {
+          "description": "The class rules and the class articles.",
+          "type": "string",
+          "const": "classes"
+        },
+        {
+          "description": "Intents, residency, licences, thresholds and the download hosts.",
+          "type": "string",
+          "const": "policy"
+        },
+        {
+          "description": "Service definitions per engine.",
+          "type": "string",
+          "const": "services"
+        },
+        {
+          "description": "Protocol adapters per engine.",
+          "type": "string",
+          "const": "adapters"
+        },
+        {
+          "description": "Benchmark profiles.",
+          "type": "string",
+          "const": "bench"
+        },
+        {
+          "description": "Where other tools keep models.",
+          "type": "string",
+          "const": "scan"
+        },
+        {
+          "description": "Cloud provider capabilities.",
+          "type": "string",
+          "const": "providers"
+        },
+        {
+          "description": "The setup brain catalogue.",
+          "type": "string",
+          "const": "brains"
+        },
+        {
+          "description": "Agent prompts, questions and reasons.",
+          "type": "string",
+          "const": "prompts"
+        },
+        {
+          "description": "Aggregates over the measured results.",
+          "type": "string",
+          "const": "results"
+        }
+      ]
+    },
+    "RecipeEntry": {
+      "description": "One recipe, with its computed safety facts.\n\nThe recipe body itself is an open object: it is F04's to type, and nothing in this crate reads\na step. Its knowledge-base file references have already been rewritten to `files/…` paths.",
+      "type": "object",
+      "properties": {
+        "consent": {
+          "description": "The union of the steps' consent flags.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ConsentFlag"
+          }
+        },
+        "path": {
+          "description": "The recipe's path in the knowledge-base repository.",
+          "type": "string"
+        },
+        "recipe": {
+          "description": "The recipe as written and validated (F04).",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "safety": {
+          "description": "The highest safety class among the recipe's steps.",
+          "$ref": "#/$defs/SafetyClass"
+        },
+        "variants": {
+          "description": "The same facts per variant.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RecipeVariantFacts"
+          }
+        }
+      },
+      "required": [
+        "path",
+        "recipe",
+        "safety"
+      ]
+    },
+    "RecipeVariantFacts": {
+      "description": "What the validator computed for one variant of a recipe.",
+      "type": "object",
+      "properties": {
+        "consent": {
+          "description": "What the user has to agree to.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ConsentFlag"
+          }
+        },
+        "download_bytes": {
+          "description": "The total of `downloads`, plus the largest value of each artifact parameter.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "downloads": {
+          "description": "What it downloads, by artifact id.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/VariantDownload"
+          }
+        },
+        "id": {
+          "description": "The variant's id.",
+          "type": "string"
+        },
+        "safety": {
+          "description": "Its safety class.",
+          "$ref": "#/$defs/SafetyClass"
+        },
+        "second_reviewer": {
+          "description": "Whether the knowledge base required a second reviewer for it (`S3` and above).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "safety",
+        "second_reviewer",
+        "download_bytes"
+      ]
+    },
+    "SafetyClass": {
+      "description": "How risky a step is. A later class is riskier; the classes are ordered.",
+      "oneOf": [
+        {
+          "description": "Reads only.",
+          "type": "string",
+          "const": "S0"
+        },
+        {
+          "description": "Writes only inside Fire's state root and model store.",
+          "type": "string",
+          "const": "S1"
+        },
+        {
+          "description": "A reversible change outside Fire's root but inside the user's profile.",
+          "type": "string",
+          "const": "S2"
+        },
+        {
+          "description": "Needs elevation: drivers, system packages, system services, system settings.",
+          "type": "string",
+          "const": "S3"
+        },
+        {
+          "description": "Disruptive: a reboot, a sign-out, stopping software Fire did not start.",
+          "type": "string",
+          "const": "S4"
+        }
+      ]
+    },
+    "VariantDownload": {
+      "description": "One download of a variant.",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The artifact's id.",
+          "type": "string"
+        },
+        "bytes": {
+          "description": "Its size in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "artifact",
+        "bytes"
+      ]
+    }
+  }
+}

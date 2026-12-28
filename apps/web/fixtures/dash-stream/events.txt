@@ -1,0 +1,307 @@
+event: hello
+data: {"api_version":"v1","heartbeat_s":15,"lifetime_s":900}
+
+event: sample
+data: {"at":"2026-11-18T05:43:43.757Z","interval_ms":10000,"cpu":{"busy_percent":22.321428571428573},"memory":{"total_bytes":34240770048,"available_bytes":14206775296},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453250560}}
+
+event: sample
+data: {"at":"2026-11-18T05:43:53.862Z","interval_ms":10000,"cpu":{"busy_percent":19.783616692426584},"memory":{"total_bytes":34240770048,"available_bytes":14192594944},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453152256}}
+
+event: sample
+data: {"at":"2026-11-18T05:44:03.999Z","interval_ms":10000,"cpu":{"busy_percent":27.293754818812644},"memory":{"total_bytes":34240770048,"available_bytes":14152720384},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453078528}}
+
+event: sample
+data: {"at":"2026-11-18T05:44:14.097Z","interval_ms":10000,"cpu":{"busy_percent":11.063829787234042},"memory":{"total_bytes":34240770048,"available_bytes":14132670464},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453066240}}
+
+event: sample
+data: {"at":"2026-11-18T05:44:24.251Z","interval_ms":10000,"cpu":{"busy_percent":19.738360908041557},"memory":{"total_bytes":34240770048,"available_bytes":14164369408},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453058048}}
+
+event: sample
+data: {"at":"2026-11-18T05:44:34.323Z","interval_ms":10000,"cpu":{"busy_percent":7.447633824670287},"memory":{"total_bytes":34240770048,"available_bytes":14132383744},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453049856}}
+
+event: sample
+data: {"at":"2026-11-18T05:44:44.383Z","interval_ms":10000,"cpu":{"busy_percent":6.5605590062111805},"memory":{"total_bytes":34240770048,"available_bytes":14169817088},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453045760}}
+
+event: sample
+data: {"at":"2026-11-18T05:44:54.504Z","interval_ms":10000,"cpu":{"busy_percent":12.924382716049381},"memory":{"total_bytes":34240770048,"available_bytes":14175080448},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453045760}}
+
+event: sample
+data: {"at":"2026-11-18T05:45:04.574Z","interval_ms":10000,"cpu":{"busy_percent":7.725155279503106},"memory":{"total_bytes":34240770048,"available_bytes":14163378176},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453004800}}
+
+event: sample
+data: {"at":"2026-11-18T05:45:14.677Z","interval_ms":10000,"cpu":{"busy_percent":8.500772797527048},"memory":{"total_bytes":34240770048,"available_bytes":14170947584},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453004800}}
+
+event: sample
+data: {"at":"2026-11-18T05:45:24.747Z","interval_ms":10000,"cpu":{"busy_percent":11.25776397515528},"memory":{"total_bytes":34240770048,"available_bytes":14183907328},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453004800}}
+
+event: sample
+data: {"at":"2026-11-18T05:45:34.831Z","interval_ms":10000,"cpu":{"busy_percent":9.604957397366382},"memory":{"total_bytes":34240770048,"available_bytes":14193963008},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453004800}}
+
+event: sample
+data: {"at":"2026-11-18T05:45:44.949Z","interval_ms":10000,"cpu":{"busy_percent":12.625482625482626},"memory":{"total_bytes":34240770048,"available_bytes":14181462016},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453004800}}
+
+event: sample
+data: {"at":"2026-11-18T05:45:55.019Z","interval_ms":10000,"cpu":{"busy_percent":7.596899224806202},"memory":{"total_bytes":34240770048,"available_bytes":14176669696},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453004800}}
+
+event: sample
+data: {"at":"2026-11-18T05:46:05.094Z","interval_ms":10000,"cpu":{"busy_percent":10.465116279069768},"memory":{"total_bytes":34240770048,"available_bytes":14192967680},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21453025280}}
+
+event: sample
+data: {"at":"2026-11-18T05:46:15.182Z","interval_ms":10000,"cpu":{"busy_percent":7.713178294573643},"memory":{"total_bytes":34240770048,"available_bytes":14169821184},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452935168}}
+
+event: sample
+data: {"at":"2026-11-18T05:46:25.257Z","interval_ms":10000,"cpu":{"busy_percent":7.286821705426356},"memory":{"total_bytes":34240770048,"available_bytes":14180515840},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452935168}}
+
+event: sample
+data: {"at":"2026-11-18T05:46:35.380Z","interval_ms":10000,"cpu":{"busy_percent":8.526234567901234},"memory":{"total_bytes":34240770048,"available_bytes":14186897408},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452935168}}
+
+event: sample
+data: {"at":"2026-11-18T05:46:45.475Z","interval_ms":10000,"cpu":{"busy_percent":9.24922600619195},"memory":{"total_bytes":34240770048,"available_bytes":14173462528},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452935168}}
+
+event: sample
+data: {"at":"2026-11-18T05:46:55.536Z","interval_ms":10000,"cpu":{"busy_percent":8.812111801242237},"memory":{"total_bytes":34240770048,"available_bytes":14161846272},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452935168}}
+
+event: sample
+data: {"at":"2026-11-18T05:47:05.637Z","interval_ms":10000,"cpu":{"busy_percent":12.944358578052551},"memory":{"total_bytes":34240770048,"available_bytes":14203670528},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452890112}}
+
+event: sample
+data: {"at":"2026-11-18T05:47:15.725Z","interval_ms":10000,"cpu":{"busy_percent":15.232558139534882},"memory":{"total_bytes":34240770048,"available_bytes":14200320000},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452877824}}
+
+event: sample
+data: {"at":"2026-11-18T05:47:25.821Z","interval_ms":10000,"cpu":{"busy_percent":7.043343653250774},"memory":{"total_bytes":34240770048,"available_bytes":14182875136},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452877824}}
+
+event: sample
+data: {"at":"2026-11-18T05:47:35.937Z","interval_ms":10000,"cpu":{"busy_percent":8.65533230293663},"memory":{"total_bytes":34240770048,"available_bytes":14203957248},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452877824}}
+
+event: sample
+data: {"at":"2026-11-18T05:47:46.007Z","interval_ms":10000,"cpu":{"busy_percent":13.953488372093023},"memory":{"total_bytes":34240770048,"available_bytes":14199861248},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452570624}}
+
+event: sample
+data: {"at":"2026-11-18T05:47:56.119Z","interval_ms":10000,"cpu":{"busy_percent":8.65533230293663},"memory":{"total_bytes":34240770048,"available_bytes":14190489600},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452554240}}
+
+id: 10
+event: status
+data: {"alerts":[{"code":"MODEL_NOT_SERVED","sentence":"The model model.qwen3-6-35b-a3b of the slot text is not served (RESTARTING).","since":"2026-11-18T05:48:04.201Z","subject":{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","kind":"service"}}],"api_features":["active","alerts","benchmarks","brain","brain_select","calibration","capabilities","catalog","catalog_models","events","health","kb","kb_sync","keys","launch_tokens","machine","machine_class","metrics","models","openapi","profile_save","ready","residency","run_bench","run_tuning","runs","runs_write","service_logs","services","services_write","sessions","settings","settings_write","sharing","shutdown","sign_in","status","status_events","telemetry","telemetry_series","undo","update","usage","web","workloads"],"api_version":"v1","channel":"edge","commit":"655c84a5a827","endpoint":{"base_url":"http://127.0.0.1:49407/v1","examples":[{"command":"'{\"model\":\"model.qwen3-6-35b-a3b\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}' | curl.exe http://127.0.0.1:49407/v1/chat/completions -H \"Authorization: Bearer <key>\" -H \"Content-Type: application/json\" --data-binary '@-'","model":"model.qwen3-6-35b-a3b","shell":"powershell"}],"models":[{"model":"model.qwen3-6-35b-a3b","reason":"RESTARTING","resident":true,"service_id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","serving":false,"slot":"text"}]},"layout_version":1,"machine_id":"mch_01M7PBSQYK342KA88GR7MRGWBG","operation":{"error":{"code":"release_unavailable","exit_code":26,"message":"`edge` has no release yet","reason":"NO_RELEASE_ON_CHANNEL"},"finished":"2026-11-18T05:33:07.079Z","kind":"update_check","op_id":"op_01M7PJ9WJV3ZRF7AJZZ1CRTJE5","started":"2026-11-18T05:33:03.963Z","state":"failed"},"profile":"debug","read_only":false,"schema_version":1,"scope":"user","server_id":"srv_01M7PJ0QKRPQ0CA1V9VFPSZVDS","setup":{"offers":["plan","undo"],"run_id":"run_01M7PBT8PTT57JMF82SBGJARNC","writer":"self"},"state":"degraded","target":"x86_64-pc-windows-msvc","version":"0.1.0-dev"}
+
+id: 11
+event: services
+data: {"services":[{"definition":"llama-server","engine":"engine.llama-cpp","last_exit":{"at":"2026-11-18T05:48:04.097Z","by":"itself","code":6,"fixes":[],"log":"services/svc_01M7PBTA463XK9SPSG3Y3CEQR5/logs/engine.log","phase":"ready"},"load":{"available_after_bytes":14306660352,"available_before_bytes":14283718656,"before":{"at":"2026-11-18T05:38:03.851Z","cpu_busy_percent":6.153846153846154,"logical_processors":4,"memory_available_bytes":14279245824,"memory_total_bytes":34240770048,"window_ms":1007},"during":{"at":"2026-11-18T05:38:06.193Z","cpu_busy_percent":26.845637583892618,"cpu_other_percent":26.684969203429894,"logical_processors":4,"memory_available_bytes":14306660352,"memory_total_bytes":34240770048,"window_ms":2334},"load_ms":2073,"process":{"at":"2026-11-18T05:38:06.189Z","cpu_ms":15,"private_bytes":749568,"resident_bytes":3923968,"resident_peak_bytes":3948544,"scope":"process","source":{"cpu_ms":"GetProcessTimes","private_bytes":"PrivateUsage","resident_bytes":"WorkingSetSize","resident_peak_bytes":"PeakWorkingSetSize"}},"proof_ms":1,"ready_at":"2026-11-18T05:38:05.926Z","service_id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","spawned":"2026-11-18T05:38:03.852Z"},"log":"services/svc_01M7PBTA463XK9SPSG3Y3CEQR5/logs/engine.log","model":"model.qwen3-6-35b-a3b","offers":["start"],"restarts":0,"service_id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","since":"2026-11-18T05:48:04.098Z","slot":"text","state":"exited","upstream_auth":"bearer"}]}
+
+event: sample
+data: {"at":"2026-11-18T05:48:06.194Z","interval_ms":10000,"cpu":{"busy_percent":8.914728682170542},"memory":{"total_bytes":34240770048,"available_bytes":14206287872},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"exited"}],"storage":{"models_free_bytes":21452554240}}
+
+id: 12
+event: status
+data: {"api_features":["active","alerts","benchmarks","brain","brain_select","calibration","capabilities","catalog","catalog_models","events","health","kb","kb_sync","keys","launch_tokens","machine","machine_class","metrics","models","openapi","profile_save","ready","residency","run_bench","run_tuning","runs","runs_write","service_logs","services","services_write","sessions","settings","settings_write","sharing","shutdown","sign_in","status","status_events","telemetry","telemetry_series","undo","update","usage","web","workloads"],"api_version":"v1","channel":"edge","commit":"655c84a5a827","endpoint":{"base_url":"http://127.0.0.1:49407/v1","examples":[{"command":"'{\"model\":\"model.qwen3-6-35b-a3b\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}' | curl.exe http://127.0.0.1:49407/v1/chat/completions -H \"Authorization: Bearer <key>\" -H \"Content-Type: application/json\" --data-binary '@-'","model":"model.qwen3-6-35b-a3b","shell":"powershell"}],"models":[{"model":"model.qwen3-6-35b-a3b","resident":true,"service_id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","serving":true,"slot":"text"}]},"layout_version":1,"machine_id":"mch_01M7PBSQYK342KA88GR7MRGWBG","operation":{"error":{"code":"release_unavailable","exit_code":26,"message":"`edge` has no release yet","reason":"NO_RELEASE_ON_CHANNEL"},"finished":"2026-11-18T05:33:07.079Z","kind":"update_check","op_id":"op_01M7PJ9WJV3ZRF7AJZZ1CRTJE5","started":"2026-11-18T05:33:03.963Z","state":"failed"},"profile":"debug","read_only":false,"schema_version":1,"scope":"user","server_id":"srv_01M7PJ0QKRPQ0CA1V9VFPSZVDS","setup":{"offers":["plan","undo"],"run_id":"run_01M7PBT8PTT57JMF82SBGJARNC","writer":"self"},"state":"ready","target":"x86_64-pc-windows-msvc","version":"0.1.0-dev"}
+
+id: 13
+event: services
+data: {"services":[{"confinement":{"network":"none","notes":["NOT_ASKED","LOOPBACK_UNPROVEN"],"writes":"none"},"definition":"llama-server","engine":"engine.llama-cpp","last_exit":{"at":"2026-11-18T05:48:04.097Z","by":"itself","code":6,"fixes":[],"log":"services/svc_01M7PBTA463XK9SPSG3Y3CEQR5/logs/engine.log","phase":"ready"},"load":{"available_after_bytes":14201581568,"available_before_bytes":14203326464,"before":{"at":"2026-11-18T05:48:06.204Z","cpu_busy_percent":8.949416342412452,"logical_processors":4,"memory_available_bytes":14206287872,"memory_total_bytes":34240770048,"window_ms":1007},"during":{"at":"2026-11-18T05:48:08.540Z","cpu_busy_percent":13.636363636363635,"cpu_other_percent":13.475281162136831,"logical_processors":4,"memory_available_bytes":14201581568,"memory_total_bytes":34240770048,"window_ms":2328},"load_ms":2069,"process":{"at":"2026-11-18T05:48:08.536Z","cpu_ms":15,"private_bytes":712704,"resident_bytes":3907584,"resident_peak_bytes":3932160,"scope":"process","source":{"cpu_ms":"GetProcessTimes","private_bytes":"PrivateUsage","resident_bytes":"WorkingSetSize","resident_peak_bytes":"PeakWorkingSetSize"}},"proof_ms":1,"ready_at":"2026-11-18T05:48:08.275Z","service_id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","spawned":"2026-11-18T05:48:06.205Z"},"log":"services/svc_01M7PBTA463XK9SPSG3Y3CEQR5/logs/engine.log","model":"model.qwen3-6-35b-a3b","offers":["stop","restart"],"pid":19360,"port":50435,"restarts":1,"service_id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","since":"2026-11-18T05:48:08.541Z","slot":"text","state":"ready","upstream_auth":"bearer"}]}
+
+event: sample
+data: {"at":"2026-11-18T05:48:16.292Z","interval_ms":10000,"cpu":{"busy_percent":10.139318885448917},"memory":{"total_bytes":34240770048,"available_bytes":14190280704},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452525568}}
+
+event: sample
+data: {"at":"2026-11-18T05:48:26.359Z","interval_ms":10000,"cpu":{"busy_percent":9.658650116369278},"memory":{"total_bytes":34240770048,"available_bytes":14172106752},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452500992}}
+
+event: sample
+data: {"at":"2026-11-18T05:48:36.435Z","interval_ms":10000,"cpu":{"busy_percent":7.253685027152831},"memory":{"total_bytes":34240770048,"available_bytes":14198157312},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452509184}}
+
+event: sample
+data: {"at":"2026-11-18T05:48:46.537Z","interval_ms":10000,"cpu":{"busy_percent":9.8145285935085},"memory":{"total_bytes":34240770048,"available_bytes":14198333440},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452509184}}
+
+event: sample
+data: {"at":"2026-11-18T05:48:56.619Z","interval_ms":10000,"cpu":{"busy_percent":15.155038759689923},"memory":{"total_bytes":34240770048,"available_bytes":14182006784},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452435456}}
+
+event: sample
+data: {"at":"2026-11-18T05:49:06.714Z","interval_ms":10000,"cpu":{"busy_percent":8.591331269349846},"memory":{"total_bytes":34240770048,"available_bytes":14210670592},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452435456}}
+
+event: sample
+data: {"at":"2026-11-18T05:49:16.827Z","interval_ms":10000,"cpu":{"busy_percent":9.080370942812984},"memory":{"total_bytes":34240770048,"available_bytes":14196133888},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452435456}}
+
+event: sample
+data: {"at":"2026-11-18T05:49:26.891Z","interval_ms":10000,"cpu":{"busy_percent":7.677394338891043},"memory":{"total_bytes":34240770048,"available_bytes":14188457984},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452496896}}
+
+event: sample
+data: {"at":"2026-11-18T05:49:36.985Z","interval_ms":10000,"cpu":{"busy_percent":11.003487020534676},"memory":{"total_bytes":34240770048,"available_bytes":14196142080},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452496896}}
+
+event: sample
+data: {"at":"2026-11-18T05:49:47.063Z","interval_ms":10000,"cpu":{"busy_percent":15.0},"memory":{"total_bytes":34240770048,"available_bytes":14193950720},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452496896}}
+
+event: sample
+data: {"at":"2026-11-18T05:49:57.126Z","interval_ms":10000,"cpu":{"busy_percent":9.37984496124031},"memory":{"total_bytes":34240770048,"available_bytes":14160257024},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452423168}}
+
+event: sample
+data: {"at":"2026-11-18T05:50:07.204Z","interval_ms":10000,"cpu":{"busy_percent":11.085271317829458},"memory":{"total_bytes":34240770048,"available_bytes":14169698304},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452419072}}
+
+event: sample
+data: {"at":"2026-11-18T05:50:17.288Z","interval_ms":10000,"cpu":{"busy_percent":12.674418604651164},"memory":{"total_bytes":34240770048,"available_bytes":14168977408},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452091392}}
+
+event: sample
+data: {"at":"2026-11-18T05:50:27.367Z","interval_ms":10000,"cpu":{"busy_percent":8.217054263565892},"memory":{"total_bytes":34240770048,"available_bytes":14152425472},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452148736}}
+
+event: sample
+data: {"at":"2026-11-18T05:50:37.432Z","interval_ms":10000,"cpu":{"busy_percent":8.11335403726708},"memory":{"total_bytes":34240770048,"available_bytes":14160007168},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452017664}}
+
+event: sample
+data: {"at":"2026-11-18T05:50:47.512Z","interval_ms":10000,"cpu":{"busy_percent":8.023255813953488},"memory":{"total_bytes":34240770048,"available_bytes":14169272320},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452017664}}
+
+event: sample
+data: {"at":"2026-11-18T05:50:57.575Z","interval_ms":10000,"cpu":{"busy_percent":8.88975155279503},"memory":{"total_bytes":34240770048,"available_bytes":14139772928},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451948032}}
+
+event: sample
+data: {"at":"2026-11-18T05:51:07.666Z","interval_ms":10000,"cpu":{"busy_percent":10.642414860681114},"memory":{"total_bytes":34240770048,"available_bytes":14148972544},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452062720}}
+
+event: sample
+data: {"at":"2026-11-18T05:51:17.751Z","interval_ms":10000,"cpu":{"busy_percent":6.545313710302092},"memory":{"total_bytes":34240770048,"available_bytes":14159093760},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452062720}}
+
+event: sample
+data: {"at":"2026-11-18T05:51:27.826Z","interval_ms":10000,"cpu":{"busy_percent":8.99922420480993},"memory":{"total_bytes":34240770048,"available_bytes":14150098944},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21452062720}}
+
+event: sample
+data: {"at":"2026-11-18T05:51:37.904Z","interval_ms":10000,"cpu":{"busy_percent":7.286821705426356},"memory":{"total_bytes":34240770048,"available_bytes":14137577472},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451931648}}
+
+event: sample
+data: {"at":"2026-11-18T05:51:47.992Z","interval_ms":10000,"cpu":{"busy_percent":17.840557275541798},"memory":{"total_bytes":34240770048,"available_bytes":14162989056},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451931648}}
+
+event: sample
+data: {"at":"2026-11-18T05:51:58.067Z","interval_ms":10000,"cpu":{"busy_percent":6.705426356589148},"memory":{"total_bytes":34240770048,"available_bytes":14138912768},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451931648}}
+
+event: sample
+data: {"at":"2026-11-18T05:52:08.131Z","interval_ms":10000,"cpu":{"busy_percent":7.996894409937888},"memory":{"total_bytes":34240770048,"available_bytes":14146912256},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451931648}}
+
+event: sample
+data: {"at":"2026-11-18T05:52:18.226Z","interval_ms":10000,"cpu":{"busy_percent":8.1656346749226},"memory":{"total_bytes":34240770048,"available_bytes":14158970880},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451931648}}
+
+event: sample
+data: {"at":"2026-11-18T05:52:28.301Z","interval_ms":10000,"cpu":{"busy_percent":8.643410852713178},"memory":{"total_bytes":34240770048,"available_bytes":14156103680},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451862016}}
+
+event: sample
+data: {"at":"2026-11-18T05:52:38.399Z","interval_ms":10000,"cpu":{"busy_percent":8.862229102167182},"memory":{"total_bytes":34240770048,"available_bytes":14145835008},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451862016}}
+
+event: sample
+data: {"at":"2026-11-18T05:52:48.490Z","interval_ms":10000,"cpu":{"busy_percent":14.1640866873065},"memory":{"total_bytes":34240770048,"available_bytes":14155636736},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451853824}}
+
+event: sample
+data: {"at":"2026-11-18T05:52:58.601Z","interval_ms":10000,"cpu":{"busy_percent":11.16692426584235},"memory":{"total_bytes":34240770048,"available_bytes":14153121792},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3883008,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451853824}}
+
+event: sample
+data: {"at":"2026-11-18T05:53:08.662Z","interval_ms":10000,"cpu":{"busy_percent":8.190993788819876},"memory":{"total_bytes":34240770048,"available_bytes":14158897152},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451792384}}
+
+event: sample
+data: {"at":"2026-11-18T05:53:18.746Z","interval_ms":10000,"cpu":{"busy_percent":6.2015503875969},"memory":{"total_bytes":34240770048,"available_bytes":14178422784},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451714560}}
+
+event: sample
+data: {"at":"2026-11-18T05:53:28.838Z","interval_ms":10000,"cpu":{"busy_percent":11.571207430340557},"memory":{"total_bytes":34240770048,"available_bytes":14205063168},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451714560}}
+
+event: sample
+data: {"at":"2026-11-18T05:53:38.921Z","interval_ms":10000,"cpu":{"busy_percent":9.178931061192873},"memory":{"total_bytes":34240770048,"available_bytes":14184534016},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451714560}}
+
+event: sample
+data: {"at":"2026-11-18T05:53:49.003Z","interval_ms":10000,"cpu":{"busy_percent":12.790697674418606},"memory":{"total_bytes":34240770048,"available_bytes":14189977600},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451714560}}
+
+event: sample
+data: {"at":"2026-11-18T05:53:59.069Z","interval_ms":10000,"cpu":{"busy_percent":13.964313421256788},"memory":{"total_bytes":34240770048,"available_bytes":14179241984},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451649024}}
+
+event: sample
+data: {"at":"2026-11-18T05:54:09.132Z","interval_ms":10000,"cpu":{"busy_percent":6.71583850931677},"memory":{"total_bytes":34240770048,"available_bytes":14149029888},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451644928}}
+
+event: sample
+data: {"at":"2026-11-18T05:54:19.220Z","interval_ms":10000,"cpu":{"busy_percent":8.7141750580945},"memory":{"total_bytes":34240770048,"available_bytes":14198910976},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451644928}}
+
+event: sample
+data: {"at":"2026-11-18T05:54:29.290Z","interval_ms":10000,"cpu":{"busy_percent":6.788207913110939},"memory":{"total_bytes":34240770048,"available_bytes":14194143232},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451710464}}
+
+event: sample
+data: {"at":"2026-11-18T05:54:39.357Z","interval_ms":10000,"cpu":{"busy_percent":9.976708074534162},"memory":{"total_bytes":34240770048,"available_bytes":14180782080},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3907584,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451710464}}
+
+event: sample
+data: {"at":"2026-11-18T05:54:49.431Z","interval_ms":10000,"cpu":{"busy_percent":6.550387596899225},"memory":{"total_bytes":34240770048,"available_bytes":14192218112},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451710464}}
+
+event: sample
+data: {"at":"2026-11-18T05:54:59.510Z","interval_ms":10000,"cpu":{"busy_percent":11.821705426356589},"memory":{"total_bytes":34240770048,"available_bytes":14177800192},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451575296}}
+
+event: sample
+data: {"at":"2026-11-18T05:55:09.594Z","interval_ms":10000,"cpu":{"busy_percent":11.085271317829458},"memory":{"total_bytes":34240770048,"available_bytes":14173278208},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451575296}}
+
+event: sample
+data: {"at":"2026-11-18T05:55:19.664Z","interval_ms":10000,"cpu":{"busy_percent":6.24031007751938},"memory":{"total_bytes":34240770048,"available_bytes":14162137088},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451575296}}
+
+event: sample
+data: {"at":"2026-11-18T05:55:29.759Z","interval_ms":10000,"cpu":{"busy_percent":9.597523219814242},"memory":{"total_bytes":34240770048,"available_bytes":14172008448},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451505664}}
+
+event: sample
+data: {"at":"2026-11-18T05:55:39.946Z","interval_ms":10000,"cpu":{"busy_percent":20.322085889570552},"memory":{"total_bytes":34240770048,"available_bytes":14161027072},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451481088}}
+
+event: sample
+data: {"at":"2026-11-18T05:55:50.023Z","interval_ms":10000,"cpu":{"busy_percent":11.24031007751938},"memory":{"total_bytes":34240770048,"available_bytes":14152114176},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451481088}}
+
+event: sample
+data: {"at":"2026-11-18T05:56:00.137Z","interval_ms":10000,"cpu":{"busy_percent":10.123647604327667},"memory":{"total_bytes":34240770048,"available_bytes":14188027904},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451546624}}
+
+event: sample
+data: {"at":"2026-11-18T05:56:10.208Z","interval_ms":10000,"cpu":{"busy_percent":7.403100775193798},"memory":{"total_bytes":34240770048,"available_bytes":14163156992},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451546624}}
+
+event: sample
+data: {"at":"2026-11-18T05:56:20.269Z","interval_ms":10000,"cpu":{"busy_percent":7.298136645962733},"memory":{"total_bytes":34240770048,"available_bytes":14162468864},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451546624}}
+
+event: sample
+data: {"at":"2026-11-18T05:56:30.369Z","interval_ms":10000,"cpu":{"busy_percent":9.636222910216718},"memory":{"total_bytes":34240770048,"available_bytes":14174527488},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451546624}}
+
+event: sample
+data: {"at":"2026-11-18T05:56:40.453Z","interval_ms":10000,"cpu":{"busy_percent":7.314241486068111},"memory":{"total_bytes":34240770048,"available_bytes":14171512832},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451546624}}
+
+event: sample
+data: {"at":"2026-11-18T05:56:50.532Z","interval_ms":10000,"cpu":{"busy_percent":10.271317829457365},"memory":{"total_bytes":34240770048,"available_bytes":14163210240},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451481088}}
+
+event: sample
+data: {"at":"2026-11-18T05:57:00.608Z","interval_ms":10000,"cpu":{"busy_percent":8.656832298136646},"memory":{"total_bytes":34240770048,"available_bytes":14165995520},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451448320}}
+
+event: sample
+data: {"at":"2026-11-18T05:57:10.713Z","interval_ms":10000,"cpu":{"busy_percent":11.282843894899536},"memory":{"total_bytes":34240770048,"available_bytes":14173585408},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451444224}}
+
+event: sample
+data: {"at":"2026-11-18T05:57:20.794Z","interval_ms":10000,"cpu":{"busy_percent":8.255813953488373},"memory":{"total_bytes":34240770048,"available_bytes":14167502848},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451444224}}
+
+event: sample
+data: {"at":"2026-11-18T05:57:30.870Z","interval_ms":10000,"cpu":{"busy_percent":6.744186046511628},"memory":{"total_bytes":34240770048,"available_bytes":14176235520},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451378688}}
+
+event: sample
+data: {"at":"2026-11-18T05:57:40.938Z","interval_ms":10000,"cpu":{"busy_percent":10.08533747090768},"memory":{"total_bytes":34240770048,"available_bytes":14188978176},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451239424}}
+
+event: sample
+data: {"at":"2026-11-18T05:57:51.020Z","interval_ms":10000,"cpu":{"busy_percent":11.890007745933385},"memory":{"total_bytes":34240770048,"available_bytes":14172684288},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451194368}}
+
+event: sample
+data: {"at":"2026-11-18T05:58:01.093Z","interval_ms":10000,"cpu":{"busy_percent":7.065217391304348},"memory":{"total_bytes":34240770048,"available_bytes":14175703040},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451190272}}
+
+id: 14
+event: status
+data: {"alerts":[{"code":"MODEL_NOT_SERVED","sentence":"The model model.qwen3-6-35b-a3b of the slot text is not served (RESTARTING).","since":"2026-11-18T05:58:06.583Z","subject":{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","kind":"service"}}],"api_features":["active","alerts","benchmarks","brain","brain_select","calibration","capabilities","catalog","catalog_models","events","health","kb","kb_sync","keys","launch_tokens","machine","machine_class","metrics","models","openapi","profile_save","ready","residency","run_bench","run_tuning","runs","runs_write","service_logs","services","services_write","sessions","settings","settings_write","sharing","shutdown","sign_in","status","status_events","telemetry","telemetry_series","undo","update","usage","web","workloads"],"api_version":"v1","channel":"edge","commit":"655c84a5a827","endpoint":{"base_url":"http://127.0.0.1:49407/v1","examples":[{"command":"'{\"model\":\"model.qwen3-6-35b-a3b\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}' | curl.exe http://127.0.0.1:49407/v1/chat/completions -H \"Authorization: Bearer <key>\" -H \"Content-Type: application/json\" --data-binary '@-'","model":"model.qwen3-6-35b-a3b","shell":"powershell"}],"models":[{"model":"model.qwen3-6-35b-a3b","reason":"RESTARTING","resident":true,"service_id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","serving":false,"slot":"text"}]},"layout_version":1,"machine_id":"mch_01M7PBSQYK342KA88GR7MRGWBG","operation":{"error":{"code":"release_unavailable","exit_code":26,"message":"`edge` has no release yet","reason":"NO_RELEASE_ON_CHANNEL"},"finished":"2026-11-18T05:33:07.079Z","kind":"update_check","op_id":"op_01M7PJ9WJV3ZRF7AJZZ1CRTJE5","started":"2026-11-18T05:33:03.963Z","state":"failed"},"profile":"debug","read_only":false,"schema_version":1,"scope":"user","server_id":"srv_01M7PJ0QKRPQ0CA1V9VFPSZVDS","setup":{"offers":["plan","undo"],"run_id":"run_01M7PBT8PTT57JMF82SBGJARNC","writer":"self"},"state":"degraded","target":"x86_64-pc-windows-msvc","version":"0.1.0-dev"}
+
+id: 15
+event: services
+data: {"services":[{"definition":"llama-server","engine":"engine.llama-cpp","last_exit":{"at":"2026-11-18T05:58:06.381Z","by":"itself","code":6,"fixes":[],"log":"services/svc_01M7PBTA463XK9SPSG3Y3CEQR5/logs/engine.log","phase":"ready"},"load":{"available_after_bytes":14201581568,"available_before_bytes":14203326464,"before":{"at":"2026-11-18T05:48:06.204Z","cpu_busy_percent":8.949416342412452,"logical_processors":4,"memory_available_bytes":14206287872,"memory_total_bytes":34240770048,"window_ms":1007},"during":{"at":"2026-11-18T05:48:08.540Z","cpu_busy_percent":13.636363636363635,"cpu_other_percent":13.475281162136831,"logical_processors":4,"memory_available_bytes":14201581568,"memory_total_bytes":34240770048,"window_ms":2328},"load_ms":2069,"process":{"at":"2026-11-18T05:48:08.536Z","cpu_ms":15,"private_bytes":712704,"resident_bytes":3907584,"resident_peak_bytes":3932160,"scope":"process","source":{"cpu_ms":"GetProcessTimes","private_bytes":"PrivateUsage","resident_bytes":"WorkingSetSize","resident_peak_bytes":"PeakWorkingSetSize"}},"proof_ms":1,"ready_at":"2026-11-18T05:48:08.275Z","service_id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","spawned":"2026-11-18T05:48:06.205Z"},"log":"services/svc_01M7PBTA463XK9SPSG3Y3CEQR5/logs/engine.log","model":"model.qwen3-6-35b-a3b","offers":["start"],"restarts":0,"service_id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","since":"2026-11-18T05:58:06.382Z","slot":"text","state":"exited","upstream_auth":"bearer"}]}
+
+id: 16
+event: status
+data: {"api_features":["active","alerts","benchmarks","brain","brain_select","calibration","capabilities","catalog","catalog_models","events","health","kb","kb_sync","keys","launch_tokens","machine","machine_class","metrics","models","openapi","profile_save","ready","residency","run_bench","run_tuning","runs","runs_write","service_logs","services","services_write","sessions","settings","settings_write","sharing","shutdown","sign_in","status","status_events","telemetry","telemetry_series","undo","update","usage","web","workloads"],"api_version":"v1","channel":"edge","commit":"655c84a5a827","endpoint":{"base_url":"http://127.0.0.1:49407/v1","examples":[{"command":"'{\"model\":\"model.qwen3-6-35b-a3b\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}' | curl.exe http://127.0.0.1:49407/v1/chat/completions -H \"Authorization: Bearer <key>\" -H \"Content-Type: application/json\" --data-binary '@-'","model":"model.qwen3-6-35b-a3b","shell":"powershell"}],"models":[{"model":"model.qwen3-6-35b-a3b","resident":true,"service_id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","serving":true,"slot":"text"}]},"layout_version":1,"machine_id":"mch_01M7PBSQYK342KA88GR7MRGWBG","operation":{"error":{"code":"release_unavailable","exit_code":26,"message":"`edge` has no release yet","reason":"NO_RELEASE_ON_CHANNEL"},"finished":"2026-11-18T05:33:07.079Z","kind":"update_check","op_id":"op_01M7PJ9WJV3ZRF7AJZZ1CRTJE5","started":"2026-11-18T05:33:03.963Z","state":"failed"},"profile":"debug","read_only":false,"schema_version":1,"scope":"user","server_id":"srv_01M7PJ0QKRPQ0CA1V9VFPSZVDS","setup":{"offers":["plan","undo"],"run_id":"run_01M7PBT8PTT57JMF82SBGJARNC","writer":"self"},"state":"ready","target":"x86_64-pc-windows-msvc","version":"0.1.0-dev"}
+
+id: 17
+event: services
+data: {"services":[{"confinement":{"network":"none","notes":["NOT_ASKED","LOOPBACK_UNPROVEN"],"writes":"none"},"definition":"llama-server","engine":"engine.llama-cpp","last_exit":{"at":"2026-11-18T05:58:06.381Z","by":"itself","code":6,"fixes":[],"log":"services/svc_01M7PBTA463XK9SPSG3Y3CEQR5/logs/engine.log","phase":"ready"},"load":{"available_after_bytes":14180569088,"available_before_bytes":14179999744,"before":{"at":"2026-11-18T05:58:08.473Z","cpu_busy_percent":7.8125,"logical_processors":4,"memory_available_bytes":14168879104,"memory_total_bytes":34240770048,"window_ms":1004},"during":{"at":"2026-11-18T05:58:10.792Z","cpu_busy_percent":14.695945945945946,"cpu_other_percent":14.695945945945946,"logical_processors":4,"memory_available_bytes":14180569088,"memory_total_bytes":34240770048,"window_ms":2315},"load_ms":2049,"process":{"at":"2026-11-18T05:58:10.785Z","cpu_ms":0,"private_bytes":745472,"resident_bytes":3928064,"resident_peak_bytes":3952640,"scope":"process","source":{"cpu_ms":"GetProcessTimes","private_bytes":"PrivateUsage","resident_bytes":"WorkingSetSize","resident_peak_bytes":"PeakWorkingSetSize"}},"proof_ms":2,"ready_at":"2026-11-18T05:58:10.523Z","service_id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","spawned":"2026-11-18T05:58:08.474Z"},"log":"services/svc_01M7PBTA463XK9SPSG3Y3CEQR5/logs/engine.log","model":"model.qwen3-6-35b-a3b","offers":["stop","restart"],"pid":29788,"port":50880,"restarts":1,"service_id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","since":"2026-11-18T05:58:10.793Z","slot":"text","state":"ready","upstream_auth":"bearer"}]}
+
+event: sample
+data: {"at":"2026-11-18T05:58:11.221Z","interval_ms":10000,"cpu":{"busy_percent":11.710323574730355},"memory":{"total_bytes":34240770048,"available_bytes":14180122624},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3928064}],"storage":{"models_free_bytes":21451190272}}
+
+event: sample
+data: {"at":"2026-11-18T05:58:21.312Z","interval_ms":10000,"cpu":{"busy_percent":12.635658914728682},"memory":{"total_bytes":34240770048,"available_bytes":14159892480},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3928064,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451182080}}
+
+event: sample
+data: {"at":"2026-11-18T05:58:31.422Z","interval_ms":10000,"cpu":{"busy_percent":11.042471042471043},"memory":{"total_bytes":34240770048,"available_bytes":14163808256},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3928064,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451182080}}
+
+event: sample
+data: {"at":"2026-11-18T05:58:41.537Z","interval_ms":10000,"cpu":{"busy_percent":8.64864864864865},"memory":{"total_bytes":34240770048,"available_bytes":14152118272},"devices":[{"id":"gpu:pci:0000:00:02.0","utilization_percent":0.0,"memory_used_bytes":8192}],"services":[{"id":"svc_01M7PBTA463XK9SPSG3Y3CEQR5","model":"model.qwen3-6-35b-a3b","state":"ready","resident_bytes":3887104,"cpu_percent":0.0}],"storage":{"models_free_bytes":21451177984}}
+
+: lifetime reached
+

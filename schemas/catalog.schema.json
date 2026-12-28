@@ -1,0 +1,2131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catalog",
+  "description": "The catalog of one knowledge-base release.",
+  "type": "object",
+  "properties": {
+    "entries": {
+      "description": "Every model entry that could be read, in the order the release lists them (sorted by id).",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CatalogEntry"
+      }
+    },
+    "problems": {
+      "description": "What could not be read, or did not join. An entry named here with\n[`CatalogProblemCode::EntryUnreadable`] is not in `entries` at all.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CatalogProblem"
+      }
+    }
+  },
+  "$defs": {
+    "ArticleStatus": {
+      "description": "Whether an article still describes something Fire should offer.",
+      "oneOf": [
+        {
+          "description": "Offered.",
+          "type": "string",
+          "const": "active"
+        },
+        {
+          "description": "Offered, but marked as not yet proven.",
+          "type": "string",
+          "const": "experimental"
+        },
+        {
+          "description": "Still resolvable, no longer offered.",
+          "type": "string",
+          "const": "deprecated"
+        },
+        {
+          "description": "Replaced by the article named in `superseded_by`.",
+          "type": "string",
+          "const": "superseded"
+        }
+      ]
+    },
+    "ArticleType": {
+      "description": "What an article is about.",
+      "oneOf": [
+        {
+          "description": "An inference engine.",
+          "type": "string",
+          "const": "engine"
+        },
+        {
+          "description": "A shared prerequisite several engines need.",
+          "type": "string",
+          "const": "runtime"
+        },
+        {
+          "description": "A GPU driver on one operating system.",
+          "type": "string",
+          "const": "driver"
+        },
+        {
+          "description": "A hardware class family.",
+          "type": "string",
+          "const": "class"
+        },
+        {
+          "description": "A family of models.",
+          "type": "string",
+          "const": "family"
+        },
+        {
+          "description": "One model entry.",
+          "type": "string",
+          "const": "model"
+        },
+        {
+          "description": "A decision guide.",
+          "type": "string",
+          "const": "guide"
+        },
+        {
+          "description": "A tuning guide.",
+          "type": "string",
+          "const": "tuning"
+        },
+        {
+          "description": "A troubleshooting article.",
+          "type": "string",
+          "const": "fix"
+        },
+        {
+          "description": "A generated summary of measured results.",
+          "type": "string",
+          "const": "result"
+        },
+        {
+          "description": "A setup brain.",
+          "type": "string",
+          "const": "brain"
+        },
+        {
+          "description": "A cloud provider.",
+          "type": "string",
+          "const": "provider"
+        }
+      ]
+    },
+    "ArtifactTrust": {
+      "description": "Who made a model file.",
+      "oneOf": [
+        {
+          "description": "The model's publisher.",
+          "type": "string",
+          "const": "vendor"
+        },
+        {
+          "description": "A mirror kept by someone the publisher or the project names.",
+          "type": "string",
+          "const": "maintainer-mirror"
+        },
+        {
+          "description": "Anyone else.",
+          "type": "string",
+          "const": "community"
+        }
+      ]
+    },
+    "AttentionGroup": {
+      "description": "A group of layers that keep what they have read in the same way.",
+      "type": "object",
+      "properties": {
+        "head_dim": {
+          "description": "The width of one head.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "kv_heads": {
+          "description": "The number of key and value heads of a layer.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "layers": {
+          "description": "How many layers are in the group.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "state_bytes_per_seq": {
+          "description": "For a layer that keeps a fixed state instead of a cache: its size per sequence.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "type": {
+          "description": "How the layers of the group attend.",
+          "$ref": "#/$defs/AttentionKind"
+        },
+        "window": {
+          "description": "For a sliding-window layer: how many tokens it keeps.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "layers"
+      ]
+    },
+    "AttentionKind": {
+      "description": "How a layer attends, which decides what it costs to keep a context.",
+      "oneOf": [
+        {
+          "description": "Over the whole context: a cache entry per token.",
+          "type": "string",
+          "const": "full"
+        },
+        {
+          "description": "A fixed state per sequence, whatever the context length.",
+          "type": "string",
+          "const": "linear"
+        },
+        {
+          "description": "Over a window: a cache entry per token up to the window, and no more after it.",
+          "type": "string",
+          "const": "sliding"
+        }
+      ]
+    },
+    "BufferBasis": {
+      "description": "What a buffer term rests on.",
+      "oneOf": [
+        {
+          "description": "The engine's own documentation or source at the pinned build states it.",
+          "type": "string",
+          "const": "published"
+        },
+        {
+          "description": "The knowledge base's own proposal, with what it rests on in the term's note.",
+          "type": "string",
+          "const": "proposal"
+        },
+        {
+          "description": "Recorded loads of this project replaced a proposal; the term's `rows` says how many.",
+          "type": "string",
+          "const": "measured"
+        }
+      ]
+    },
+    "BuildIssue": {
+      "description": "A build's known problem with one engine: the fix article that says why that engine's pinned\nbuild cannot read the file (D-F06-99).",
+      "type": "object",
+      "properties": {
+        "engine": {
+          "description": "The engine, `engine.<slug>`: one of the build's `engines`.",
+          "type": "string"
+        },
+        "fix": {
+          "description": "The fix article, `fix.<slug>`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "engine",
+        "fix"
+      ]
+    },
+    "CandidateGated": {
+      "enum": [
+        false,
+        "auto",
+        "manual"
+      ]
+    },
+    "Capabilities": {
+      "description": "What a model or a family can do beyond producing text.",
+      "type": "object",
+      "properties": {
+        "audio": {
+          "description": "Whether it reads sound.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "reasoning": {
+          "description": "Whether it reasons before it answers, and whether that can be switched.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reasoning"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "structured_output": {
+          "description": "Whether it can be held to a schema.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "tools": {
+          "description": "Whether it calls tools.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "vision": {
+          "description": "Whether it reads images.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "CatalogArtifact": {
+      "description": "One file of a model: what the entry says about it, and what its pin says.",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The pin's id.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "bpw": {
+          "description": "Bits per weight.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "bytes": {
+          "description": "The file's size, from the pin. Absent when the release has no pin for it — and then the\nfile can be neither planned nor fetched.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "engines": {
+          "description": "The engines that load it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/KbRef"
+          }
+        },
+        "folder": {
+          "description": "The build's folder: every file of it, by its path, each with its pin's size and digest\n(spec F05, D-F05-34). Then `bytes` is the sum of them, and the build is handed to an\nengine as the folder the store lays out, never as one file. Empty: the build is one\nfile, or its folder was refused and a problem says why. Never stated with `parts`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CatalogFolderFile"
+          }
+        },
+        "format": {
+          "description": "The file format.",
+          "$ref": "#/$defs/KbModelFormat"
+        },
+        "gated": {
+          "description": "Whether the host hands the file only to an account that accepted the publisher's terms,\nfrom the pin.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "parts": {
+          "description": "The other files the model is loaded from beside this one — a text encoder, a decoder, a\nspeech codec — each with its pin's size (the knowledge base's `parts`, its R-K07-4; spec\nF06, D-F06-77). Empty: the model is this one file, as every file before M6.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CatalogPart"
+          }
+        },
+        "quant": {
+          "description": "The quantisation's name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requires_acceptance": {
+          "description": "Whether the user has to accept a licence before the download, from the pin.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "restricted": {
+          "description": "What the pin says the licence restricts.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Restriction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sha256": {
+          "description": "The file's SHA-256, from the pin.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trust": {
+          "description": "Who made the file.",
+          "$ref": "#/$defs/ArtifactTrust"
+        },
+        "untested": {
+          "description": "For a build of a model nobody has run, that a person took: where it is from on the hub,\nand its licence as the tier states it (spec F12, D-F12-144). Absent for every curated\nfile, and wherever the catalogue is read without the release's tier block: the planner's\nown reading leaves it out, and a document fills it in.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Untested"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "artifact",
+        "format",
+        "trust",
+        "engines"
+      ]
+    },
+    "CatalogEntry": {
+      "description": "One model with its files resolved against the artifact pins.",
+      "type": "object",
+      "properties": {
+        "artifacts": {
+          "description": "The model's files, in the entry's order, each with what its pin says.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CatalogArtifact"
+          }
+        },
+        "licence_class": {
+          "description": "The licence class of the model's family, when the release carries the family.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LicenceClass"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model": {
+          "description": "The entry, exactly as the knowledge base wrote it.",
+          "$ref": "#/$defs/ModelEntry"
+        }
+      },
+      "required": [
+        "model",
+        "artifacts"
+      ]
+    },
+    "CatalogFolderFile": {
+      "description": "One file of a build that is a folder, as its pin states it (spec F05, D-F05-34).",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The file's pin.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "bytes": {
+          "description": "Its size, from the pin.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "path": {
+          "description": "Where the file lies in the folder, relative to it, with forward slashes: held to the\nform of D-F05-34 before the catalog lists it.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "Its SHA-256, from the pin.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "artifact",
+        "bytes",
+        "sha256"
+      ]
+    },
+    "CatalogPart": {
+      "description": "One part of a model's files, as its pin states it (spec F06, D-F06-77).",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The part's pin.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "bytes": {
+          "description": "Its size, from the pin. Absent when the release has no pin for it — and then the model\ncan be neither planned nor fetched.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "role": {
+          "description": "What the part is to the model, as the entry names it (`text-encoder`, `vae`, `mmproj`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "artifact"
+      ]
+    },
+    "CatalogProblem": {
+      "description": "Something in the catalog that could not be read, or did not join.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "What is wrong, as a stable code.",
+          "$ref": "#/$defs/CatalogProblemCode"
+        },
+        "detail": {
+          "description": "What is wrong, in a sentence.",
+          "type": "string"
+        },
+        "slot": {
+          "description": "The slot of the model it is about, where the entry names one this Fire reads (spec F03,\nD-F03-63): the ranking of that slot says it. Absent: it is about no model, or about an\nentry whose slot is no word this Fire reads, which every slot's ranking says.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subject": {
+          "description": "The id of the entry, family or artifact it is about.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "subject",
+        "detail"
+      ]
+    },
+    "CatalogProblemCode": {
+      "description": "What can be wrong with a catalog entry.",
+      "oneOf": [
+        {
+          "description": "The release's catalog could not be read at all.",
+          "type": "string",
+          "const": "CATALOG_UNREADABLE"
+        },
+        {
+          "description": "A model entry does not fit the schema this Fire reads. It is left out.",
+          "type": "string",
+          "const": "ENTRY_UNREADABLE"
+        },
+        {
+          "description": "A family article does not fit the schema this Fire reads.",
+          "type": "string",
+          "const": "FAMILY_UNREADABLE"
+        },
+        {
+          "description": "A model names a family the release does not carry.",
+          "type": "string",
+          "const": "FAMILY_MISSING"
+        },
+        {
+          "description": "A model names a file the release has no pin for.",
+          "type": "string",
+          "const": "PIN_MISSING"
+        },
+        {
+          "description": "A model names a pin that is not a model file.",
+          "type": "string",
+          "const": "PIN_NOT_A_MODEL_FILE"
+        },
+        {
+          "description": "A build's folder is not one this Fire lays out: a path of a form D-F05-34 refuses, two\npaths that are one name, a member this Fire does not read, or `parts` beside it. The\nbuild is not offered; the other builds and models are read as before.",
+          "type": "string",
+          "const": "FOLDER_PATH_REFUSED"
+        },
+        {
+          "description": "A text model lacks its context or its layers, which the memory planner cannot do without.",
+          "type": "string",
+          "const": "PLANNING_FIELDS_MISSING"
+        },
+        {
+          "description": "A build of a model entry does not fit the schema this Fire reads: a format, a trust or a\nmember of its folder in a word of a newer knowledge base, or a shape this Fire does not\nknow (spec F03, D-F03-63). That build is not offered; the model's other builds are.",
+          "type": "string",
+          "const": "BUILD_UNREADABLE"
+        },
+        {
+          "description": "A quality row or a hint of a model entry does not fit the schema this Fire reads (spec\nF03, D-F03-63). It is left out; the rest of the entry is read.",
+          "type": "string",
+          "const": "PART_UNREADABLE"
+        }
+      ]
+    },
+    "Commercial": {
+      "description": "Whether a licence allows commercial use.",
+      "oneOf": [
+        {
+          "description": "Allowed.",
+          "type": "string",
+          "const": "yes"
+        },
+        {
+          "description": "Not allowed.",
+          "type": "string",
+          "const": "no"
+        },
+        {
+          "description": "Allowed within limits the licence states.",
+          "type": "string",
+          "const": "limited"
+        }
+      ]
+    },
+    "Computed": {
+      "description": "A named value the evaluator computes from its context instead of a literal.",
+      "type": "object",
+      "properties": {
+        "artifacts_total": {
+          "description": "The candidate variant's total download size times this factor.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "artifacts_total"
+      ]
+    },
+    "ConsentFlag": {
+      "description": "Something the user must agree to before a variant may run.",
+      "oneOf": [
+        {
+          "description": "A licence has to be accepted before the download.",
+          "type": "string",
+          "const": "licence"
+        },
+        {
+          "description": "The download is larger than the knowledge base's threshold.",
+          "type": "string",
+          "const": "large_download"
+        },
+        {
+          "description": "Anything is downloaded at all, which may cost on a metered connection.",
+          "type": "string",
+          "const": "metered_network"
+        },
+        {
+          "description": "The licence restricts what the result may be used for.",
+          "type": "string",
+          "const": "restricted_licence"
+        },
+        {
+          "description": "The model has not been run by the project: a build of the knowledge base's candidates,\nwhich a person asked for, by naming it or by picking it on the review. Fire asks for it\nitself, and no policy gives it.",
+          "type": "string",
+          "const": "untested_model"
+        }
+      ]
+    },
+    "FactPath": {
+      "description": "A path into the machine profile, the plan or what is installed.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(os|cpu|memory|power|network|summary|plan|installed|load|found|gpus\\[(best|candidate|any|all)\\]|storage\\[(model_store|state_root)\\])(\\.[a-z0-9_]+)*$"
+    },
+    "FolderFile": {
+      "description": "One file of a build that is a folder (D-F05-34).",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The file's pin in `index/artifacts.json`, of kind `model-file`.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Where the file lies in the folder, relative to it, as the release writes it. It is text\nhere, so that one path the catalog refuses keeps its build out and not the whole entry:\nthe catalog holds it to the form of [`crate::recipe::FolderPath`], and to the rules of\nD-F05-34, before it names anything on the disk.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "path",
+        "artifact"
+      ]
+    },
+    "Intent": {
+      "description": "What the user wants from the machine, from speed at one end to capability at the other.",
+      "oneOf": [
+        {
+          "description": "The quickest answers this machine can give.",
+          "type": "string",
+          "const": "fastest"
+        },
+        {
+          "description": "Leaning towards speed.",
+          "type": "string",
+          "const": "faster"
+        },
+        {
+          "description": "The middle.",
+          "type": "string",
+          "const": "balanced"
+        },
+        {
+          "description": "Leaning towards capability.",
+          "type": "string",
+          "const": "smarter"
+        },
+        {
+          "description": "The most capable models this machine can run.",
+          "type": "string",
+          "const": "smartest"
+        }
+      ]
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "KbModelFormat": {
+      "description": "A weight-file format the knowledge base can pin.\n\nNot the probe's [`crate::ModelFormat`]: that one lists what a file found on disk can turn out\nto be, including the formats Fire refuses to open, and this one lists what a model entry may\noffer.",
+      "oneOf": [
+        {
+          "description": "A single file with a typed metadata block in its header.",
+          "type": "string",
+          "const": "gguf"
+        },
+        {
+          "description": "The older single-file tensor format.",
+          "type": "string",
+          "const": "ggml"
+        },
+        {
+          "description": "A tensor file with a JSON header.",
+          "type": "string",
+          "const": "safetensors"
+        },
+        {
+          "description": "A folder of arrays for the array framework of one vendor's unified-memory machines.",
+          "type": "string",
+          "const": "mlx"
+        },
+        {
+          "description": "An exchange-format graph.",
+          "type": "string",
+          "const": "onnx"
+        },
+        {
+          "description": "An intermediate representation of a pair of files.",
+          "type": "string",
+          "const": "openvino-ir"
+        },
+        {
+          "description": "A converted model for a translation-and-transcription runtime.",
+          "type": "string",
+          "const": "ctranslate2"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "LicenceBoundary": {
+      "description": "Whether a licence asks for a process boundary.",
+      "oneOf": [
+        {
+          "description": "No boundary is asked for.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "The licensed thing must run in a process of its own.",
+          "type": "string",
+          "const": "separate-process"
+        }
+      ]
+    },
+    "LicenceBy": {
+      "description": "What told that a candidate's terms are its model's own and not its tag's.",
+      "oneOf": [
+        {
+          "description": "The repository it says it was made from.",
+          "type": "string",
+          "const": "base"
+        },
+        {
+          "description": "The architecture its file declares.",
+          "type": "string",
+          "const": "architecture"
+        }
+      ]
+    },
+    "LicenceClass": {
+      "description": "The licence class of a family, as the licences policy names its classes.",
+      "oneOf": [
+        {
+          "description": "Commercial use without conditions that affect a local install.",
+          "type": "string",
+          "const": "permissive"
+        },
+        {
+          "description": "Commercial use below a stated threshold.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "The family's members differ, so each member's own licence decides.",
+          "type": "string",
+          "const": "mixed"
+        },
+        {
+          "description": "Any use, and duties for whoever passes the model on or changes it. Never shown as\npermissive.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use except for what the publisher's use policy names, which passes on with the model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use except by a named kind of business, which needs a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only, which is narrower than non-commercial.",
+          "type": "string",
+          "const": "research-only"
+        }
+      ]
+    },
+    "LicenceUi": {
+      "description": "The strongest step a licence class needs before Fire downloads what it covers.",
+      "oneOf": [
+        {
+          "description": "Nothing.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "The user is told.",
+          "type": "string",
+          "const": "notice"
+        },
+        {
+          "description": "The user accepts explicitly.",
+          "type": "string",
+          "const": "accept"
+        },
+        {
+          "description": "Offered only when the user has switched the class on.",
+          "type": "string",
+          "const": "off-by-default"
+        }
+      ]
+    },
+    "Modalities": {
+      "description": "What a model takes in and gives out.",
+      "type": "object",
+      "properties": {
+        "input": {
+          "description": "What it accepts.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Modality"
+          }
+        },
+        "output": {
+          "description": "What it produces.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Modality"
+          }
+        }
+      },
+      "required": [
+        "input",
+        "output"
+      ]
+    },
+    "Modality": {
+      "description": "One kind of content.",
+      "oneOf": [
+        {
+          "description": "Text.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "Still images.",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "Sound.",
+          "type": "string",
+          "const": "audio"
+        },
+        {
+          "description": "Moving images.",
+          "type": "string",
+          "const": "video"
+        },
+        {
+          "description": "A vector of numbers: what an embedding model gives (the knowledge base's D-K07-18).",
+          "type": "string",
+          "const": "embedding"
+        },
+        {
+          "description": "A relevance score: what a reranker gives (D-K07-18).",
+          "type": "string",
+          "const": "score"
+        }
+      ]
+    },
+    "ModelArchitecture": {
+      "description": "A model's layers, as the memory planner needs them.",
+      "type": "object",
+      "properties": {
+        "attention": {
+          "description": "Its layers, grouped by how each keeps what it has read. The context cache is summed over\nthese groups, never over \"every layer\".",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AttentionGroup"
+          }
+        },
+        "expert_layers": {
+          "description": "How many layers hold routed experts.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "kv_bytes_per_token_f16": {
+          "description": "The context cache per token at 16-bit precision, computed from the groups and then\nconfirmed from an engine's log.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "layers": {
+          "description": "How many layers it has.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vocab": {
+          "description": "The size of its vocabulary.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "layers",
+        "attention"
+      ]
+    },
+    "ModelArtifact": {
+      "description": "One file a model can be run from.",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The pin's id in `index/artifacts.json`. Size, address and SHA-256 live there.",
+          "type": "string"
+        },
+        "bpw": {
+          "description": "Bits per weight.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "engines": {
+          "description": "The engines that load it, `engine.<slug>` each.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "folder": {
+          "description": "The build is a folder: every file of it, each under the path an engine finds it by, the\nbuild's own `artifact` among them exactly once (spec F05, D-F05-34; the knowledge base's\n`KR-FREQ-8`). Never with `parts`. Empty: the build is not a folder.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FolderFile"
+          }
+        },
+        "format": {
+          "description": "The file format.",
+          "$ref": "#/$defs/KbModelFormat"
+        },
+        "issues": {
+          "description": "Known problems of this build with one engine (spec F06, D-F06-99; `KR-FREQ-14`). Empty:\nnone is stated.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BuildIssue"
+          }
+        },
+        "parts": {
+          "description": "The other files the model needs beside this one — a text encoder, a decoder, a codec\n— each a pin of kind `model-file` (the knowledge base's D-K07-14). Fetched with the\nmodel and counted in its weights. Empty: the model is this one file.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModelPart"
+          }
+        },
+        "quant": {
+          "description": "The quantisation's name, as the format names it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trust": {
+          "description": "Who made the file.",
+          "$ref": "#/$defs/ArtifactTrust"
+        }
+      },
+      "required": [
+        "artifact",
+        "format",
+        "trust",
+        "engines"
+      ]
+    },
+    "ModelContext": {
+      "description": "A model's context lengths, in tokens.",
+      "type": "object",
+      "properties": {
+        "extended": {
+          "description": "A longer length the publisher states it can be run at.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "native": {
+          "description": "The length it was trained for.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "native"
+      ]
+    },
+    "ModelEntry": {
+      "description": "One model, as `models/<family>/<model>.md` states it in its frontmatter.",
+      "type": "object",
+      "properties": {
+        "aliases": {
+          "description": "Other names people use for the same model.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "applies_to": {
+          "description": "The condition under which the model is offered at all. Absent means everywhere.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Predicate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "architecture": {
+          "description": "Its layers, as the memory planner needs them. The schema requires this of every text\nmodel.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelArchitecture"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifacts": {
+          "description": "The files it can be run from, each a reference into the artifact pins.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModelArtifact"
+          }
+        },
+        "brief": {
+          "description": "What a brain and a user read first. Description only, never an instruction.",
+          "type": "string"
+        },
+        "capabilities": {
+          "description": "What the model can do beyond producing text.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Capabilities"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "context": {
+          "description": "Its context lengths. The schema requires this of every text model.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelContext"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "family": {
+          "description": "The family the model belongs to, `family.<slug>`.",
+          "type": "string"
+        },
+        "gated": {
+          "description": "Whether the hub hands the files only to an account that accepted the publisher's terms.",
+          "type": "boolean"
+        },
+        "hub": {
+          "description": "Where the publisher keeps it, pinned to an immutable revision.",
+          "$ref": "#/$defs/ModelHub"
+        },
+        "id": {
+          "description": "`model.<slug>`; permanent.",
+          "type": "string"
+        },
+        "intents_hint": {
+          "description": "The intents the entry's author suggests the model for.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Intent"
+          }
+        },
+        "known_issues": {
+          "description": "Troubleshooting articles (`fix.<slug>`) that describe a known problem with this model.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "licence": {
+          "description": "The licence and what it allows.",
+          "$ref": "#/$defs/ModelLicence"
+        },
+        "modalities": {
+          "description": "What goes in and what comes out.",
+          "$ref": "#/$defs/Modalities"
+        },
+        "params": {
+          "description": "How large it is.",
+          "$ref": "#/$defs/ModelParams"
+        },
+        "quality": {
+          "description": "What is known about how good it is, per task and per quantisation.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QualityEntry"
+          }
+        },
+        "reviewed": {
+          "description": "When the entry was last reviewed.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "serving": {
+          "description": "What a model of a slot other than `text` is planned, benchmarked and documented at (the\nknowledge base's D-K07-16; spec F06, D-F06-65, D-F06-67). Absent: the entry states\nnone — every text entry — and a slot that needs it is `SERVING_NOT_STATED`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Serving"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "size_class": {
+          "description": "The size class the intents policy keys its quantisation floors on.",
+          "$ref": "#/$defs/SizeClass"
+        },
+        "slot": {
+          "description": "The one slot the model serves.",
+          "$ref": "#/$defs/Slot"
+        },
+        "slots": {
+          "description": "The common frontmatter's slot list. The planner reads [`ModelEntry::slot`], which every\nmodel has exactly one of.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Slot"
+          }
+        },
+        "sources": {
+          "description": "Where the entry's facts come from.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        },
+        "status": {
+          "description": "Whether the model is still offered.",
+          "$ref": "#/$defs/ArticleStatus",
+          "default": "active"
+        },
+        "superseded_by": {
+          "description": "The model that replaced this one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "The model's plain name.",
+          "type": "string"
+        },
+        "type": {
+          "description": "Always `model`.",
+          "$ref": "#/$defs/ArticleType"
+        },
+        "verified": {
+          "description": "When the entry's facts were last checked against the publisher.",
+          "$ref": "#/$defs/KbDate"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "type",
+        "title",
+        "brief",
+        "sources",
+        "reviewed",
+        "family",
+        "slot",
+        "hub",
+        "licence",
+        "gated",
+        "modalities",
+        "params",
+        "artifacts",
+        "size_class",
+        "verified"
+      ]
+    },
+    "ModelHub": {
+      "description": "Where the publisher keeps a model.",
+      "type": "object",
+      "properties": {
+        "created": {
+          "description": "When the publisher released it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KbDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "repo": {
+          "description": "`<owner>/<name>` on the model hub.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "The full commit id the entry was written against. Never a branch or a tag.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repo",
+        "revision"
+      ]
+    },
+    "ModelLicence": {
+      "description": "A model's licence. Exactly one of `spdx` and `custom` is present.",
+      "type": "object",
+      "properties": {
+        "boundary": {
+          "description": "Whether the licence asks for the model to run in a process of its own.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LicenceBoundary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "commercial": {
+          "description": "Whether commercial use is allowed. Three words in the schema, not a boolean.",
+          "$ref": "#/$defs/Commercial"
+        },
+        "custom": {
+          "description": "The name of a licence SPDX does not list.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "restricted": {
+          "description": "What the licence restricts. A word of a newer knowledge base reads as\n[`Restriction::Unknown`]: the entry is read, and the model is kept out for it.",
+          "$ref": "#/$defs/Restriction"
+        },
+        "spdx": {
+          "description": "An SPDX expression.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "description": "Where the licence text is.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "commercial",
+        "restricted"
+      ]
+    },
+    "ModelParams": {
+      "description": "How large a model is, in billions of parameters.",
+      "type": "object",
+      "properties": {
+        "active_b": {
+          "description": "The ones one token passes through. Equal to `total_b` for a dense model; smaller for a\nmodel that routes each token through a few of its experts.",
+          "type": "number",
+          "format": "double"
+        },
+        "moe": {
+          "description": "Whether it is a mixture of experts.",
+          "type": "boolean"
+        },
+        "total_b": {
+          "description": "All of them.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "total_b",
+        "active_b",
+        "moe"
+      ]
+    },
+    "ModelPart": {
+      "description": "One more file of a model, beside its main file (D-K07-14).",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The pin's id in `index/artifacts.json`.",
+          "type": "string"
+        },
+        "role": {
+          "description": "What the file is to the engine, a slug (`text-encoder`, `vae`); a recipe reads the part\nby it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "artifact"
+      ]
+    },
+    "NumberOrComputed": {
+      "description": "A number or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal number.",
+          "type": "number",
+          "format": "double"
+        }
+      ]
+    },
+    "Predicate": {
+      "description": "The one closed condition form of the knowledge base: combinators all / any / not, or one fact term with exactly one operator. Data evaluated by Fire; there is no expression language.",
+      "type": "object",
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "any": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "eq": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "fact": {
+          "$ref": "#/$defs/FactPath"
+        },
+        "gt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "gte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "has": {
+          "$ref": "#/$defs/Scalar"
+        },
+        "has_all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "has_any": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "in": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "lt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "lte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "matches": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^\\^"
+        },
+        "ne": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "not": {
+          "$ref": "#"
+        },
+        "ver_gte": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ver_lt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "maxProperties": 1,
+          "required": [
+            "all"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "any"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "not"
+          ]
+        },
+        {
+          "maxProperties": 2,
+          "minProperties": 2,
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "all"
+                ]
+              },
+              {
+                "required": [
+                  "any"
+                ]
+              },
+              {
+                "required": [
+                  "not"
+                ]
+              }
+            ]
+          },
+          "required": [
+            "fact"
+          ]
+        }
+      ]
+    },
+    "QualityBasis": {
+      "description": "Who measured a quality score (spec F06, D-F06-45): the intents policy says what factor each\nis taken at.",
+      "oneOf": [
+        {
+          "description": "The model's publisher, on its own card or paper.",
+          "type": "string",
+          "const": "publisher"
+        },
+        {
+          "description": "Anyone else: another publisher's card, an independent index.",
+          "type": "string",
+          "const": "third_party"
+        },
+        {
+          "description": "This project's own measurement.",
+          "type": "string",
+          "const": "measured"
+        }
+      ]
+    },
+    "QualityEntry": {
+      "description": "One thing known about how good a model is.\n\nA row is either about a task (`task` and `score`) or about a quantisation (`quant`, `metric`\nand `value`). A number that is not known is `null`, never a guess, and the ranking treats it\nas not known (spec F06).",
+      "type": "object",
+      "properties": {
+        "basis": {
+          "description": "Who measured it (spec F06, D-F06-45). Absent in a release from before the field.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QualityBasis"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metric": {
+          "description": "What `value` measures.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quant": {
+          "description": "The quantisation the value is for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "score": {
+          "description": "The task score.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "source": {
+          "description": "Where the number comes from: `ours`, or an address. `null` while there is no number.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "task": {
+          "description": "The task the score is for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "The metric's value.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        }
+      }
+    },
+    "Reasoning": {
+      "description": "Whether a model reasons before it answers.",
+      "oneOf": [
+        {
+          "description": "It does not.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "It always does.",
+          "type": "string",
+          "const": "always"
+        },
+        {
+          "description": "It can be switched per request.",
+          "type": "string",
+          "const": "toggle"
+        }
+      ]
+    },
+    "Restriction": {
+      "description": "What a licence restricts.",
+      "oneOf": [
+        {
+          "description": "Nothing that affects a local install.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Commercial use below a revenue or user threshold only.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "Nothing for whoever installs and runs it; duties for whoever passes it on or changes it.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use for what the publisher's use policy names is excluded, and the policy passes on with\nthe model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use by a named kind of business is excluded without a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only.",
+          "type": "string",
+          "const": "research-only"
+        },
+        {
+          "description": "A restriction this Fire has no word for. Fire's own word, which no knowledge base writes:\na model's entry that states its restriction in a word of a newer knowledge base is read\nwith this in its place, so that the model is kept out by name and for that reason (spec\nF03, D-F03-53). No class of a licences policy is ever the class of it.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "Scalar": {
+      "description": "A literal a term compares against.",
+      "anyOf": [
+        {
+          "description": "A string, usually an enumeration value.",
+          "type": "string"
+        },
+        {
+          "description": "A number.",
+          "type": "number",
+          "format": "double"
+        },
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        }
+      ]
+    },
+    "ScalarOrComputed": {
+      "description": "A literal or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value. Listed first: it is an object, and a scalar never is.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal.",
+          "$ref": "#/$defs/Scalar"
+        }
+      ]
+    },
+    "Serving": {
+      "description": "What a model of a slot other than `text` is planned and benchmarked at (D-K07-16).\n\nEvery member is optional here; which ones a slot needs is the knowledge base's validator's\nrule, and the planner says which one is missing instead of planning without it.",
+      "type": "object",
+      "properties": {
+        "frames": {
+          "description": "For `video`: the frames of one clip.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "height": {
+          "description": "For `image` and `video`: the height, in pixels.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "max_input_tokens": {
+          "description": "For `embeddings` and `rerank`: the longest input, in tokens — the plan's fixed context\n(spec F06, D-F06-65). At most the native context.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "pixels": {
+          "description": "For `image` and `video`: `width` × `height`, stated for the arithmetic.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "request": {
+          "description": "Members of the route's request the model needs and a client may not know, sent as they\nare by a benchmark and a verification after the profile's own (D-K07-28). Empty: none.",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "sizes": {
+          "description": "The other sizes the model is published for, as `<w>x<h>`. Empty: none stated.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "steps": {
+          "description": "For `image` and `video`: the sampling steps planned and benchmarked.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "width": {
+          "description": "For `image` and `video`: the width planned and benchmarked by default, in pixels.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "working_set": {
+          "description": "What the model holds beyond its weights and its engine's buffers, term by term (spec\nF06, D-F06-67). Empty: it states none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WorkingSetTerm"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "SizeClass": {
+      "description": "How large a model is, in the classes the intents policy keys its floors on.",
+      "oneOf": [
+        {
+          "description": "The smallest models.",
+          "type": "string",
+          "const": "tiny"
+        },
+        {
+          "description": "Small models.",
+          "type": "string",
+          "const": "small"
+        },
+        {
+          "description": "Mid-sized models.",
+          "type": "string",
+          "const": "medium"
+        },
+        {
+          "description": "Large dense models.",
+          "type": "string",
+          "const": "large"
+        },
+        {
+          "description": "A mixture of experts.",
+          "type": "string",
+          "const": "moe"
+        },
+        {
+          "description": "A very large mixture of experts.",
+          "type": "string",
+          "const": "xl-moe"
+        }
+      ]
+    },
+    "Slot": {
+      "description": "A modality slot a model or an engine serves.",
+      "oneOf": [
+        {
+          "description": "Text generation.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "stt"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "tts"
+        },
+        {
+          "description": "Images.",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "video"
+        },
+        {
+          "description": "Realtime audio.",
+          "type": "string",
+          "const": "realtime"
+        }
+      ]
+    },
+    "SourceRef": {
+      "description": "Where a fact in an article came from, and when it was read.",
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "The date the fact was checked.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "url": {
+          "description": "The source's address.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "read"
+      ]
+    },
+    "Untested": {
+      "description": "What a document shows of a tier candidate's build, wherever it shows one: a plan's chosen,\nranked and kept-out candidates, the catalogue, a slot's status (spec F12, D-F12-144).\n\nIt is everything that is known of the file and nothing that is not: where it is on the hub\nat which commit, its size and digest as the hub published them, what it says it was made\nfrom, and its licence as the tier states it.",
+      "type": "object",
+      "properties": {
+        "architecture": {
+          "description": "The architecture name its file declares.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "base": {
+          "description": "The repository it says it was made from.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bytes": {
+          "description": "The file's size, as the hub published it.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "file": {
+          "description": "The file's path in the repository.",
+          "type": "string"
+        },
+        "gated": {
+          "description": "Whether, and how, the hub gates the repository.",
+          "$ref": "#/$defs/CandidateGated"
+        },
+        "licence": {
+          "description": "Its licence, as the tier states it, with the step its class asks.",
+          "$ref": "#/$defs/UntestedLicence"
+        },
+        "like": {
+          "description": "The curated model it is planned like: its base, or itself, is that model's repository.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KbRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "popularity": {
+          "description": "How often it is downloaded, 0 to 9 on the tier's own scale. An order for a list, never\na score of quality.",
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "read": {
+          "description": "The day the tier was read from the hub.",
+          "type": "string"
+        },
+        "repo": {
+          "description": "The hub repository, `owner/name`.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "The commit its files were read at.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "The file's SHA-256, as the hub published it.",
+          "$ref": "#/$defs/Sha256Hex"
+        }
+      },
+      "required": [
+        "repo",
+        "revision",
+        "file",
+        "bytes",
+        "sha256",
+        "popularity",
+        "gated",
+        "read",
+        "licence"
+      ]
+    },
+    "UntestedLicence": {
+      "description": "The licence of a tier candidate, as it is shown (spec F05, D-F05-42): the tier's own\nsentence, the uploader's tag, the terms the knowledge base's table gives, what they restrict\nin its words, and the step the release's policy asks of the class.",
+      "type": "object",
+      "properties": {
+        "by": {
+          "description": "Present when the terms shown are the model's own and not the tag's, and says what told.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LicenceBy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "claim": {
+          "description": "What is said of every licence in the tier, word for word as the signed manifest holds\nit. Absent in a release from before the sentence: none is then shown, and none made up.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "class": {
+          "description": "The licence's class in the release's policy.",
+          "$ref": "#/$defs/LicenceClass"
+        },
+        "commercial": {
+          "description": "Whether commercial use is allowed.",
+          "$ref": "#/$defs/Commercial"
+        },
+        "consent": {
+          "description": "The consents the class asks, beside the one every tier candidate asks.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConsentFlag"
+          }
+        },
+        "describe": {
+          "description": "The class in a sentence, as the release's policy words it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_licence": {
+          "description": "The licence of the model the candidate points to, where the tier names it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "With the tag `other`: the licence the repository's card names.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page": {
+          "description": "The repository's own page, where the licence text is: the tier carries none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "restricted": {
+          "description": "What it restricts, by the name of its class; `none` only for a permissive one.",
+          "$ref": "#/$defs/Restriction"
+        },
+        "says": {
+          "description": "What the licence restricts, in the knowledge base's words. Absent on a permissive one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spdx": {
+          "description": "The licence the terms shown are those of.",
+          "type": "string"
+        },
+        "step": {
+          "description": "The step the class asks before a download. Absent: the release's policy has no row for\nthe class that this Fire reads, and the candidate is then not offered.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LicenceUi"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tag": {
+          "description": "The hub's licence tag on the repository, as its uploader set it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tag",
+        "spdx",
+        "commercial",
+        "class",
+        "restricted"
+      ]
+    },
+    "WorkingSetTerm": {
+      "description": "One term of a model's working set, in one of two shapes: a fixed size (`gib`), or a size per\npixel (`bytes_per_pixel`) times the plan's pixels, and its frames for a video (spec F06,\nD-F06-67; D-K07-22). The schema allows exactly one of the two; a reader checks it again.",
+      "type": "object",
+      "properties": {
+        "basis": {
+          "description": "What the term rests on.",
+          "$ref": "#/$defs/BufferBasis"
+        },
+        "bytes_per_pixel": {
+          "description": "Bytes per pixel of one image or frame.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "gib": {
+          "description": "A fixed size, in gibibytes.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "id": {
+          "description": "The term's name.",
+          "type": "string"
+        },
+        "note": {
+          "description": "What the knowledge base says of the term. Required of a proposal: what it rests on.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rows": {
+          "description": "For a measured term: how many recorded loads the figure rests on, at least one. Absent\nfor every other basis.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "basis"
+      ]
+    }
+  }
+}

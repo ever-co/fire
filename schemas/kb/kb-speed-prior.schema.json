@@ -1,0 +1,602 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SpeedPrior",
+  "description": "One pooled coefficient for one group of machines, with the evidence it rests on.",
+  "type": "object",
+  "properties": {
+    "backends": {
+      "description": "The backends the row was measured on. Empty: the row does not restrict by backend.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Backend"
+      }
+    },
+    "basis": {
+      "description": "What the value rests on.",
+      "$ref": "#/$defs/PriorBasis"
+    },
+    "coefficient": {
+      "description": "Which coefficient the row states.",
+      "$ref": "#/$defs/PriorCoefficient"
+    },
+    "derived": {
+      "description": "When the value was derived.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KbDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "high": {
+      "description": "The high end.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "id": {
+      "description": "`prior.<slug>`. An estimate names the row it rests on by this.",
+      "type": "string"
+    },
+    "low": {
+      "description": "The low end of the rows it was pooled from. A `derived` row has one; a `proposal` has not.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "max_share": {
+      "description": "For `token_overhead_ms`: the largest share of the reference file's own token time the\nfixed cost may be. A row whose share is not above nought and below one is not applied.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "note": {
+      "description": "What a reader must know about the row; a proposal says here that it is one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "of": {
+      "description": "For `bandwidth_fraction`: the numeric fact, in gigabytes per second, the fraction is of.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FactPath"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pool": {
+      "description": "The memory pool a bandwidth coefficient describes. The schema requires it of\n`achieved_gbps` and `bandwidth_fraction`; a row without one is about no pool in particular.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MemoryPool"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reference_frames": {
+      "description": "For `vid_s_reference`: the frames of the clip it was measured at.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "reference_gb": {
+      "description": "For `token_overhead_ms`: the bytes one token reads, in gigabytes (10⁹ bytes), at which the\nbandwidth rows were derived and the correction is nought (spec F06, D-F06-92; the knowledge\nbase's D-K14-15).",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "reference_params_b": {
+      "description": "For `pp_reference_tps` and the five coefficients of the other slots: the size, in\nbillions of active parameters, of the model it was measured on.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "reference_pixels": {
+      "description": "For `img_s_reference` and `vid_s_reference`: the pixels of one image or frame it was\nmeasured at (spec F06, D-F06-68; the knowledge base's D-K07-23).",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "reference_steps": {
+      "description": "For `img_s_reference` and `vid_s_reference`: the sampling steps it was measured at.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "rows": {
+      "description": "How many measured rows the value was pooled from; 0 for a proposal with none.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "source_refs": {
+      "description": "What the row rests on, without an address (spec F03, D-F03-48; the knowledge base's\nD-K14-9): written by the knowledge base's compiler in place of a source a release may not\nname. Empty on most rows.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/NeutralSource"
+      }
+    },
+    "sources": {
+      "description": "Where the rows came from.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceRef"
+      }
+    },
+    "spread": {
+      "description": "What `low` and `high` are.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SpreadKind"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "value": {
+      "description": "The pooled value.",
+      "type": "number",
+      "format": "double"
+    },
+    "when": {
+      "description": "When the row applies: a predicate over the machine's facts, the derived summary and the\ncandidate (`plan.*`, spec F06 §5). Absent: always.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Predicate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "id",
+    "coefficient",
+    "value",
+    "rows",
+    "basis"
+  ],
+  "$defs": {
+    "Backend": {
+      "description": "A way of running a model on a device, as the knowledge base names them.",
+      "oneOf": [
+        {
+          "description": "The processor.",
+          "type": "string",
+          "const": "cpu"
+        },
+        {
+          "description": "One vendor's compute toolkit, major 12.",
+          "type": "string",
+          "const": "cuda12"
+        },
+        {
+          "description": "The same toolkit, major 13.",
+          "type": "string",
+          "const": "cuda13"
+        },
+        {
+          "description": "That toolkit as one engine bundles it.",
+          "type": "string",
+          "const": "ollama-cuda"
+        },
+        {
+          "description": "Another vendor's compute stack.",
+          "type": "string",
+          "const": "rocm"
+        },
+        {
+          "description": "The cross-vendor graphics and compute interface.",
+          "type": "string",
+          "const": "vulkan"
+        },
+        {
+          "description": "A cross-vendor compute language.",
+          "type": "string",
+          "const": "sycl"
+        },
+        {
+          "description": "One vendor's graphics and compute interface for its own machines.",
+          "type": "string",
+          "const": "metal"
+        },
+        {
+          "description": "The compute layer of one operating system's graphics interface.",
+          "type": "string",
+          "const": "directml"
+        },
+        {
+          "description": "One vendor's inference toolkit.",
+          "type": "string",
+          "const": "openvino"
+        }
+      ]
+    },
+    "Computed": {
+      "description": "A named value the evaluator computes from its context instead of a literal.",
+      "type": "object",
+      "properties": {
+        "artifacts_total": {
+          "description": "The candidate variant's total download size times this factor.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "artifacts_total"
+      ]
+    },
+    "FactPath": {
+      "description": "A path into the machine profile, the plan or what is installed.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(os|cpu|memory|power|network|summary|plan|installed|load|found|gpus\\[(best|candidate|any|all)\\]|storage\\[(model_store|state_root)\\])(\\.[a-z0-9_]+)*$"
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "MemoryPool": {
+      "description": "The memory a model's weights are held in and read from.",
+      "oneOf": [
+        {
+          "description": "A card's own memory.",
+          "type": "string",
+          "const": "vram"
+        },
+        {
+          "description": "Memory shared by the processor and the graphics processor, read by the graphics processor.",
+          "type": "string",
+          "const": "unified"
+        },
+        {
+          "description": "System memory read by the processor.",
+          "type": "string",
+          "const": "ram"
+        }
+      ]
+    },
+    "NeutralSource": {
+      "description": "A source of a prior named without its address (spec F03, D-F03-48; the knowledge base's\nD-K14-9): what kind of data it is, the row whose citation stands in the knowledge base's\nrepository, and the day it was read.\n\nNo address is ever made from one: not in a plan, a page, the terminal or a log.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "What the data is, in one word. Read as a word and not as a closed list: the one word\nknown today is [`NeutralSource::OPEN_COMMUNITY_DATA`], and a word a later release adds is\nkept and given no phrase, never refused, so that a prior table never becomes unreadable\nfor a citation.",
+          "type": "string"
+        },
+        "read": {
+          "description": "The day the source was read.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "ref": {
+          "description": "The id of the row whose full citation stands in the knowledge base's repository.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "read"
+      ]
+    },
+    "NumberOrComputed": {
+      "description": "A number or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal number.",
+          "type": "number",
+          "format": "double"
+        }
+      ]
+    },
+    "Predicate": {
+      "description": "The one closed condition form of the knowledge base: combinators all / any / not, or one fact term with exactly one operator. Data evaluated by Fire; there is no expression language.",
+      "type": "object",
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "any": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "eq": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "fact": {
+          "$ref": "#/$defs/FactPath"
+        },
+        "gt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "gte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "has": {
+          "$ref": "#/$defs/Scalar"
+        },
+        "has_all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "has_any": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "in": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "lt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "lte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "matches": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^\\^"
+        },
+        "ne": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "not": {
+          "$ref": "#"
+        },
+        "ver_gte": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ver_lt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "maxProperties": 1,
+          "required": [
+            "all"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "any"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "not"
+          ]
+        },
+        {
+          "maxProperties": 2,
+          "minProperties": 2,
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "all"
+                ]
+              },
+              {
+                "required": [
+                  "any"
+                ]
+              },
+              {
+                "required": [
+                  "not"
+                ]
+              }
+            ]
+          },
+          "required": [
+            "fact"
+          ]
+        }
+      ]
+    },
+    "PriorBasis": {
+      "description": "What a prior's value rests on.",
+      "oneOf": [
+        {
+          "description": "The knowledge base's arithmetic over rows published by others.",
+          "type": "string",
+          "const": "derived"
+        },
+        {
+          "description": "No measurement stands behind it.",
+          "type": "string",
+          "const": "proposal"
+        },
+        {
+          "description": "The median of rows measured by this project and shared by people (spec F18, D-F18-20,\n`AR-F06-42`): read here before the knowledge base writes it.",
+          "type": "string",
+          "const": "measured"
+        }
+      ]
+    },
+    "PriorCoefficient": {
+      "description": "Which coefficient a prior row states.",
+      "oneOf": [
+        {
+          "description": "Bytes read per second during generation, in gigabytes per second.",
+          "type": "string",
+          "const": "achieved_gbps"
+        },
+        {
+          "description": "The same, as a fraction of the numeric fact the row names in `of`.",
+          "type": "string",
+          "const": "bandwidth_fraction"
+        },
+        {
+          "description": "A multiplier on achieved bandwidth for a mixture of experts whose bytes per token are\ntaken as the file times active over total parameters.",
+          "type": "string",
+          "const": "moe_factor"
+        },
+        {
+          "description": "Prompt-processing tokens per second, at no depth, of a dense model of\n`reference_params_b` billion parameters. Not read in this milestone.",
+          "type": "string",
+          "const": "pp_reference_tps"
+        },
+        {
+          "description": "The fractional increase in prompt-processing time per token, per token of depth. Not read\nin this milestone.",
+          "type": "string",
+          "const": "pp_depth_slope"
+        },
+        {
+          "description": "A multiplier on prompt-processing speed for a mixture of experts. Not read in this\nmilestone.",
+          "type": "string",
+          "const": "moe_pp_factor"
+        },
+        {
+          "description": "Seconds of work per second of audio transcribed, for a model of `reference_params_b`\n(spec F06, D-F06-68).",
+          "type": "string",
+          "const": "asr_rtf_reference"
+        },
+        {
+          "description": "Seconds of work per second of audio produced, for a model of `reference_params_b`.",
+          "type": "string",
+          "const": "tts_rtf_reference"
+        },
+        {
+          "description": "Milliseconds to the first audio of an answer, for a model of `reference_params_b`.",
+          "type": "string",
+          "const": "tts_ttfa_reference_ms"
+        },
+        {
+          "description": "Seconds per image, for a model of `reference_params_b` at `reference_pixels` and\n`reference_steps`.",
+          "type": "string",
+          "const": "img_s_reference"
+        },
+        {
+          "description": "Seconds per clip, for a model of `reference_params_b` at `reference_pixels`,\n`reference_steps` and `reference_frames`.",
+          "type": "string",
+          "const": "vid_s_reference"
+        },
+        {
+          "description": "The fixed cost of a token, in milliseconds, as a correction around the file size the\nbandwidth rows were derived at (`reference_gb`), capped by `max_share` (spec F06,\nD-F06-92; the knowledge base's D-K14-15).",
+          "type": "string",
+          "const": "token_overhead_ms"
+        }
+      ]
+    },
+    "Scalar": {
+      "description": "A literal a term compares against.",
+      "anyOf": [
+        {
+          "description": "A string, usually an enumeration value.",
+          "type": "string"
+        },
+        {
+          "description": "A number.",
+          "type": "number",
+          "format": "double"
+        },
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        }
+      ]
+    },
+    "ScalarOrComputed": {
+      "description": "A literal or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value. Listed first: it is an object, and a scalar never is.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal.",
+          "$ref": "#/$defs/Scalar"
+        }
+      ]
+    },
+    "SourceRef": {
+      "description": "Where a fact in an article came from, and when it was read.",
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "The date the fact was checked.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "url": {
+          "description": "The source's address.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "read"
+      ]
+    },
+    "SpreadKind": {
+      "description": "What a prior's `low` and `high` are.",
+      "oneOf": [
+        {
+          "description": "The tenth and the ninetieth percentile of the rows.",
+          "type": "string",
+          "const": "p10-p90"
+        },
+        {
+          "description": "Their smallest and largest value, where the rows are too few for percentiles.",
+          "type": "string",
+          "const": "range"
+        }
+      ]
+    }
+  }
+}

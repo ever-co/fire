@@ -1,0 +1,3947 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MachineProfile",
+  "description": "One machine, as read.",
+  "type": "object",
+  "properties": {
+    "accelerators": {
+      "description": "Accelerators that are not graphics processors.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Accelerator"
+      }
+    },
+    "captured_at": {
+      "description": "When the swinging values (free memory, free disk, battery) were read.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "cpu": {
+      "description": "The processor.",
+      "$ref": "#/$defs/CpuFacts"
+    },
+    "depth": {
+      "description": "How deep the probe went.",
+      "$ref": "#/$defs/ProbeDepth"
+    },
+    "engines": {
+      "description": "Engines found on the machine.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/EngineInventory"
+      }
+    },
+    "found": {
+      "description": "What the release's scan specifications found (spec F02, D-F02-83; the knowledge base's\n`KR-FPROBE-8`). Left out of the document when nothing was looked for.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FoundFacts"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "gpus": {
+      "description": "The graphics processors that could run inference, in device-id order.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/GpuFacts"
+      }
+    },
+    "ignored_adapters": {
+      "description": "Adapters that were left out of `gpus`, and why.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/IgnoredAdapter"
+      }
+    },
+    "machine_id": {
+      "description": "The machine, when a state root exists to take the id from.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MachineId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "measurements": {
+      "description": "The quick measurements. Absent for a fast probe.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Measurements"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "memory": {
+      "description": "Main memory.",
+      "$ref": "#/$defs/MemoryFacts"
+    },
+    "model_stores": {
+      "description": "Model stores found on the machine.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ModelStore"
+      }
+    },
+    "network": {
+      "description": "The network, without making a request.",
+      "$ref": "#/$defs/NetworkFacts"
+    },
+    "os": {
+      "description": "Operating system, architecture and virtualisation.",
+      "$ref": "#/$defs/OsFacts"
+    },
+    "power": {
+      "description": "Power and form factor.",
+      "$ref": "#/$defs/PowerFacts"
+    },
+    "probe_version": {
+      "description": "The version of Fire that produced it.",
+      "type": "string"
+    },
+    "profile_hash": {
+      "description": "Hash over the hardware-identity fields only (spec F02, D-F02-11).",
+      "type": "string"
+    },
+    "scan_spec_source": {
+      "description": "Where the scan specification behind `engines` and `model_stores` came from.",
+      "$ref": "#/$defs/ScanSpecSource",
+      "default": "fallback"
+    },
+    "schema": {
+      "description": "Always [`PROFILE_SCHEMA`]. It is in the document so a loose JSON file can be identified.",
+      "type": "string",
+      "default": "ever-fire/machine-profile"
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "storage": {
+      "description": "The volumes Fire cares about.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StorageVolume"
+      }
+    },
+    "summary": {
+      "description": "**Derived elsewhere.** The knowledge-base client fills this from `classes/rules.yaml`;\n`fire-probe` always leaves it `None` (spec F02, D-F02-12).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DerivedSummary"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "unknown": {
+      "description": "Every fact that is `null`, and why.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/UnknownFact"
+      }
+    },
+    "warnings": {
+      "description": "What the probe observed that an article may key on.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Warning"
+      }
+    }
+  },
+  "required": [
+    "captured_at",
+    "probe_version",
+    "depth",
+    "profile_hash",
+    "os",
+    "cpu",
+    "memory",
+    "power",
+    "network"
+  ],
+  "$defs": {
+    "Accelerator": {
+      "description": "One accelerator. Reported from the start; whether it is worth using is a knowledge-base\ndecision.",
+      "type": "object",
+      "properties": {
+        "driver_version": {
+          "description": "Its driver version.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "The stable device id.",
+          "$ref": "#/$defs/DeviceId"
+        },
+        "kind": {
+          "description": "What kind it is.",
+          "$ref": "#/$defs/AcceleratorKind"
+        },
+        "name": {
+          "description": "What the operating system calls it. Display only.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtimes_detected": {
+          "description": "Runtimes found on the machine that could use it, as knowledge-base slugs.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/KbRef"
+          }
+        },
+        "sources": {
+          "description": "Where each field of this block came from.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/FactSource"
+          }
+        },
+        "vendor": {
+          "description": "Who made it.",
+          "$ref": "#/$defs/CpuVendor"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "vendor"
+      ]
+    },
+    "AcceleratorKind": {
+      "description": "What kind of accelerator it is.",
+      "oneOf": [
+        {
+          "description": "A neural-processing unit.",
+          "type": "string",
+          "const": "npu"
+        },
+        {
+          "description": "Something else that is neither a processor nor a graphics processor.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "Arch": {
+      "description": "The processor architecture the probe itself runs as.",
+      "oneOf": [
+        {
+          "description": "64-bit x86.",
+          "type": "string",
+          "const": "x86_64"
+        },
+        {
+          "description": "32-bit x86.",
+          "type": "string",
+          "const": "x86"
+        },
+        {
+          "description": "64-bit ARM.",
+          "type": "string",
+          "const": "arm64"
+        },
+        {
+          "description": "32-bit ARM.",
+          "type": "string",
+          "const": "arm"
+        },
+        {
+          "description": "Something else.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "BackendStatus": {
+      "description": "Whether a backend can be used on a device.",
+      "oneOf": [
+        {
+          "description": "The vendor's loader is present and enumerated the device. This is not a promise that a\ngiven engine build runs: that gate is knowledge-base data (spec F02, D-F02-16).",
+          "type": "string",
+          "const": "ok"
+        },
+        {
+          "description": "The loader is present and refused; a warning says why.",
+          "type": "string",
+          "const": "blocked"
+        },
+        {
+          "description": "The loader was looked for where the probe looks for it and is not installed. A fact, not a\ngap: installing the loader is what changes it (spec F02, D-F02-16 as amended in §7).",
+          "type": "string",
+          "const": "missing"
+        },
+        {
+          "description": "The backend does not exist for this vendor or this operating system.",
+          "type": "string",
+          "const": "not_applicable"
+        },
+        {
+          "description": "Nobody looked, or looking failed.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "BlockedBackend": {
+      "description": "One backend the rules consider blocked.",
+      "type": "object",
+      "properties": {
+        "backend": {
+          "description": "The backend, as the rules name it.",
+          "type": "string"
+        },
+        "fix": {
+          "description": "The recipe that would fix it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "Why, as a code the rules define.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "backend",
+        "reason"
+      ]
+    },
+    "CloudProvider": {
+      "description": "A provider whose rented machines the firmware strings identify.\n\nRead from the machine's own firmware, never from a metadata service: those endpoints can hand\nout credentials and identity, and the probe does not call them (spec F02, D-F02-10).",
+      "oneOf": [
+        {
+          "description": "Amazon Web Services.",
+          "type": "string",
+          "const": "aws"
+        },
+        {
+          "description": "Microsoft Azure.",
+          "type": "string",
+          "const": "azure"
+        },
+        {
+          "description": "Google Cloud.",
+          "type": "string",
+          "const": "gcp"
+        },
+        {
+          "description": "Oracle Cloud.",
+          "type": "string",
+          "const": "oracle_cloud"
+        },
+        {
+          "description": "Hetzner.",
+          "type": "string",
+          "const": "hetzner"
+        },
+        {
+          "description": "DigitalOcean.",
+          "type": "string",
+          "const": "digital_ocean"
+        },
+        {
+          "description": "Scaleway.",
+          "type": "string",
+          "const": "scaleway"
+        },
+        {
+          "description": "A rented machine whose provider is not recognised.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "CodeIntegrity": {
+      "description": "Whether Windows will start a program its publisher did not sign (spec F02, D-F02-79). Each\nmember is left out when it was not read, with an entry in `unknown[]`.",
+      "type": "object",
+      "properties": {
+        "smart_app_control": {
+          "description": "The Smart App Control setting, on a Windows that has one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SmartAppControl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "user_mode": {
+          "description": "The system's code-integrity options for programs.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UserModeIntegrity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ComputeMode": {
+      "description": "Who may open a compute context on an NVIDIA device (spec F02, D-F02-51).",
+      "oneOf": [
+        {
+          "description": "Any number of processes.",
+          "type": "string",
+          "const": "default"
+        },
+        {
+          "description": "One thread of one process at a time (a mode the vendor has withdrawn).",
+          "type": "string",
+          "const": "exclusive_thread"
+        },
+        {
+          "description": "One process at a time.",
+          "type": "string",
+          "const": "exclusive_process"
+        },
+        {
+          "description": "None: the device runs no compute at all.",
+          "type": "string",
+          "const": "prohibited"
+        }
+      ]
+    },
+    "Confidence": {
+      "description": "How much a fact can be trusted.",
+      "oneOf": [
+        {
+          "description": "The interface is authoritative for this fact.",
+          "type": "string",
+          "const": "high"
+        },
+        {
+          "description": "The interface is right in the common case and known to be wrong in named ones.",
+          "type": "string",
+          "const": "medium"
+        },
+        {
+          "description": "A heuristic, a fallback, or a measurement taken in bad conditions.",
+          "type": "string",
+          "const": "low"
+        }
+      ]
+    },
+    "ContainerFacts": {
+      "description": "Containers, from inside one.",
+      "type": "object",
+      "properties": {
+        "gpu_vendors": {
+          "description": "The vendors whose cards an installed runtime has a registered way to hand to a container\n(spec F02, D-F02-74; the knowledge base's `KR-FREQ-11`). Linux only. `null`: a place\ncould not be read, or the system runs no container for Fire; `[]`: a runtime is there and\nno way was found. It says nothing of a card's driver.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/GpuVendor"
+          }
+        },
+        "inside": {
+          "description": "Whether this process is inside a container.",
+          "type": "boolean"
+        },
+        "installed": {
+          "description": "The container runtimes the machine has, by kind (spec F02, D-F02-55): `docker`,\n`podman`. Never a path. `null`: a place could not be read; `[]`: none is there.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/ContainerRuntime"
+          }
+        },
+        "runtime": {
+          "description": "Which runtime, where it is recognised.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ContainerRuntime"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "inside"
+      ]
+    },
+    "ContainerRuntime": {
+      "description": "A container runtime the probe can tell it is inside.",
+      "oneOf": [
+        {
+          "description": "The marker file of the most common runtime.",
+          "type": "string",
+          "const": "docker"
+        },
+        {
+          "description": "Podman's marker file.",
+          "type": "string",
+          "const": "podman"
+        },
+        {
+          "description": "A control-group path that names the runtime.",
+          "type": "string",
+          "const": "containerd"
+        },
+        {
+          "description": "The environment of a cluster's pod.",
+          "type": "string",
+          "const": "kubernetes"
+        },
+        {
+          "description": "Inside a container of a runtime the probe does not recognise.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "CpuCache": {
+      "description": "Cache sizes, which is what the bandwidth measurement sizes its buffers from.",
+      "type": "object",
+      "properties": {
+        "l2_bytes": {
+          "description": "Second-level cache, summed over the cores that have one.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "l3_bytes": {
+          "description": "Last-level cache.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      }
+    },
+    "CpuCores": {
+      "description": "Core counts. `performance` and `efficiency` are the operating system's own split, not a guess\nfrom the model string (spec F02, D-F02-18).",
+      "type": "object",
+      "properties": {
+        "efficiency": {
+          "description": "Cores of every slower kind, summed.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "logical": {
+          "description": "Logical processors, which is what a thread count is set from.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "performance": {
+          "description": "Cores of the fastest kind the operating system reports.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "physical": {
+          "description": "Physical cores of every kind.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "smt": {
+          "description": "Whether more than one thread shares a core.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "logical"
+      ]
+    },
+    "CpuFacts": {
+      "description": "The processor.",
+      "type": "object",
+      "properties": {
+        "cache": {
+          "description": "The caches.",
+          "$ref": "#/$defs/CpuCache"
+        },
+        "cores": {
+          "description": "The core counts.",
+          "$ref": "#/$defs/CpuCores"
+        },
+        "emulated": {
+          "description": "Whether the processor the probe sees is emulated or translated. When this is `true`, every\nfield of `isa` describes the emulation and not the silicon.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "isa": {
+          "description": "The instruction sets.",
+          "$ref": "#/$defs/CpuIsa"
+        },
+        "model": {
+          "description": "Its own name for itself. Display only.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "numa_nodes": {
+          "description": "How many memory nodes the machine presents.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "sockets": {
+          "description": "How many sockets.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "sources": {
+          "description": "Where each field of this block came from.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/FactSource"
+          }
+        },
+        "vendor": {
+          "description": "Who made it.",
+          "$ref": "#/$defs/CpuVendor"
+        }
+      },
+      "required": [
+        "vendor",
+        "cores",
+        "isa",
+        "cache"
+      ]
+    },
+    "CpuIsa": {
+      "description": "Instruction sets that decide which engine build and which thread count the knowledge base\nchooses.\n\nEvery field is a three-state value on purpose: `None` means the platform's query could not\nanswer, and a `false` there would make the knowledge base install a slower build\n(spec F02, D-F02-19).",
+      "type": "object",
+      "properties": {
+        "amx_bf16": {
+          "description": "x86: brain-float matrix multiply.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "amx_int8": {
+          "description": "x86: 8-bit integer matrix multiply.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "amx_tile": {
+          "description": "x86: the matrix extension's tile configuration.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "avx2": {
+          "description": "x86: 256-bit integer and floating-point vectors.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "avx512bf16": {
+          "description": "x86: 512-bit brain-float instructions.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "avx512bw": {
+          "description": "x86: 512-bit byte and word instructions.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "avx512f": {
+          "description": "x86: the 512-bit foundation.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "avx512fp16": {
+          "description": "x86: 512-bit half-precision instructions.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "avx512vl": {
+          "description": "x86: 512-bit vector length extensions.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "avx512vnni": {
+          "description": "x86: 512-bit neural-network instructions.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "avx_vnni": {
+          "description": "x86: 256-bit neural-network instructions, on hybrid parts that fuse off the 512-bit set.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bf16": {
+          "description": "ARM: brain-float.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bmi2": {
+          "description": "x86: the second bit-manipulation set, which some engine builds are compiled for beside\nAVX2 (spec F02, D-F02-75; the knowledge base's `R-K11-5`). Left out of the document when\nnot read, with an entry in `unknown[]`, so a profile written before it reads back the same.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "dotprod": {
+          "description": "ARM: 8-bit dot product.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "f16c": {
+          "description": "x86: half-precision conversion.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "fma": {
+          "description": "x86: fused multiply-add.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "fp16": {
+          "description": "ARM: half-precision arithmetic.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "i8mm": {
+          "description": "ARM: 8-bit integer matrix multiply.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "neon": {
+          "description": "ARM: the base vector set.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sme": {
+          "description": "ARM: the scalable matrix extension.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sve": {
+          "description": "ARM: scalable vectors.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sve2": {
+          "description": "ARM: scalable vectors, second version.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "CpuVendor": {
+      "description": "Who made the processor.",
+      "oneOf": [
+        {
+          "description": "Intel.",
+          "type": "string",
+          "const": "intel"
+        },
+        {
+          "description": "AMD.",
+          "type": "string",
+          "const": "amd"
+        },
+        {
+          "description": "Apple.",
+          "type": "string",
+          "const": "apple"
+        },
+        {
+          "description": "Qualcomm.",
+          "type": "string",
+          "const": "qualcomm"
+        },
+        {
+          "description": "An ARM design from someone else.",
+          "type": "string",
+          "const": "arm"
+        },
+        {
+          "description": "Ampere.",
+          "type": "string",
+          "const": "ampere"
+        },
+        {
+          "description": "Not recognised.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "DerivedSummary": {
+      "description": "The block the knowledge-base client derives from `classes/rules.yaml`.\n\nIt is here because knowledge-base predicates read `summary.*` (knowledge-base design §3.3).\n`fire-probe` never fills it: every boundary, margin and gate in it is knowledge-base data\n(spec F02, D-F02-12).",
+      "type": "object",
+      "properties": {
+        "best_device_id": {
+          "description": "The device the rules consider best for inference. Every family rule tests it, so it is\nderived first, from the facts the probe reports for each device: vendor, kind, total and\nfree memory, shared memory, compute capability and which backends enumerated it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeviceId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "blocked_backends": {
+          "description": "Backends the rules consider blocked, each with its reason and the recipe that fixes it,\nso a predicate can reach all three.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BlockedBackend"
+          }
+        },
+        "derived_with": {
+          "description": "Which knowledge-base release derived this block.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DerivedWith"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gpu_count": {
+          "description": "How many graphics processors the probe found. Derived from `gpus[]`, because a predicate\ncannot count an array.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "gpu_vendors": {
+          "description": "The distinct vendors among them, so a rule can see that they are mixed.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/GpuVendor"
+          }
+        },
+        "hardware_class": {
+          "description": "`family.tier`, as the rules name it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "The situational tags.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "usable_backends": {
+          "description": "Backends the rules consider usable.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "usable_model_memory_gib": {
+          "description": "Memory available for model weights, per placement, as the rules compute it. In gibibytes,\nwhile every fact it is computed from is in bytes — which is why both carry their unit in\nthe field name.",
+          "$ref": "#/$defs/UsableModelMemory",
+          "default": {
+            "best_gpu": {
+              "nominal": null,
+              "now": null
+            },
+            "cpu_ram": {
+              "nominal": null,
+              "now": null
+            },
+            "unified": {
+              "nominal": null,
+              "now": null
+            }
+          }
+        },
+        "warnings": {
+          "description": "Warnings the rules added to the probe's own.\n\nEvery verdict about a driver belongs here, not in [`MachineProfile::warnings`]: codes such\nas `DRIVER_TOO_OLD`, `DRIVER_TOO_OLD_FOR_CUDA13` and `DRIVER_BELOW_OLLAMA_MIN` each need a\nminimum version, and minimum versions are knowledge-base data (spec F02, D-F02-32). The\nprobe reports the facts they are decided from: `gpus[].driver.version`,\n`gpus[].driver.max_cuda`, `gpus[].driver.date` and `gpus[].compute.cuda_cc`.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "DerivedWith": {
+      "description": "Which knowledge-base release derived a summary.",
+      "type": "object",
+      "properties": {
+        "kb_release": {
+          "description": "The release number.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "rules_version": {
+          "description": "The version of the rules file inside it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kb_release",
+        "rules_version"
+      ]
+    },
+    "DeviceId": {
+      "description": "A stable identifier for one device of the machine (spec F02, D-F02-8).\n\nNever an enumeration index: the same device has different indices in different interfaces.",
+      "type": "string"
+    },
+    "DriverModel": {
+      "description": "How a driver presents a device on Windows, or which module serves it on Linux.",
+      "oneOf": [
+        {
+          "description": "The display driver model.",
+          "type": "string",
+          "const": "wddm"
+        },
+        {
+          "description": "The compute-only driver model.",
+          "type": "string",
+          "const": "tcc"
+        },
+        {
+          "description": "The compute driver model for devices with no display.",
+          "type": "string",
+          "const": "mcdm"
+        },
+        {
+          "description": "An open-source kernel module.",
+          "type": "string",
+          "const": "open"
+        },
+        {
+          "description": "A proprietary kernel module.",
+          "type": "string",
+          "const": "proprietary"
+        }
+      ]
+    },
+    "DriverPackaging": {
+      "description": "How a Windows driver package is built (spec F02, D-F02-78).",
+      "oneOf": [
+        {
+          "description": "Its user-mode drivers run from the system's driver store.",
+          "type": "string",
+          "const": "dch"
+        },
+        {
+          "description": "Its user-mode drivers are installed into the system folder.",
+          "type": "string",
+          "const": "standard"
+        }
+      ]
+    },
+    "DriverProvider": {
+      "description": "Who a Windows driver package names as its provider (spec F02, D-F02-78). A computer maker's\ncustomised package often names the card's maker, so `card_maker` says whose name the package\ncarries, not that it is the card maker's generic package.",
+      "oneOf": [
+        {
+          "description": "The card's vendor.",
+          "type": "string",
+          "const": "card_maker"
+        },
+        {
+          "description": "The computer's maker, as the firmware names it.",
+          "type": "string",
+          "const": "computer_maker"
+        },
+        {
+          "description": "The system's own driver.",
+          "type": "string",
+          "const": "microsoft"
+        },
+        {
+          "description": "Someone else.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "EngineInventory": {
+      "description": "One engine, as found.",
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "description": "The endpoint the scan specification carries, where one is known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "The knowledge base's slug for the engine.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "installed": {
+          "description": "Whether an executable of the engine was found.",
+          "type": "boolean"
+        },
+        "label": {
+          "description": "A name for a person.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "managed_by": {
+          "description": "Who supervises it.",
+          "$ref": "#/$defs/EngineManagedBy"
+        },
+        "path": {
+          "description": "Where the executable is, `~`-relative where it is under the home folder.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "running": {
+          "description": "Whether it is running. `null` until F10 asks the endpoints (spec F02, Q-F02-9).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sources": {
+          "description": "Where each field of this block came from.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/FactSource"
+          }
+        },
+        "version": {
+          "description": "Its version, where it could be read without running it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "installed",
+        "managed_by"
+      ]
+    },
+    "EngineManagedBy": {
+      "description": "Who supervises an engine that is installed.",
+      "oneOf": [
+        {
+          "description": "Nobody: the files are there and nothing runs them.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "Fire installed it and supervises it.",
+          "type": "string",
+          "const": "fire"
+        },
+        {
+          "description": "Something else on the machine installed it.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "FactSource": {
+      "description": "Where one fact came from and how much it can be trusted.",
+      "type": "object",
+      "properties": {
+        "confidence": {
+          "description": "How much it can be trusted.",
+          "$ref": "#/$defs/Confidence"
+        },
+        "source": {
+          "description": "Where the value came from.",
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "source",
+        "confidence"
+      ]
+    },
+    "FormFactor": {
+      "description": "What the machine is.",
+      "oneOf": [
+        {
+          "description": "A portable machine with a battery and thermal limits.",
+          "type": "string",
+          "const": "laptop"
+        },
+        {
+          "description": "A desktop.",
+          "type": "string",
+          "const": "desktop"
+        },
+        {
+          "description": "A server.",
+          "type": "string",
+          "const": "server"
+        },
+        {
+          "description": "A tablet.",
+          "type": "string",
+          "const": "tablet"
+        },
+        {
+          "description": "A handheld.",
+          "type": "string",
+          "const": "handheld"
+        },
+        {
+          "description": "A virtual machine, which has no chassis of its own.",
+          "type": "string",
+          "const": "vm"
+        },
+        {
+          "description": "Could not be told.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "FoundFacts": {
+      "description": "What the release's scan specifications found on the machine (spec F02, D-F02-83). A member\nthat is `null` has an entry in `unknown[]` saying why.",
+      "type": "object",
+      "properties": {
+        "answering": {
+          "description": "The ids of those installs whose server answered the one request its liveness names\n(spec F02, D-F02-73; F03, D-F03-51). Absent: nothing was asked.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/KbRef"
+          }
+        },
+        "installs": {
+          "description": "The ids of the release's `engine-install` specifications whose install is here (spec\nF03, D-F03-51). Absent: the release names none, or none was looked for.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/KbRef"
+          }
+        },
+        "libraries": {
+          "description": "The ids of the `shared-library` specifications whose library is there. `[]`: none of\nthem is.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/KbRef"
+          }
+        },
+        "libraries_missing": {
+          "description": "The ids of those looked for and not there, so that an absence is a fact.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/KbRef"
+          }
+        },
+        "stores": {
+          "description": "The ids of the release's `model-store` specifications whose store is here (spec F03,\nD-F03-51). Absent: the release names none, or none was looked for.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/KbRef"
+          }
+        }
+      }
+    },
+    "GpuBackends": {
+      "description": "The backends, per device.",
+      "type": "object",
+      "properties": {
+        "cuda": {
+          "description": "NVIDIA's compute stack.",
+          "$ref": "#/$defs/BackendStatus"
+        },
+        "directml": {
+          "description": "Windows' machine-learning interface over the graphics interface.",
+          "$ref": "#/$defs/BackendStatus"
+        },
+        "metal": {
+          "description": "Apple's graphics and compute interface.",
+          "$ref": "#/$defs/BackendStatus"
+        },
+        "rocm": {
+          "description": "AMD's compute stack.",
+          "$ref": "#/$defs/BackendStatus"
+        },
+        "sycl": {
+          "description": "Intel's compute stack.",
+          "$ref": "#/$defs/BackendStatus"
+        },
+        "vulkan": {
+          "description": "The cross-vendor graphics and compute interface.",
+          "$ref": "#/$defs/BackendStatus"
+        }
+      },
+      "required": [
+        "cuda",
+        "rocm",
+        "vulkan",
+        "sycl",
+        "metal",
+        "directml"
+      ]
+    },
+    "GpuCompute": {
+      "description": "What the device can compute, in the vendor's own terms.",
+      "type": "object",
+      "properties": {
+        "amd_gfx": {
+          "description": "AMD's target name (`gfx1100`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "apple_generation": {
+          "description": "The generation token of an Apple graphics core (`g14x`), as the system's registry names\nit. Which chip a token is, is knowledge-base data.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "core_count": {
+          "description": "The device's compute units, counted the way its vendor counts them: Apple's graphics\ncores, AMD's compute units, Intel's Xe cores. Only comparable within one vendor.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "cuda_cc": {
+          "description": "NVIDIA's compute capability (`8.6`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metal_family": {
+          "description": "Apple's device family (`apple9`): the highest family the device says it supports.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "GpuDriver": {
+      "description": "The driver behind a device.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "description": "The driver's date, `YYYY-MM-DD`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kernel_module": {
+          "description": "The kernel module that drives the device on Linux (`amdgpu`, `i915`, `xe`, `nvidia`,\n`nouveau`), which tells an open-source module from a vendor's.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_cuda": {
+          "description": "The highest version of the vendor's compute stack this driver serves.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "How the driver presents the device.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DriverModel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "packaging": {
+          "description": "How the driver package is built, on Windows (spec F02, D-F02-78; `KR-FPROBE-5`). Left out\nof the document when not read, with an entry in `unknown[]`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DriverPackaging"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "description": "Who the driver package names as its provider, on Windows (spec F02, D-F02-78).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DriverProvider"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "raw_version": {
+          "description": "The version as the operating system stores it, where the two differ\n(`31.0.15.3713`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "description": "The version as the vendor writes it (`537.13`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vulkan_api": {
+          "description": "The version of the cross-vendor graphics interface the device's driver offers\n(`1.3.280`), as the interface's loader reports it (spec F02, D-F02-39).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "GpuFacts": {
+      "description": "One graphics processor that could run inference.",
+      "type": "object",
+      "properties": {
+        "backends": {
+          "description": "Which backends enumerated it.",
+          "$ref": "#/$defs/GpuBackends"
+        },
+        "compute": {
+          "description": "What it can compute.",
+          "$ref": "#/$defs/GpuCompute"
+        },
+        "compute_mode": {
+          "description": "Who may open a compute context on it (NVIDIA).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ComputeMode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "driver": {
+          "description": "The driver.",
+          "$ref": "#/$defs/GpuDriver"
+        },
+        "drives_display": {
+          "description": "Whether it also drives a display, which reduces the memory free for inference.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "The stable device id (spec F02, D-F02-8).",
+          "$ref": "#/$defs/DeviceId"
+        },
+        "kind": {
+          "description": "Discrete, integrated or virtual.",
+          "$ref": "#/$defs/GpuKind"
+        },
+        "links": {
+          "description": "Its direct links to other graphics processors. Empty is a fact when the vendor's library\nwas asked; otherwise an entry in `unknown[]` says why.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/GpuLink"
+          }
+        },
+        "luid": {
+          "description": "The adapter's locally unique id on Windows, as sixteen hexadecimal characters: what the\ngraphics interface and the Vulkan loader enumerate it by. It changes when the machine\nstarts again, so it maps a device to an engine's index and is never an id\n(spec F02, D-F02-53).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "memory_heaps": {
+          "description": "Its memory heaps, each with the budget the driver gives this process. Empty with an\nentry in `unknown[]` when the interface that lists them could not be asked.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/GpuMemoryHeap"
+          }
+        },
+        "mig_enabled": {
+          "description": "Whether it is split into partitions now (NVIDIA's multi-instance mode); a card in that\nmode cannot be used whole.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "mig_pending": {
+          "description": "Whether that mode changes at the next reset.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "The marketing name. Display only.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "partitioned": {
+          "description": "Whether this entry is a partition of a larger device rather than the whole of one — a\nslice of a datacentre device, or a share handed to a guest. A partition's memory is its\nown, not the card's.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "pci": {
+          "description": "Its identifiers on the bus.",
+          "$ref": "#/$defs/GpuPci"
+        },
+        "pcie": {
+          "description": "The link to the processor.",
+          "$ref": "#/$defs/PcieLink"
+        },
+        "power_limit_watts": {
+          "description": "The power limit the driver reports, which laptops often do not.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "processes": {
+          "description": "The processes using it right now. `null` is \"could not be seen\" and has an entry in\n`unknown[]`; an empty list is \"none\" — the two never stand for each other\n(spec F02, D-F02-50).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/GpuProcess"
+          }
+        },
+        "recommended_working_set_bytes": {
+          "description": "On a shared-memory device, how much memory the system recommends one process keep on it\nat once (Apple's working-set size).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "removable": {
+          "description": "Whether it can be unplugged.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "shared_memory_bytes": {
+          "description": "Main memory the device may address, on a shared-memory device.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "sources": {
+          "description": "Where each field of this block came from.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/FactSource"
+          }
+        },
+        "uuid": {
+          "description": "The vendor's device identifier, where it has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vendor": {
+          "description": "Who made it.",
+          "$ref": "#/$defs/GpuVendor"
+        },
+        "vram_free_bytes": {
+          "description": "Device memory free right now, which the desktop and other software move constantly.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "vram_total_bytes": {
+          "description": "The device's own memory.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "vulkan_uuid": {
+          "description": "The device's id in the Vulkan loader's list (`deviceUUID`), which a Vulkan engine's own\ndevice list can be matched by (spec F02, D-F02-53).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "vendor",
+        "pci",
+        "kind",
+        "driver",
+        "compute",
+        "pcie",
+        "backends"
+      ]
+    },
+    "GpuKind": {
+      "description": "What kind of graphics processor it is.",
+      "oneOf": [
+        {
+          "description": "Its own memory on its own board.",
+          "type": "string",
+          "const": "discrete"
+        },
+        {
+          "description": "Part of the processor package, sharing main memory.",
+          "type": "string",
+          "const": "integrated"
+        },
+        {
+          "description": "A share of a host's device, or a paravirtualised device.",
+          "type": "string",
+          "const": "virtual"
+        },
+        {
+          "description": "Could not be told.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "GpuLink": {
+      "description": "A direct link from one graphics processor to another (spec F02, D-F02-44).",
+      "type": "object",
+      "properties": {
+        "count": {
+          "description": "How many links of that kind are active between the two.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "kind": {
+          "description": "What kind of link.",
+          "$ref": "#/$defs/GpuLinkKind"
+        },
+        "peer": {
+          "description": "The device at the far end.",
+          "$ref": "#/$defs/DeviceId"
+        }
+      },
+      "required": [
+        "peer",
+        "kind",
+        "count"
+      ]
+    },
+    "GpuLinkKind": {
+      "description": "What kind of direct link joins two graphics processors.",
+      "oneOf": [
+        {
+          "description": "NVIDIA's link.",
+          "type": "string",
+          "const": "nvlink"
+        },
+        {
+          "description": "AMD's link.",
+          "type": "string",
+          "const": "xgmi"
+        }
+      ]
+    },
+    "GpuMemoryHeap": {
+      "description": "One memory heap of a device, as the cross-vendor graphics interface lists it\n(spec F02, D-F02-39).",
+      "type": "object",
+      "properties": {
+        "budget_bytes": {
+          "description": "How much of it the driver says this process could use now.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "device_local": {
+          "description": "Whether it is the device's own memory, which is the memory that is fast for it. On a\nshared-memory device that memory is main memory all the same.",
+          "type": "boolean"
+        },
+        "size_bytes": {
+          "description": "Its size.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "usage_bytes": {
+          "description": "How much of it this process uses now.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "size_bytes",
+        "device_local"
+      ]
+    },
+    "GpuPci": {
+      "description": "The identifiers of a device on the bus.",
+      "type": "object",
+      "properties": {
+        "address": {
+          "description": "The address, `0000:01:00.0`, where it is known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "device_id": {
+          "description": "The device identifier, as four hexadecimal characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vendor_id": {
+          "description": "The vendor identifier, as four hexadecimal characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "GpuProcess": {
+      "description": "One process using a graphics processor right now (spec F02, D-F02-50).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The name of its program file, without a folder — never a path or an argument. Display\nonly; `null` where the system would not say.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pid": {
+          "description": "Its process id.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "used_memory_bytes": {
+          "description": "Device memory it holds, where the driver reports it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "pid"
+      ]
+    },
+    "GpuVendor": {
+      "description": "Who made a graphics processor.",
+      "oneOf": [
+        {
+          "description": "NVIDIA.",
+          "type": "string",
+          "const": "nvidia"
+        },
+        {
+          "description": "AMD.",
+          "type": "string",
+          "const": "amd"
+        },
+        {
+          "description": "Intel.",
+          "type": "string",
+          "const": "intel"
+        },
+        {
+          "description": "Apple.",
+          "type": "string",
+          "const": "apple"
+        },
+        {
+          "description": "Qualcomm.",
+          "type": "string",
+          "const": "qualcomm"
+        },
+        {
+          "description": "A compute vendor the probe does not recognise.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "HypervisorVendor": {
+      "description": "A hypervisor the firmware or the processor names.",
+      "oneOf": [
+        {
+          "description": "Microsoft's hypervisor, which also runs under an ordinary Windows desktop.",
+          "type": "string",
+          "const": "microsoft"
+        },
+        {
+          "description": "The Linux kernel's hypervisor.",
+          "type": "string",
+          "const": "kvm"
+        },
+        {
+          "description": "VMware.",
+          "type": "string",
+          "const": "vmware"
+        },
+        {
+          "description": "Xen.",
+          "type": "string",
+          "const": "xen"
+        },
+        {
+          "description": "QEMU without acceleration.",
+          "type": "string",
+          "const": "qemu"
+        },
+        {
+          "description": "Parallels.",
+          "type": "string",
+          "const": "parallels"
+        },
+        {
+          "description": "VirtualBox.",
+          "type": "string",
+          "const": "virtualbox"
+        },
+        {
+          "description": "Apple's virtualisation.",
+          "type": "string",
+          "const": "apple"
+        },
+        {
+          "description": "Present and not recognised.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "IgnoredAdapter": {
+      "description": "One adapter that was left out, so the agent can explain why four \"graphics cards\" became one.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "What the operating system calls it. Display only.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why it was left out.",
+          "$ref": "#/$defs/IgnoredReason"
+        }
+      },
+      "required": [
+        "name",
+        "reason"
+      ]
+    },
+    "IgnoredReason": {
+      "description": "Why an adapter is not in `gpus`.",
+      "oneOf": [
+        {
+          "description": "A renderer that runs on the processor.",
+          "type": "string",
+          "const": "software_renderer"
+        },
+        {
+          "description": "An adapter of a remote session.",
+          "type": "string",
+          "const": "remote_display"
+        },
+        {
+          "description": "A display adapter on a serial bus, which is not a graphics processor at all.",
+          "type": "string",
+          "const": "usb_display_adapter"
+        },
+        {
+          "description": "A virtual display driver.",
+          "type": "string",
+          "const": "virtual_display"
+        },
+        {
+          "description": "Not a vendor that can run inference.",
+          "type": "string",
+          "const": "unknown_vendor"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "LibcFamily": {
+      "description": "Which C library a Linux system runs on (spec F02, D-F02-43).\n\nAn engine's prebuilt Linux archive is linked against one of them, at a minimum version, so a\nrecipe asks for both.",
+      "oneOf": [
+        {
+          "description": "The GNU C library.",
+          "type": "string",
+          "const": "glibc"
+        },
+        {
+          "description": "musl.",
+          "type": "string",
+          "const": "musl"
+        },
+        {
+          "description": "Neither of the two.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "LoadSample": {
+      "description": "What the machine was doing over a stated window.\n\nThere is no field that says \"busy\": whether twenty per cent is busy is a threshold, and\nthresholds are knowledge-base data. These are the `load.*` facts a benchmark profile's\n`require` reads.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When the window ended.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "cpu_busy_percent": {
+          "description": "The share of all logical processors' time that was not idle, by every program on the\nmachine, the engine included: per cent, 0 to 100. Absent: the counter could not be\nread, or the window was too short to mean anything.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "cpu_other_percent": {
+          "description": "The same, less the share the named instance's own processes used in that window: per\ncent, 0 to 100, never below nought. Absent: no instance was named, its processor time\ncould not be read, or `cpu_busy_percent` is absent.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "logical_processors": {
+          "description": "How many logical processors the percentages are of.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "memory_available_bytes": {
+          "description": "What the system says a new program could take without pushing others out, in bytes: the\nprobe's own reading. Absent: the system did not give it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "memory_total_bytes": {
+          "description": "System memory installed, in bytes: the probe's own reading. Absent: the system did not\ngive it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "window_ms": {
+          "description": "The length of time the sample covers, in milliseconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "at",
+        "window_ms",
+        "logical_processors"
+      ]
+    },
+    "MachineId": {
+      "type": "string",
+      "pattern": "^mch_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "Measurement": {
+      "description": "One measurement.",
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "description": "The device it was measured on, where it was one device.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeviceId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration_ms": {
+          "description": "How long the measurement itself took.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "kind": {
+          "description": "What was measured.",
+          "$ref": "#/$defs/MeasurementKind"
+        },
+        "load": {
+          "description": "What the machine was doing while this was measured: over the measurement's own\nwindow, the share of the processors that was busy, the share that was busy with\nprograms other than the one measuring (per cent of all logical processors), and the\nmemory that was free (bytes) — spec F02; the figures are F10's `LoadSample`.\nThere is no field that says \"busy\": whether a reading taken under this load may be\nplanned from is the knowledge base's threshold. Absent: the load was not sampled —\nwhich is not a statement that the machine was idle.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LoadSample"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "description": "Anything a reader of the number must know, such as a cache that could not be bypassed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "on_ac": {
+          "description": "Whether the machine was on mains power at the time.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "unit": {
+          "description": "Its unit.",
+          "$ref": "#/$defs/MeasurementUnit"
+        },
+        "value": {
+          "description": "The number.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "kind",
+        "value",
+        "unit",
+        "duration_ms"
+      ]
+    },
+    "MeasurementKind": {
+      "description": "What a measurement measured.",
+      "oneOf": [
+        {
+          "description": "Read bandwidth of main memory, which bounds decode speed.",
+          "type": "string",
+          "const": "memory_bandwidth"
+        },
+        {
+          "description": "Sequential read speed of the model store's volume.",
+          "type": "string",
+          "const": "disk_sequential_read"
+        },
+        {
+          "description": "Random read rate of the model store's volume.",
+          "type": "string",
+          "const": "disk_random_read"
+        },
+        {
+          "description": "That a device's reported memory budget is readable and moves.",
+          "type": "string",
+          "const": "gpu_memory_budget"
+        },
+        {
+          "description": "Device memory really allocated, against a share of its budget the caller named.",
+          "type": "string",
+          "const": "gpu_allocation"
+        },
+        {
+          "description": "Download speed from the host a model would come from.",
+          "type": "string",
+          "const": "download_speed"
+        }
+      ]
+    },
+    "MeasurementUnit": {
+      "description": "The unit of a measurement's value, so nothing has to parse a unit out of a string.",
+      "oneOf": [
+        {
+          "description": "Gigabytes per second.",
+          "type": "string",
+          "const": "gbps"
+        },
+        {
+          "description": "Megabytes per second.",
+          "type": "string",
+          "const": "mbps"
+        },
+        {
+          "description": "Operations per second.",
+          "type": "string",
+          "const": "iops"
+        },
+        {
+          "description": "Bytes.",
+          "type": "string",
+          "const": "bytes"
+        }
+      ]
+    },
+    "Measurements": {
+      "description": "The quick measurements of one full probe, with the conditions they were taken in.",
+      "type": "object",
+      "properties": {
+        "battery_percent": {
+          "description": "How full the battery was.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "entries": {
+          "description": "The measurements, in the order they were taken.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Measurement"
+          }
+        },
+        "on_ac": {
+          "description": "Whether the machine was on mains power.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "taken_at": {
+          "description": "When they were taken.",
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "taken_at"
+      ]
+    },
+    "MemoryFacts": {
+      "description": "Main memory. The bandwidth fields are what a decode-speed estimate is built on.",
+      "type": "object",
+      "properties": {
+        "available_bytes": {
+          "description": "Memory that is free right now, which swings with whatever the user has open.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "bus_width_bits": {
+          "description": "The total data width of the modules, which is what bandwidth is computed from — the sum of\nthe modules' widths, not \"channels × 64\", because low-power memory reports many narrow\nmodules (spec F02, D-F02-17).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "cgroup_limit_bytes": {
+          "description": "The control-group limit, which is the real memory bound inside a container and is lower\nthan `total_bytes` when there is one (architecture §5).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "commit_limit_bytes": {
+          "description": "The most memory the system will commit — main memory plus the page file or swap — which\nbounds how far mapped model weights can spill (spec F02, D-F02-52).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "commit_used_bytes": {
+          "description": "The memory committed right now, against that limit.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "configured_mts": {
+          "description": "The transfer rate the modules actually run at.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "firmware_reserved_bytes": {
+          "description": "`installed_bytes` less `total_bytes`: memory the system does not count, such as what the\nfirmware gave an integrated graphics processor before the system started. How much,\nnever why (spec F02, D-F02-77).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "gpu_wired_limit_bytes": {
+          "description": "On a unified-memory machine, the memory the graphics processor may hold at once.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "installed_bytes": {
+          "description": "The memory the firmware's table lists as fitted, summed over its modules (spec F02,\nD-F02-77; `KR-FPROBE-1`). Left out of the document when not read, with an entry in\n`unknown[]`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "kind": {
+          "description": "What the modules are.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MemoryKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "measured_bandwidth_gbps": {
+          "description": "From the probe's own measurement; absent in a fast probe.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "modules": {
+          "description": "How many modules.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "pressure": {
+          "description": "How hard the system says it is pressed for memory right now (macOS's own level).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MemoryPressure"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rated_mts": {
+          "description": "The transfer rate they are rated for, which can be higher.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "sources": {
+          "description": "Where each field of this block came from.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/FactSource"
+          }
+        },
+        "stall": {
+          "description": "How much of the recent time tasks stalled waiting for memory (Linux's pressure-stall\nfigures, spec F02, D-F02-61). Left out of the document when it holds nothing, so a\nprofile written before it reads back byte for byte; listed in `unknown[]` when not read.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MemoryStall"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "swap_total_bytes": {
+          "description": "The page file or swap area.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "theoretical_bandwidth_gbps": {
+          "description": "Derived from `bus_width_bits` and `configured_mts`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "total_bytes": {
+          "description": "Installed memory, as the system reports it.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "unified": {
+          "description": "Whether the graphics processor shares this memory.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "total_bytes"
+      ]
+    },
+    "MemoryKind": {
+      "description": "What the memory modules are.",
+      "oneOf": [
+        {
+          "description": "DDR3.",
+          "type": "string",
+          "const": "ddr3"
+        },
+        {
+          "description": "DDR4.",
+          "type": "string",
+          "const": "ddr4"
+        },
+        {
+          "description": "DDR5.",
+          "type": "string",
+          "const": "ddr5"
+        },
+        {
+          "description": "Low-power DDR4.",
+          "type": "string",
+          "const": "lpddr4"
+        },
+        {
+          "description": "Low-power DDR4X.",
+          "type": "string",
+          "const": "lpddr4x"
+        },
+        {
+          "description": "Low-power DDR5.",
+          "type": "string",
+          "const": "lpddr5"
+        },
+        {
+          "description": "Low-power DDR5X.",
+          "type": "string",
+          "const": "lpddr5x"
+        },
+        {
+          "description": "High-bandwidth memory, second generation.",
+          "type": "string",
+          "const": "hbm2"
+        },
+        {
+          "description": "High-bandwidth memory, third generation.",
+          "type": "string",
+          "const": "hbm3"
+        },
+        {
+          "description": "Reported by the firmware and not in this list.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "MemoryPressure": {
+      "description": "How hard the system says it is pressed for memory, in its own three levels.",
+      "oneOf": [
+        {
+          "description": "Nothing is being reclaimed under pressure.",
+          "type": "string",
+          "const": "normal"
+        },
+        {
+          "description": "The system has started reclaiming.",
+          "type": "string",
+          "const": "warning"
+        },
+        {
+          "description": "The system is short of memory.",
+          "type": "string",
+          "const": "critical"
+        }
+      ]
+    },
+    "MemoryStall": {
+      "description": "The share of recent time in which some, or all, runnable tasks waited for memory, in per\ncent, as Linux's `/proc/pressure/memory` writes it (spec F02, D-F02-61). It is not a level:\nwhich figures matter is the knowledge base's.",
+      "type": "object",
+      "properties": {
+        "full_avg10": {
+          "description": "Every runnable task waited at once, over the last ten seconds.",
+          "type": "number",
+          "format": "double"
+        },
+        "full_avg60": {
+          "description": "Every runnable task waited at once, over the last minute.",
+          "type": "number",
+          "format": "double"
+        },
+        "some_avg10": {
+          "description": "Some task waited, over the last ten seconds.",
+          "type": "number",
+          "format": "double"
+        },
+        "some_avg60": {
+          "description": "Some task waited, over the last minute.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "some_avg10",
+        "some_avg60",
+        "full_avg10",
+        "full_avg60"
+      ]
+    },
+    "ModelFile": {
+      "description": "One model file found on the machine, described from its header alone.",
+      "type": "object",
+      "properties": {
+        "architecture": {
+          "description": "The architecture the file declares. An opaque slug: the knowledge base gives it meaning.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KbRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bits_per_weight": {
+          "description": "Bits per weight, derived from the tensor types and the file size.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "block_count": {
+          "description": "The number of blocks (layers) the file declares.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "context_length": {
+          "description": "The trained context length the file declares.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "embedding_length": {
+          "description": "The embedding length the file declares.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "file_type": {
+          "description": "The file type the file declares, exactly as declared and not translated by a table in\ncode (spec F02, D-F02-23).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "format": {
+          "description": "What the probe identified it as.",
+          "$ref": "#/$defs/ModelFormat"
+        },
+        "head_count": {
+          "description": "The attention head count the file declares.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "head_count_kv": {
+          "description": "The key-value head count the file declares (equal to `head_count` without grouping).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "inspected": {
+          "description": "Whether the probe read its header. `false` for a format it refuses to open.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "The name the file declares.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Where it is, `~`-relative where it is under the home folder.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "Its content digest, when the store names its files after it. The probe never hashes a\nmodel file itself: that is F05's job while it downloads.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size_bytes": {
+          "description": "Its size on disk.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "split": {
+          "description": "Which shard this is, for a split model.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelSplit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tag": {
+          "description": "The tag the store knows it by, where the store has tags.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tensor_count": {
+          "description": "How many tensors the file holds.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path",
+        "format",
+        "size_bytes",
+        "inspected"
+      ]
+    },
+    "ModelFormat": {
+      "description": "A weight format, as far as the probe can tell without running anything.",
+      "oneOf": [
+        {
+          "description": "A single-file format with a typed metadata block in its header.",
+          "type": "string",
+          "const": "gguf"
+        },
+        {
+          "description": "A tensor file with a JSON header.",
+          "type": "string",
+          "const": "safetensors"
+        },
+        {
+          "description": "An exchange-format graph.",
+          "type": "string",
+          "const": "onnx"
+        },
+        {
+          "description": "An intermediate representation of a pair of files.",
+          "type": "string",
+          "const": "openvino_ir"
+        },
+        {
+          "description": "The older single-file tensor format.",
+          "type": "string",
+          "const": "ggml"
+        },
+        {
+          "description": "A pickle-based archive. **Never opened**: inspecting one means executing it\n(architecture §16.2).",
+          "type": "string",
+          "const": "pickle"
+        },
+        {
+          "description": "A weight file of a shape the probe does not recognise.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "ModelSplit": {
+      "description": "Which shard of a split model a file is.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "description": "This file's position, from 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "of": {
+          "description": "How many files the model has.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "index",
+        "of"
+      ]
+    },
+    "ModelStore": {
+      "description": "One model store, as found.",
+      "type": "object",
+      "properties": {
+        "exists": {
+          "description": "Whether the folder is there.",
+          "type": "boolean"
+        },
+        "kind": {
+          "description": "The knowledge base's slug for the store.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "label": {
+          "description": "A name for a person.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "layout": {
+          "description": "The shape it was read as.",
+          "$ref": "#/$defs/StoreLayout"
+        },
+        "models": {
+          "description": "The model files found, in path order.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ModelFile"
+          }
+        },
+        "path": {
+          "description": "Where it is, `~`-relative where it is under the home folder.",
+          "type": "string"
+        },
+        "readable": {
+          "description": "Whether this process could read it. A store that exists and cannot be read is **not**\nabsent: it is someone else's store that the user owns (spec F02, D-F02-22).",
+          "type": "boolean"
+        },
+        "sources": {
+          "description": "Where each field of this block came from.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/FactSource"
+          }
+        },
+        "truncated": {
+          "description": "Whether the scan stopped at a cap.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "path",
+        "exists",
+        "readable",
+        "layout",
+        "truncated"
+      ]
+    },
+    "NetworkFacts": {
+      "description": "The network, read without making a request (spec F02, D-F02-21).",
+      "type": "object",
+      "properties": {
+        "download_mbps": {
+          "description": "Measured download speed. Not measured before M3 (spec F02, D-F02-24).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "metered": {
+          "description": "Whether the operating system calls the connection metered.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "online": {
+          "description": "Whether there is a route out.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "proxy": {
+          "description": "Whether a proxy is configured. The proxy's address is never recorded.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sources": {
+          "description": "Where each field of this block came from.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/FactSource"
+          }
+        }
+      }
+    },
+    "NowNominal": {
+      "description": "A figure as it stands now and as it stands nominally, in gibibytes.\n\n\"Now\" swings with whatever the user has open; \"nominal\" is the total minus the rules'\nheadroom. Which to plan with — and whether to ask the user to close something — is a\nknowledge-base decision.",
+      "type": "object",
+      "properties": {
+        "nominal": {
+          "description": "From the total, minus the rules' headroom.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "now": {
+          "description": "As memory stands at the moment of the probe.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      }
+    },
+    "OsFacts": {
+      "description": "Operating system, architecture and virtualisation.",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "description": "The architecture this build of Fire runs as.",
+          "$ref": "#/$defs/Arch"
+        },
+        "boot": {
+          "description": "The identity of this boot (spec F02, D-F02-54): it changes when, and only when, the\nmachine starts again. Compare two with [`crate::facts::same_boot`], never as text alone.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "build": {
+          "description": "The build (`26300`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cloud_provider": {
+          "description": "Which provider, where the firmware names one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CloudProvider"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "code_integrity": {
+          "description": "Whether Windows will start a program its publisher did not sign (spec F02, D-F02-79;\n`KR-FPROBE-6`). Windows; left out of the document when not read.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CodeIntegrity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "compute_device_access": {
+          "description": "Whether this account may open AMD's compute device node (`/dev/kfd`) for reading and\nwriting, asked of the system without opening it (spec F02, D-F02-76; `KR-FPROBE-3`).\nLinux; left out of the document when not read.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "container": {
+          "description": "Containers.",
+          "$ref": "#/$defs/ContainerFacts"
+        },
+        "distro": {
+          "description": "The distribution's identifier, on Linux.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "distro_version": {
+          "description": "The distribution's version, on Linux.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "family": {
+          "description": "The family.",
+          "$ref": "#/$defs/OsFamily"
+        },
+        "hypervisor_present": {
+          "description": "Whether a hypervisor is present. True on an ordinary Windows machine that runs a\nsubsystem guest, a container runtime or virtualisation-based security.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hypervisor_vendor": {
+          "description": "Which hypervisor, where it is recognised.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HypervisorVendor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_cloud": {
+          "description": "Whether this is a rented machine at a cloud provider, from the firmware strings. A\nprovider's image usually carries the driver it wants, which is why the knowledge base\nasks.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_vm": {
+          "description": "Whether this is a virtual machine. Read from the firmware strings only, never from the\nprocessor's hypervisor bit (spec F02, D-F02-13).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kernel": {
+          "description": "The kernel version, where the system has one of its own.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "libc": {
+          "description": "The C library, on Linux (spec F02, D-F02-43).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LibcFamily"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "libc_version": {
+          "description": "The C library's version (`2.39`), on Linux.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "package_managers": {
+          "description": "The package managers the system has at their own places (spec F02, D-F02-55). `null`:\na place could not be read; `[]`: none is there.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/PkgManager"
+          }
+        },
+        "runtimes": {
+          "description": "The shared runtimes an engine build loads from the system (spec F02, D-F02-56).",
+          "$ref": "#/$defs/SharedRuntimes"
+        },
+        "secure_boot": {
+          "description": "Whether secure boot is on.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sources": {
+          "description": "Where each field of this block came from.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/FactSource"
+          }
+        },
+        "translated": {
+          "description": "Whether this process runs under instruction translation.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "user_in_render_group": {
+          "description": "Whether this user is in the group that the AMD and Intel compute runtimes need in order\nto open a device. `null` where the system has no such group.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "user_in_video_group": {
+          "description": "Whether this user is in the `video` group, read as `user_in_render_group` is (spec F02,\nD-F02-78; the knowledge base's `KR-FPROBE-2`). Linux; left out of the document when not\nread, with an entry in `unknown[]`.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "version": {
+          "description": "The marketing version (`11`, `14.6`, `24.04`). On macOS it is cut to a major and a minor,\nwhich is what an engine's minimum system version is compared with.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "wsl": {
+          "description": "The Windows Subsystem for Linux.",
+          "$ref": "#/$defs/WslFacts"
+        }
+      },
+      "required": [
+        "family",
+        "arch",
+        "wsl",
+        "container"
+      ]
+    },
+    "OsFamily": {
+      "description": "The operating-system family.",
+      "oneOf": [
+        {
+          "description": "Windows.",
+          "type": "string",
+          "const": "windows"
+        },
+        {
+          "description": "Any Linux.",
+          "type": "string",
+          "const": "linux"
+        },
+        {
+          "description": "macOS.",
+          "type": "string",
+          "const": "macos"
+        },
+        {
+          "description": "Something else, which Fire reports and does not support.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "PcieLink": {
+      "description": "The link between the device and the processor, which bounds partial offload.",
+      "type": "object",
+      "properties": {
+        "gen_current": {
+          "description": "The generation in use now. A link downshifts when idle.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "gen_max": {
+          "description": "The highest generation the device and the slot agree on.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "width_current": {
+          "description": "The lane count in use now.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "width_max": {
+          "description": "The highest lane count.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      }
+    },
+    "PkgManager": {
+      "description": "The package managers a recipe may name.",
+      "oneOf": [
+        {
+          "description": "The package manager of the Debian family.",
+          "type": "string",
+          "const": "apt"
+        },
+        {
+          "description": "The package manager of the Fedora family.",
+          "type": "string",
+          "const": "dnf"
+        },
+        {
+          "description": "The package manager of the Arch family.",
+          "type": "string",
+          "const": "pacman"
+        },
+        {
+          "description": "The package manager of the SUSE family.",
+          "type": "string",
+          "const": "zypper"
+        },
+        {
+          "description": "A package manager for macOS.",
+          "type": "string",
+          "const": "brew"
+        },
+        {
+          "description": "The package manager of Windows.",
+          "type": "string",
+          "const": "winget"
+        }
+      ]
+    },
+    "PowerFacts": {
+      "description": "Power and form factor. A benchmark taken on battery is not comparable with one taken on mains\npower, so every measurement carries this too.",
+      "type": "object",
+      "properties": {
+        "ac_online": {
+          "description": "Whether it is on mains power.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "battery_percent": {
+          "description": "How full the battery is.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "battery_present": {
+          "description": "Whether it has a battery at all.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "battery_saver": {
+          "description": "Whether a battery-saver mode is on.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "form_factor": {
+          "description": "What the machine is.",
+          "$ref": "#/$defs/FormFactor"
+        },
+        "plan": {
+          "description": "The power mode.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PowerPlan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sources": {
+          "description": "Where each field of this block came from.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/FactSource"
+          }
+        },
+        "thermal_state": {
+          "description": "How warm the machine says it is.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ThermalState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "form_factor"
+      ]
+    },
+    "PowerPlan": {
+      "description": "The operating system's power mode.",
+      "oneOf": [
+        {
+          "description": "Favours battery life.",
+          "type": "string",
+          "const": "power_saver"
+        },
+        {
+          "description": "The middle.",
+          "type": "string",
+          "const": "balanced"
+        },
+        {
+          "description": "Favours speed.",
+          "type": "string",
+          "const": "performance"
+        },
+        {
+          "description": "Something the probe does not recognise.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "ProbeDepth": {
+      "description": "How deep a probe went (spec F02, D-F02-2).",
+      "oneOf": [
+        {
+          "description": "Facts only, no measurement. Budgeted under a second.",
+          "type": "string",
+          "const": "fast"
+        },
+        {
+          "description": "The facts plus the quick measurements. Budgeted at about fifteen seconds.",
+          "type": "string",
+          "const": "full"
+        }
+      ]
+    },
+    "RuntimeStatus": {
+      "description": "Whether a library the system provides is there (spec F02, D-F02-56). A fact: `missing` is\nwhat installing it changes. A runtime that could not be looked for is `null`, not this.",
+      "oneOf": [
+        {
+          "description": "It is where the system keeps it.",
+          "type": "string",
+          "const": "present"
+        },
+        {
+          "description": "It is not.",
+          "type": "string",
+          "const": "missing"
+        }
+      ]
+    },
+    "ScanSpecSource": {
+      "description": "Where the scan specification the probe used came from.",
+      "oneOf": [
+        {
+          "description": "The signed knowledge base (spec F03).",
+          "type": "string",
+          "const": "kb"
+        },
+        {
+          "description": "The probe's own bridge list, used until a knowledge base is available (Q-F02-6).",
+          "type": "string",
+          "const": "fallback"
+        },
+        {
+          "description": "The caller passed its own, which is how tests and a controller pin the scan.",
+          "type": "string",
+          "const": "caller"
+        }
+      ]
+    },
+    "SharedRuntime": {
+      "description": "One shared runtime, as the probe found it.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "description": "Whether it is there.",
+          "$ref": "#/$defs/RuntimeStatus"
+        },
+        "version": {
+          "description": "Its version, as the runtime states it (`14.50.35719.0`, `1.3.280`). `null`: not stated,\nor not there.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "SharedRuntimes": {
+      "description": "The shared runtimes an engine build loads and the system provides (spec F02, D-F02-56). A\nfield that is `null` has an entry in `unknown[]` saying why.",
+      "type": "object",
+      "properties": {
+        "rocm": {
+          "description": "AMD's HIP runtime library, with the install's own version where it writes one (spec F02,\nD-F02-76; `KR-FPROBE-4`). Linux; left out of the document when not read.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SharedRuntime"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vc_runtime": {
+          "description": "The Visual C++ runtime in the system folder, on Windows.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SharedRuntime"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vulkan_loader": {
+          "description": "The Vulkan loader, on Windows and Linux.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SharedRuntime"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "SmartAppControl": {
+      "description": "The Smart App Control setting (spec F02, D-F02-79).",
+      "oneOf": [
+        {
+          "description": "Turned off. It is turned on again only by reinstalling Windows.",
+          "type": "string",
+          "const": "off"
+        },
+        {
+          "description": "The system is watching what runs, to decide whether to turn it on.",
+          "type": "string",
+          "const": "evaluation"
+        },
+        {
+          "description": "Turned on: a program without a signature or a reputation is refused.",
+          "type": "string",
+          "const": "on"
+        }
+      ]
+    },
+    "Source": {
+      "description": "Where a fact came from.",
+      "oneOf": [
+        {
+          "description": "An operating-system or vendor interface that was called directly.",
+          "type": "string",
+          "const": "api"
+        },
+        {
+          "description": "A file under Linux's `/sys`.",
+          "type": "string",
+          "const": "sysfs"
+        },
+        {
+          "description": "A file under Linux's `/proc`.",
+          "type": "string",
+          "const": "procfs"
+        },
+        {
+          "description": "The Windows registry.",
+          "type": "string",
+          "const": "registry"
+        },
+        {
+          "description": "A firmware table (SMBIOS), read without administrator rights.",
+          "type": "string",
+          "const": "firmware"
+        },
+        {
+          "description": "A vendor command-line tool, parsed from its machine-readable output.",
+          "type": "string",
+          "const": "cli"
+        },
+        {
+          "description": "One of the probe's own quick measurements.",
+          "type": "string",
+          "const": "measured"
+        },
+        {
+          "description": "Computed from other facts in the same document; the field says from which.",
+          "type": "string",
+          "const": "derived"
+        },
+        {
+          "description": "A table in the knowledge base.",
+          "type": "string",
+          "const": "kb_table"
+        },
+        {
+          "description": "A value that is probably right and has nothing better behind it.",
+          "type": "string",
+          "const": "guess"
+        }
+      ]
+    },
+    "StorageBus": {
+      "description": "How a volume is attached.",
+      "oneOf": [
+        {
+          "description": "Non-volatile memory express.",
+          "type": "string",
+          "const": "nvme"
+        },
+        {
+          "description": "Serial ATA.",
+          "type": "string",
+          "const": "sata"
+        },
+        {
+          "description": "A serial bus.",
+          "type": "string",
+          "const": "usb"
+        },
+        {
+          "description": "A memory card.",
+          "type": "string",
+          "const": "sd"
+        },
+        {
+          "description": "A file-backed or hypervisor disk.",
+          "type": "string",
+          "const": "virtual"
+        },
+        {
+          "description": "A network share, where a 4 KiB read is a different world.",
+          "type": "string",
+          "const": "network"
+        },
+        {
+          "description": "Could not be told.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "StorageMedia": {
+      "description": "What a volume is made of.",
+      "oneOf": [
+        {
+          "description": "Solid state.",
+          "type": "string",
+          "const": "ssd"
+        },
+        {
+          "description": "Spinning.",
+          "type": "string",
+          "const": "hdd"
+        },
+        {
+          "description": "Could not be told.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "StorageRole": {
+      "description": "What Fire keeps on a volume.",
+      "oneOf": [
+        {
+          "description": "The operating system is on it.",
+          "type": "string",
+          "const": "system"
+        },
+        {
+          "description": "Fire's state root is on it.",
+          "type": "string",
+          "const": "state_root"
+        },
+        {
+          "description": "The model store is on it.",
+          "type": "string",
+          "const": "model_store"
+        },
+        {
+          "description": "Fire's temporary folder is on it.",
+          "type": "string",
+          "const": "temp"
+        }
+      ]
+    },
+    "StorageVolume": {
+      "description": "One volume.",
+      "type": "object",
+      "properties": {
+        "bus": {
+          "description": "How it is attached.",
+          "$ref": "#/$defs/StorageBus"
+        },
+        "filesystem": {
+          "description": "The file system.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "free_bytes": {
+          "description": "Free space right now.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "holds": {
+          "description": "What Fire keeps on it.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StorageRole"
+          }
+        },
+        "id": {
+          "description": "The stable device id, `storage:<mount>`.",
+          "$ref": "#/$defs/DeviceId"
+        },
+        "media": {
+          "description": "What it is made of.",
+          "$ref": "#/$defs/StorageMedia"
+        },
+        "mount": {
+          "description": "The mount point, in the form the operating system reports it.",
+          "type": "string"
+        },
+        "rand_read_4k_iops": {
+          "description": "Measured 4 KiB random read rate; absent in a fast probe.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "rand_read_64k_mbps": {
+          "description": "Measured 64 KiB random read speed; absent in a fast probe.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "read_only": {
+          "description": "Whether it refuses writes.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "removable": {
+          "description": "Whether it can be unplugged.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "seq_read_mbps": {
+          "description": "Measured sequential read speed; absent in a fast probe.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "sources": {
+          "description": "Where each field of this block came from.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/FactSource"
+          }
+        },
+        "total_bytes": {
+          "description": "Its size.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "mount",
+        "media",
+        "bus"
+      ]
+    },
+    "StoreLayout": {
+      "description": "The shape of a model store, as the probe knows how to read it.\n\nClosed, because each value is a reader. A new *location* is knowledge-base data and needs no\nchange here; a new *shape* is code and does.",
+      "oneOf": [
+        {
+          "description": "Model files anywhere in a folder tree.",
+          "type": "string",
+          "const": "flat_files"
+        },
+        {
+          "description": "`<publisher>/<model>/<file>`.",
+          "type": "string",
+          "const": "publisher_tree"
+        },
+        {
+          "description": "A manifest tree that points at blobs named after their digest.",
+          "type": "string",
+          "const": "content_addressed"
+        },
+        {
+          "description": "A model hub's cache: `models--<org>--<name>/{blobs,refs,snapshots/<commit>}`, where a\nsnapshot entry is a link to a blob on some systems and a copy of it on others.",
+          "type": "string",
+          "const": "hub_cache"
+        }
+      ]
+    },
+    "ThermalState": {
+      "description": "How warm the machine says it is.",
+      "oneOf": [
+        {
+          "description": "Nothing is limited.",
+          "type": "string",
+          "const": "nominal"
+        },
+        {
+          "description": "Mildly limited.",
+          "type": "string",
+          "const": "fair"
+        },
+        {
+          "description": "Seriously limited.",
+          "type": "string",
+          "const": "serious"
+        },
+        {
+          "description": "Critically limited.",
+          "type": "string",
+          "const": "critical"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "UnknownFact": {
+      "description": "One fact that is `null`, and why.",
+      "type": "object",
+      "properties": {
+        "detail": {
+          "description": "Free text for a person. The only field of this record nothing may branch on.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fact": {
+          "description": "The dotted path of the field from the root of the document, `gpus[0].compute.cuda_cc`.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why it is missing.",
+          "$ref": "#/$defs/UnknownReason"
+        }
+      },
+      "required": [
+        "fact",
+        "reason"
+      ]
+    },
+    "UnknownReason": {
+      "description": "Why a fact is `null`.\n\nA sentence would be unusable for a knowledge-base predicate, so the reason is closed and the\nfree text goes in [`UnknownFact::detail`].",
+      "oneOf": [
+        {
+          "description": "This build of the probe cannot read the fact on this operating system yet.",
+          "type": "string",
+          "const": "not_implemented_on_platform"
+        },
+        {
+          "description": "The fact does not exist on this machine (a battery level with no battery).",
+          "type": "string",
+          "const": "not_applicable"
+        },
+        {
+          "description": "Reading it would need administrator rights, which the probe never asks for.",
+          "type": "string",
+          "const": "needs_admin"
+        },
+        {
+          "description": "The interface that carries the fact is not present.",
+          "type": "string",
+          "const": "api_absent"
+        },
+        {
+          "description": "The interface is present and refused.",
+          "type": "string",
+          "const": "api_failed"
+        },
+        {
+          "description": "A vendor library could not be loaded.",
+          "type": "string",
+          "const": "library_absent"
+        },
+        {
+          "description": "A file that carries the fact does not exist.",
+          "type": "string",
+          "const": "file_absent"
+        },
+        {
+          "description": "A file or interface exists and this process may not read it.",
+          "type": "string",
+          "const": "permission_denied"
+        },
+        {
+          "description": "The bytes were read and could not be understood.",
+          "type": "string",
+          "const": "parse_failed"
+        },
+        {
+          "description": "The reader hit its time budget.",
+          "type": "string",
+          "const": "timed_out"
+        },
+        {
+          "description": "A measurement that only the full probe takes.",
+          "type": "string",
+          "const": "not_measured"
+        },
+        {
+          "description": "The measurement ran and did not produce a usable number.",
+          "type": "string",
+          "const": "measurement_failed"
+        },
+        {
+          "description": "Skipped because the machine is on battery.",
+          "type": "string",
+          "const": "skipped_on_battery"
+        },
+        {
+          "description": "Skipped because the connection is metered.",
+          "type": "string",
+          "const": "skipped_metered"
+        },
+        {
+          "description": "Skipped because the machine is offline.",
+          "type": "string",
+          "const": "skipped_offline"
+        },
+        {
+          "description": "The vendor is not supported by this build yet.",
+          "type": "string",
+          "const": "vendor_not_supported_yet"
+        }
+      ]
+    },
+    "UsableModelMemory": {
+      "description": "Memory available for model weights, as the rules compute it: one entry per placement, each\nwith the value as memory stands now and the value from the total minus the rules' headroom\n(architecture §5, rule 7).",
+      "type": "object",
+      "properties": {
+        "best_gpu": {
+          "description": "On the best device.",
+          "$ref": "#/$defs/NowNominal",
+          "default": {
+            "nominal": null,
+            "now": null
+          }
+        },
+        "cpu_ram": {
+          "description": "In main memory.",
+          "$ref": "#/$defs/NowNominal",
+          "default": {
+            "nominal": null,
+            "now": null
+          }
+        },
+        "unified": {
+          "description": "On a shared-memory machine, where there is one pool rather than two.",
+          "$ref": "#/$defs/NowNominal",
+          "default": {
+            "nominal": null,
+            "now": null
+          }
+        }
+      }
+    },
+    "UserModeIntegrity": {
+      "description": "Whether the system's code-integrity policy covers programs (spec F02, D-F02-79).",
+      "oneOf": [
+        {
+          "description": "No policy covers programs.",
+          "type": "string",
+          "const": "off"
+        },
+        {
+          "description": "A policy covers programs and logs what it would refuse, without refusing it.",
+          "type": "string",
+          "const": "audit"
+        },
+        {
+          "description": "A policy covers programs and refuses one it does not allow — a program nobody signed,\namong others.",
+          "type": "string",
+          "const": "enforced"
+        }
+      ]
+    },
+    "Warning": {
+      "description": "One coded warning, optionally about one device.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "What was observed.",
+          "$ref": "#/$defs/WarningCode"
+        },
+        "detail": {
+          "description": "Free text for a person. Nothing branches on it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "device_id": {
+          "description": "The device it is about, where it is about one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeviceId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "code"
+      ]
+    },
+    "WarningCode": {
+      "description": "Something the probe observed that a knowledge-base article may key on.\n\nNot one of these says a value is too small, too old or insufficient: that is the knowledge\nbase's decision, over these facts (spec F02, D-F02-9).",
+      "oneOf": [
+        {
+          "description": "The machine is not on mains power.",
+          "type": "string",
+          "const": "ON_BATTERY"
+        },
+        {
+          "description": "A battery-saver or low-power mode is on.",
+          "type": "string",
+          "const": "BATTERY_SAVER_ON"
+        },
+        {
+          "description": "The operating system or a driver reports a thermal limit in effect.",
+          "type": "string",
+          "const": "THERMAL_THROTTLING"
+        },
+        {
+          "description": "An adapter was left out of `gpus[]`; `ignored_adapters[]` says which and why.",
+          "type": "string",
+          "const": "DISPLAY_ADAPTER_IGNORED"
+        },
+        {
+          "description": "A graphics processor also drives a display, so its free memory is reduced.",
+          "type": "string",
+          "const": "GPU_DRIVES_DISPLAY"
+        },
+        {
+          "description": "The current link generation or width is below the device's maximum.",
+          "type": "string",
+          "const": "PCIE_LINK_BELOW_MAX"
+        },
+        {
+          "description": "A vendor's user space and kernel module are out of step.",
+          "type": "string",
+          "const": "DRIVER_LIBRARY_MISMATCH"
+        },
+        {
+          "description": "A vendor's kernel module is not loaded.",
+          "type": "string",
+          "const": "DRIVER_NOT_LOADED"
+        },
+        {
+          "description": "A hypervisor is present. This is not \"this is a virtual machine\" (D-F02-13).",
+          "type": "string",
+          "const": "HYPERVISOR_PRESENT"
+        },
+        {
+          "description": "The firmware strings identify a virtual machine.",
+          "type": "string",
+          "const": "INSIDE_VM"
+        },
+        {
+          "description": "The process is inside a container.",
+          "type": "string",
+          "const": "INSIDE_CONTAINER"
+        },
+        {
+          "description": "The process is inside a Windows Subsystem for Linux guest.",
+          "type": "string",
+          "const": "INSIDE_WSL"
+        },
+        {
+          "description": "The process runs under instruction translation, so processor facts describe the emulated\nprocessor.",
+          "type": "string",
+          "const": "RUNNING_TRANSLATED"
+        },
+        {
+          "description": "A control-group limit is lower than the machine's memory.",
+          "type": "string",
+          "const": "MEMORY_LIMITED_BY_CGROUP"
+        },
+        {
+          "description": "The measured memory bandwidth is below half the theoretical figure (architecture §5).",
+          "type": "string",
+          "const": "MEASURED_BANDWIDTH_BELOW_HALF_THEORETICAL"
+        },
+        {
+          "description": "A store in the scan specification exists and could not be read.",
+          "type": "string",
+          "const": "MODEL_STORE_UNREADABLE"
+        },
+        {
+          "description": "The operating system reports the connection as metered.",
+          "type": "string",
+          "const": "METERED_NETWORK"
+        },
+        {
+          "description": "There is no route to the network.",
+          "type": "string",
+          "const": "OFFLINE"
+        },
+        {
+          "description": "A device id that counts duplicates was used, so it can move between captures (D-F02-8).",
+          "type": "string",
+          "const": "DEVICE_ID_NOT_STABLE"
+        },
+        {
+          "description": "A fact reader hit its time budget; the detail names it.",
+          "type": "string",
+          "const": "PROBE_READER_TIMED_OUT"
+        },
+        {
+          "description": "The whole probe went over its budget.",
+          "type": "string",
+          "const": "PROBE_BUDGET_EXCEEDED"
+        }
+      ]
+    },
+    "WslFacts": {
+      "description": "The Windows Subsystem for Linux, from either side of it.",
+      "type": "object",
+      "properties": {
+        "available": {
+          "description": "Whether the subsystem is installed, seen from Windows.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "guests": {
+          "description": "The guests, seen from Windows.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "inside": {
+          "description": "Whether this process is inside a guest.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "inside"
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+[package]
+name = "fire-launch"
+description = "Ever Fire's Windows launcher: starts the fire.exe beside it without a console window (spec F17, D-F17-34)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "fire-launch"
+path = "src/main.rs"
+
+# The service control manager's functions, for `--service-control` (spec F17, D-F17-69), and
+# the job object the per-user launcher lives in (D-F17-83).
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+  "Win32_Security",
+  "Win32_System_JobObjects",
+  "Win32_System_Services",
+  "Win32_System_Threading",
+] }
+
+# The folder the launcher is placed in for its test (Windows only).
+[dev-dependencies]
+tempfile = { workspace = true }

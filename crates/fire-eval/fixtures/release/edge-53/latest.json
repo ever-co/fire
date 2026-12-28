@@ -1,0 +1,13 @@
+{
+  "bundle": "kb-1-edge-53.tar.zst",
+  "channel": "edge",
+  "created": "2026-11-13T22:18:34Z",
+  "expires": "2026-11-27T22:18:34Z",
+  "major": 1,
+  "manifest": "manifest.json",
+  "manifest_sha256": "345ae79e6b7de9770ea5114b26e1ad9fb5d70c52978bb81d884c225c932b4cfc",
+  "release": 53,
+  "schema": "ever-fire/latest@1",
+  "signature": "manifest.json.minisig",
+  "tag": "kb-1-edge-53"
+}

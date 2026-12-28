@@ -1,0 +1,346 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScanSpec",
+  "description": "Everything the probe is asked to look for. The probe holds no path of its own.",
+  "type": "object",
+  "properties": {
+    "engines": {
+      "description": "Engines to look for.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/EngineScanSpec"
+      }
+    },
+    "libraries": {
+      "description": "Shared libraries the release's specifications name (spec F02, D-F02-83). Empty: none was\ngiven, and `found.libraries` is then not stated.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LibraryScanSpec"
+      }
+    },
+    "skipped": {
+      "description": "The release's items of a kind the probe reads that it left out, each with why, for the\nprofile's `unknown[]` (spec F02, D-F02-73). Empty: none was.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SkippedScanItem"
+      }
+    },
+    "source": {
+      "description": "Where this specification came from, recorded in the profile.",
+      "$ref": "#/$defs/ScanSpecSource",
+      "default": "fallback"
+    },
+    "stores": {
+      "description": "Model stores to scan.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StoreScanSpec"
+      }
+    }
+  },
+  "$defs": {
+    "EngineScanSpec": {
+      "description": "One engine to look for.",
+      "type": "object",
+      "properties": {
+        "endpoints": {
+          "description": "Read-only endpoints that would say whether it is running. Carried for F10; the probe does\nnot contact them (spec F02, Q-F02-9).",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "env_overrides": {
+          "description": "Environment variables that name the address its server answers on instead of the\nliveness port: `host:port`, or an address with a scheme.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "executables": {
+          "description": "Executable names or paths that mean the engine is installed.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "id": {
+          "description": "The knowledge base's slug for the engine.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "label": {
+          "description": "A name for a person.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "liveness": {
+          "description": "The requests that tell whether its server answers, tried in order, the first that answers\nwinning (spec F02, D-F02-73; the knowledge base's `KR-S5-3`): one, or up to\n[`MAX_LIVENESS`] for a server whose default port moved between builds. One probe is a list\nof one, and a document that states one object still reads. Empty: none. The probe asks\nnothing: it says the first one's address, and its caller asks.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LivenessSpec"
+          }
+        },
+        "per_system": {
+          "description": "Where an install is on each system, as the release's scan specification says (spec F02,\nD-F02-73): a program or its folder, `~/…`, `{env:NAME}/…` or absolute. One that is there\nis the engine installed. Empty: the specification is not the release's.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LibraryPath"
+          }
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "LibraryFile": {
+      "description": "The file a system's loader is asked for, on one system (spec F02, D-F02-83).",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The file name, never a path (`libgomp.so.1`).",
+          "type": "string"
+        },
+        "os": {
+          "description": "The system it applies to.",
+          "$ref": "#/$defs/OsFamily"
+        }
+      },
+      "required": [
+        "os",
+        "file"
+      ]
+    },
+    "LibraryPath": {
+      "description": "A folder to look in besides the loader's own, on one system (spec F02, D-F02-83).",
+      "type": "object",
+      "properties": {
+        "os": {
+          "description": "The system it applies to.",
+          "$ref": "#/$defs/OsFamily"
+        },
+        "path": {
+          "description": "`~/…`, `{env:NAME}/…` or an absolute folder.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "os",
+        "path"
+      ]
+    },
+    "LibraryScanSpec": {
+      "description": "A shared library the system must provide, as a scan specification of kind `shared-library`\nof the release names it (spec F02, D-F02-83; the knowledge base's `scan.schema.json`).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The specification's id (`scan.libgomp`).",
+          "$ref": "#/$defs/KbRef"
+        },
+        "library": {
+          "description": "The file the loader is asked for, per system.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LibraryFile"
+          }
+        },
+        "paths": {
+          "description": "Further folders to look in.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LibraryPath"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "library"
+      ]
+    },
+    "LivenessSpec": {
+      "description": "One request that tells whether an install's server answers (spec F02, D-F02-73): asked once,\non the loopback address, by the probe's caller.",
+      "type": "object",
+      "properties": {
+        "method": {
+          "description": "The request's method.",
+          "type": "string"
+        },
+        "path": {
+          "description": "The request's path.",
+          "type": "string"
+        },
+        "port": {
+          "description": "The port it answers on unless an override variable names another.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        }
+      },
+      "required": [
+        "port",
+        "method",
+        "path"
+      ]
+    },
+    "OsFamily": {
+      "description": "The operating-system family.",
+      "oneOf": [
+        {
+          "description": "Windows.",
+          "type": "string",
+          "const": "windows"
+        },
+        {
+          "description": "Any Linux.",
+          "type": "string",
+          "const": "linux"
+        },
+        {
+          "description": "macOS.",
+          "type": "string",
+          "const": "macos"
+        },
+        {
+          "description": "Something else, which Fire reports and does not support.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "ScanSpecSource": {
+      "description": "Where the scan specification the probe used came from.",
+      "oneOf": [
+        {
+          "description": "The signed knowledge base (spec F03).",
+          "type": "string",
+          "const": "kb"
+        },
+        {
+          "description": "The probe's own bridge list, used until a knowledge base is available (Q-F02-6).",
+          "type": "string",
+          "const": "fallback"
+        },
+        {
+          "description": "The caller passed its own, which is how tests and a controller pin the scan.",
+          "type": "string",
+          "const": "caller"
+        }
+      ]
+    },
+    "SkippedScanItem": {
+      "description": "An item of the release's scan index the probe left out (spec F02, D-F02-73).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The item's id, or the empty string when it states none.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why, beginning with its code: `SCAN_LAYOUT_UNKNOWN` for a layout word this build does\nnot read, `SCAN_ITEM_UNREADABLE` for an item that does not read.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "reason"
+      ]
+    },
+    "StoreLayout": {
+      "description": "The shape of a model store, as the probe knows how to read it.\n\nClosed, because each value is a reader. A new *location* is knowledge-base data and needs no\nchange here; a new *shape* is code and does.",
+      "oneOf": [
+        {
+          "description": "Model files anywhere in a folder tree.",
+          "type": "string",
+          "const": "flat_files"
+        },
+        {
+          "description": "`<publisher>/<model>/<file>`.",
+          "type": "string",
+          "const": "publisher_tree"
+        },
+        {
+          "description": "A manifest tree that points at blobs named after their digest.",
+          "type": "string",
+          "const": "content_addressed"
+        },
+        {
+          "description": "A model hub's cache: `models--<org>--<name>/{blobs,refs,snapshots/<commit>}`, where a\nsnapshot entry is a link to a blob on some systems and a copy of it on others.",
+          "type": "string",
+          "const": "hub_cache"
+        }
+      ]
+    },
+    "StoreScanSpec": {
+      "description": "One place to look for model files.",
+      "type": "object",
+      "properties": {
+        "env_overrides": {
+          "description": "Environment variables that replace `paths` when one of them is set.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "kind": {
+          "description": "The knowledge base's slug for this store.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "label": {
+          "description": "A name for a person.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "layout": {
+          "description": "The shape to read it as.",
+          "$ref": "#/$defs/StoreLayout"
+        },
+        "max_depth": {
+          "description": "How deep to walk.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 8,
+          "minimum": 0
+        },
+        "max_files": {
+          "description": "How many model files to report before truncating.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 2000,
+          "minimum": 0
+        },
+        "paths": {
+          "description": "Where to look, `~`-relative or absolute, in order. The first that exists wins.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "per_system": {
+          "description": "Where to look on each system, as the release's scan specification says (spec F02,\nD-F02-73): `~/…`, `{env:NAME}/…` or absolute. The probe reads the ones for its own\nsystem after `paths`. Empty: the specification is not the release's.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LibraryPath"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "layout"
+      ]
+    }
+  }
+}

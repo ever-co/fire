@@ -1,0 +1,80 @@
+[package]
+name = "fire-engines"
+description = "Starts, contains and ends the programs Fire runs: the one launcher every program from an artifact goes through (spec F10)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# Synchronous, with no runtime (spec F10, D-F10-4). The list is closed: the discipline test
+# reads it, so a new dependency is a decision and not an accident.
+[dependencies]
+fire-types = { workspace = true }
+fire-state = { workspace = true }
+# Every state move of an instance is a `service` event in the event files, written under the
+# lock the supervisor holds (spec F10, D-F10-109; F18, D-F18-50).
+fire-telemetry = { workspace = true }
+# The digest a program is checked against before every launch (D-F10-10).
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+# The one reading of available and total system memory (D-F10-14, AR-F02-1).
+fire-probe = { workspace = true }
+# The loopback client the probes are asked through (D-F10-15, AR-F03-4). Named by path rather
+# than through the workspace table so that its HTTPS client stays off here: this crate must
+# not link the TLS stack, and is checked for every target on any machine (D-F10-41).
+fire-net = { path = "../fire-net", default-features = false }
+# The machine's own name, through which the loopback-only check finds its other address
+# (D-F10-16).
+gethostname = { workspace = true }
+# The per-start secret (D-F10-13).
+getrandom = { workspace = true }
+# Records, and the answer of a probe.
+serde_json = { workspace = true }
+
+# Job objects, process creation with an attribute list, the console's break event, a
+# process's counters, and the exclusive option of a socket. The binding
+# ships its own import libraries, so no development kit is needed to cross-build (D-F17-4).
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+  "Win32_Networking_WinSock",
+  "Win32_Security",
+  # A `run` step's low integrity and its folder's label, and the firewall's rules, read (spec
+  # F10, D-F10-68).
+  "Win32_Security_Authorization",
+  # The engines' account: its batch logon without a password, through the local security
+  # authority (spec F19, D-F19-68).
+  "Win32_Security_Authentication_Identity",
+  # Whether an account of the engines' name is an administrator before it is adopted (spec
+  # F19, D-F19-73).
+  "Win32_NetworkManagement_NetManagement",
+  "Win32_NetworkManagement_WindowsFirewall",
+  # Who listens on an external instance's port: the TCP table's owning process (spec F10,
+  # D-F10-130).
+  "Win32_NetworkManagement_IpHelper",
+  "Win32_System_Com",
+  "Win32_System_Ole",
+  "Win32_System_Console",
+  "Win32_System_JobObjects",
+  "Win32_System_ProcessStatus",
+  # The engines' account's acts through handles (spec F19, D-F19-77): an entry opened from the
+  # handle of the folder that holds it, by one name and never through a link — the system's
+  # own call for it, which the other interface does not offer.
+  "Wdk_Foundation",
+  "Wdk_Storage_FileSystem",
+] }
+
+# The session, the group, the parent-death request and the signals. Declarations only.
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }
+# The account's acts through handles opened without following a link (spec F19, D-F19-76).
+rustix = { workspace = true }
+
+[dev-dependencies]
+fire-standin-engine = { workspace = true }
+tempfile = { workspace = true }

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ServiceRegistration",
+  "description": "What `fire service status --json` prints (spec F17, D-F17-35; F16's `AR-F15-F16-2`).",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "description": "Which service manager.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ServiceKind"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "last_exit": {
+      "description": "The code its process last exited with, where the service manager says.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int32"
+    },
+    "linger": {
+      "description": "Linux only: whether the service keeps running after the person signs out.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "name": {
+      "description": "Its name there.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pid": {
+      "description": "Its process, while it runs.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "reason": {
+      "description": "Why the server it starts cannot run, as its log's last line says: the code (3, 5 or 6)\nand the sentence (D-F17-34).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "registered": {
+      "description": "Whether the service is registered with the service manager.",
+      "type": "boolean"
+    },
+    "running": {
+      "description": "Whether its process runs now.",
+      "type": "boolean"
+    },
+    "since": {
+      "description": "Since when it runs, where the service manager says.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "registered",
+    "running"
+  ],
+  "$defs": {
+    "ServiceKind": {
+      "description": "The service manager a service is registered with: the per-user service (D-F17-34), or the\nsystem service of system scope (D-F17-67, D-F17-68).",
+      "oneOf": [
+        {
+          "description": "A systemd user unit (Linux).",
+          "type": "string",
+          "const": "systemd_user"
+        },
+        {
+          "description": "A launchd agent (macOS).",
+          "type": "string",
+          "const": "launchd_agent"
+        },
+        {
+          "description": "A scheduled task at the person's sign-in (Windows).",
+          "type": "string",
+          "const": "scheduled_task"
+        },
+        {
+          "description": "A systemd system unit, run as root from boot (Linux, system scope).",
+          "type": "string",
+          "const": "systemd_system"
+        },
+        {
+          "description": "A launchd daemon, run as root from boot (macOS, system scope).",
+          "type": "string",
+          "const": "launchd_daemon"
+        },
+        {
+          "description": "A Windows service, run as `LocalSystem` from boot (Windows, system scope).",
+          "type": "string",
+          "const": "windows_service"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

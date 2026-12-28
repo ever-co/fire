@@ -1,0 +1,21 @@
+# Tests may unwrap, expect and print: a failing test should stop loudly at the line that failed.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-print-in-tests = true
+allow-dbg-in-tests = true
+
+# Names that are not code. `..` keeps clippy's defaults.
+doc-valid-idents = [
+    "JSONL",
+    "NDJSON",
+    "ULID",
+    "macOS",
+    "OpenAPI",
+    # Hypervisor and runtime names the machine profile reports (spec F02).
+    "VMware",
+    "VirtualBox",
+    "OpenVINO",
+    "DigitalOcean",
+    "..",
+]

@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=Verify local Fire planning in the offline development VM
+After=fire-media.service
+Requires=fire-media.service
+Before=getty@tty1.service
+ConditionPathExists=/sys/firmware/qemu_fw_cfg/by_name/opt/ever-fire/verify/raw
+
+[Service]
+Type=oneshot
+User=fire
+Group=fire
+Environment=FIRE_STATE_DIR=/run/fire-state FIRE_LIVE_ROOT=/usr/lib/ever-fire-live FIRE_LIVE_EXTRAS=/run/fire-extras/blobs
+ExecStart=/usr/bin/python3 -I /usr/lib/ever-fire-live/proof.py
+TimeoutStartSec=60min
+StandardOutput=journal+console
+StandardError=journal+console
+UMask=0077

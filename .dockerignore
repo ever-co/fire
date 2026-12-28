@@ -1,0 +1,37 @@
+# What never belongs in an image build context.
+#
+# The docs image starts with `COPY . .` into its pruner stage, so without this file a local build
+# would send the Rust build output and every node_modules tree to the daemon — gigabytes, and a
+# different context on every machine. The pipeline builds from a fresh clone, where most of this is
+# absent anyway; this keeps a local build honest and fast.
+
+# Build output
+/target
+target-*/
+**/node_modules
+**/dist
+**/build
+**/.turbo
+**/.docusaurus
+**/.next
+**/.output
+**/*.tsbuildinfo
+
+# Local state, caches and editor files.
+# `.git` is deliberately NOT excluded: `turbo prune` runs in the first stage and we have not
+# proven it behaves the same without a repository. The size it adds is small next to `target/`.
+**/.cache
+**/.venv
+graphify-out/
+.claude/
+**/*.log
+.DS_Store
+
+# Nothing of this is read by the docs build, and some of it must never enter an image
+**/.env
+**/.env.*
+!**/.env.example
+/crates
+/specs
+/schemas
+/scripts

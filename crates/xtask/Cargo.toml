@@ -1,0 +1,38 @@
+[package]
+name = "xtask"
+description = "Release tooling for Ever Fire's build pipeline. Never shipped (spec F17)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The release manifest's signature (spec F17, D-F17-19): Ed25519, base64, as `fire-kb` reads keys.
+base64 = { workspace = true }
+ed25519-dalek = { workspace = true }
+fire-types = { workspace = true }
+# RC-5 of `release-check` (spec F20, D-F20-11): a knowledge-base release verified as Fire
+# verifies it, from a folder; never fetched, so without the network transport.
+fire-kb = { workspace = true, default-features = false }
+# The canonical form, the key file and the checks a client makes, so `xtask` writes what Fire
+# verifies (spec F17, D-F17-22, D-F17-51).
+fire-update = { workspace = true }
+# `keygen`'s seed comes from the system's randomness.
+getrandom = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+# The packages (D-F17-12): `.tar.gz` and `.zip`, over the readers' own crates.
+crc32fast = { workspace = true }
+flate2 = { workspace = true }
+tar = { workspace = true }
+
+[dev-dependencies]
+jsonschema = { workspace = true }
+tempfile = { workspace = true }

@@ -1,0 +1,35 @@
+[package]
+name = "fire-telemetry"
+description = "Ever Fire's local telemetry and stats sharing: samples, minutes, events, the feeds, and the anonymous result rows a person agreed to share (spec F18)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# What this crate does not do is part of what it is (spec F18, D-F18-1): it opens no listener,
+# starts no process and reads no machine figure itself. The readers are traits the server hands
+# in; the one thing that leaves the machine goes through a `ShareTransport` the caller gives.
+[dependencies]
+# The release a row is checked against, and the bounded pattern matcher the row's text fields
+# are checked with. Without the network feature: nothing here fetches.
+fire-kb = { path = "../fire-kb", default-features = false }
+# The day files, the event files, the receipts and the sender's state, under the caller's lock.
+fire-state = { workspace = true }
+fire-types = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# The coarse fingerprint of a shared row and the digest of every body sent (D-F18-12, D-F18-14).
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+# The bundle builder, for a release whose indices the tests can read.
+fire-kb = { path = "../fire-kb", default-features = false, features = ["test-support"] }
+schemars = { workspace = true }
+tempfile = { workspace = true }

@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ThresholdsPolicy",
+  "description": "`policy/thresholds.yaml`: the numbers Fire's code does not contain.",
+  "type": "object",
+  "properties": {
+    "fill_labels": {
+      "description": "How full a plan is, as a word (spec F06, D-F06-94; the knowledge base's D-K14-22): an\nordered list over the share of a device's usable memory a plan fills, the last entry\nwithout `below`. Empty in a release that states none, and a plan then carries a share and\nno label.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FillLabel"
+      }
+    },
+    "headroom": {
+      "description": "Memory left unused on a device after the planner has placed everything.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Headroom"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "large_download_bytes": {
+      "description": "A download at or above this size needs the user's consent to a large download.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "re_estimate_margin_percent": {
+      "description": "How far a re-estimate may move before the plan is shown again (F09).",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "review_interval_days": {
+      "description": "How often each article type must be reviewed. The knowledge base's own business.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0
+      }
+    },
+    "reviewed": {
+      "description": "When the file was last reviewed.",
+      "$ref": "#/$defs/KbDate"
+    },
+    "sources": {
+      "description": "Where the numbers come from.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceRef"
+      }
+    },
+    "tuning": {
+      "description": "The tuning loop's budget and stop rule (F06, from M3).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TuningThresholds"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "sources",
+    "reviewed"
+  ],
+  "$defs": {
+    "FillLabel": {
+      "description": "One entry of `fill_labels`: a word, and the share it is the word for up to.",
+      "type": "object",
+      "properties": {
+        "below": {
+          "description": "The share of usable memory the word is for, up to and not including. Absent on the last\nentry, which takes the rest.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "id": {
+          "description": "The word, as the knowledge base names it: `room`, `snug`, `tight` today. What a person\nreads for it is the page's and the terminal's.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "id"
+      ]
+    },
+    "Headroom": {
+      "description": "Memory left unused on a device, in gibibytes: one margin for each place a model, or a part of\none, can sit, named for the place.\n\nWhich key belongs to which place is structure, and it is here and in the knowledge base's\nschema. How much each keeps is a number, and it is in the release. The knowledge base's rule\nfor the numbers is one sentence: where a class rule has already kept a margin out of the\nbudget, the key is nought, and where none has, the margin is kept in the key.",
+      "type": "object",
+      "properties": {
+        "processor_gib": {
+          "description": "In system memory, when the processor is the device the model runs on.\n\nThe class rule for that path has already kept the desktop's share out of available memory\nbefore the tier was read, so this is what is kept *on top of* it — not the same share a\nsecond time. A release from before the key existed states none, and a planner then keeps\n[`Headroom::ram_gib`] here, which is what such a release means: **absent is not nought**.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "ram_gib": {
+          "description": "In system memory beside a card, for the part of a model kept off it. No class rule has\nkept anything there, so this is the desktop's share.\n\nIt is also what a planner keeps in a place whose own key a release does not state: in\nshared memory without [`Headroom::unified_gib`], and on the processor's path without\n[`Headroom::processor_gib`]. With all four stated it has the one meaning above.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unified_gib": {
+          "description": "In memory a card shares with the system: the pool the prior table calls `unified`.\n\nThe class rules for that memory have already kept the system's share before the tier was\nread, so this is what is kept on top of it. A release from before the key existed states\nnone, and a planner then keeps [`Headroom::ram_gib`] there: **absent is not nought**.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "vram_gib": {
+          "description": "On a device with memory of its own.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      }
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "SourceRef": {
+      "description": "Where a fact in an article came from, and when it was read.",
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "The date the fact was checked.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "url": {
+          "description": "The source's address.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "read"
+      ]
+    },
+    "TuningThresholds": {
+      "description": "The tuning loop's budget and stop rule.",
+      "type": "object",
+      "properties": {
+        "budget_seconds": {
+          "description": "How long one model may be tuned on one machine.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "stop_gain_below_percent": {
+          "description": "The gain below which tuning stops.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      }
+    }
+  }
+}

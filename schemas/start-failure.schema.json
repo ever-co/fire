@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StartFailure",
+  "description": "A start that failed, with what the code carries. Every optional member is absent unless the\ncode is the one named for it; absent is never nought.",
+  "type": "object",
+  "properties": {
+    "available_bytes": {
+      "description": "With `MEMORY_NOT_AVAILABLE`: what the system said was available at that moment, in\nbytes.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "claimed_bytes": {
+      "description": "With `MEMORY_NOT_AVAILABLE`: what the plan claims in system memory, in bytes.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "code": {
+      "description": "Why.",
+      "$ref": "#/$defs/StartError"
+    },
+    "detail": {
+      "description": "With `MANIFEST_MISMATCH`: which file of the program's unpacked folder is not what was\nunpacked, and how (spec F10, D-F10-129). Absent: the start failed for another reason,\nand the failure is written as it was before it could say.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "device": {
+      "description": "With `MEMORY_NOT_AVAILABLE`: the device whose free memory was less than the claim on\nit — `ram`, or a card's stable id (spec F10, D-F10-76). Absent: the check was of main\nmemory alone, as every start before M6.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exit": {
+      "description": "With `EXITED_BEFORE_READY`: how the process ended.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExitReport"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "held_bytes": {
+      "description": "With `kept_bytes`: what the instances Fire runs already claim of that memory, in bytes.\nNought: none of what is in use is theirs.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "kept_bytes": {
+      "description": "With `MEMORY_NOT_AVAILABLE`: what has to stay available beside the claim, worked out at\nthat moment, in bytes (spec F10, D-F10-141). Absent: the claim states no floor.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "short_bytes": {
+      "description": "With `kept_bytes`: how much more has to be available before the start is not refused, in\nbytes.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "system_code": {
+      "description": "With `SPAWN_REFUSED`: the system's own error code, carried as it was given.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int64"
+    }
+  },
+  "required": [
+    "code"
+  ],
+  "$defs": {
+    "EndedBy": {
+      "description": "Who ended a process.",
+      "oneOf": [
+        {
+          "description": "It ended without Fire asking: it exited, crashed, or something else ended it.",
+          "type": "string",
+          "const": "itself"
+        },
+        {
+          "description": "Fire ended it: a stop, a failed start, a cancel, or Fire's own end.",
+          "type": "string",
+          "const": "fire"
+        }
+      ]
+    },
+    "ExitPhase": {
+      "description": "When in an instance's life its process ended.",
+      "oneOf": [
+        {
+          "description": "Before it was ready: while loading, or during its proof.",
+          "type": "string",
+          "const": "starting"
+        },
+        {
+          "description": "While it was ready.",
+          "type": "string",
+          "const": "ready"
+        },
+        {
+          "description": "While Fire was stopping it.",
+          "type": "string",
+          "const": "stopping"
+        }
+      ]
+    },
+    "ExitReport": {
+      "description": "How a process ended.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When Fire saw that it had ended.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "by": {
+          "description": "Who ended it.",
+          "$ref": "#/$defs/EndedBy"
+        },
+        "code": {
+          "description": "The exit code as the system reports it. Absent: it was ended by a signal or by Fire and\nno code exists. Absent is never `0`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "fixes": {
+          "description": "The ids of the release's troubleshooting articles whose declared signal matched the\nexit code or the end of the captured output. Empty: no article's signal matched — which\nsays nothing about why it ended.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/KbRef"
+          }
+        },
+        "log": {
+          "description": "Where the captured output is, relative to the state root, with forward slashes.",
+          "type": "string"
+        },
+        "phase": {
+          "description": "When in its life it ended.",
+          "$ref": "#/$defs/ExitPhase"
+        },
+        "signal": {
+          "description": "The signal that ended it, as the system numbers it. Absent: it was not ended by a\nsignal, or the system has none.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        }
+      },
+      "required": [
+        "at",
+        "by",
+        "phase",
+        "log"
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "StartError": {
+      "description": "Why a start fails. The list is closed and each code has one sentence (spec F10, D-F10-17).",
+      "oneOf": [
+        {
+          "description": "The definition's lifecycle is one this build does not start.",
+          "type": "string",
+          "const": "LIFECYCLE_NOT_BUILT"
+        },
+        {
+          "description": "The definition says the program replaces its own files.",
+          "type": "string",
+          "const": "HARDENING_REFUSED"
+        },
+        {
+          "description": "The definition sets an environment name that changes what a process loads.",
+          "type": "string",
+          "const": "ENV_RESERVED"
+        },
+        {
+          "description": "The definition never uses the port Fire chooses.",
+          "type": "string",
+          "const": "PORT_NOT_TAKEN"
+        },
+        {
+          "description": "The program is not the one that was unpacked.",
+          "type": "string",
+          "const": "MANIFEST_MISMATCH"
+        },
+        {
+          "description": "The claim exceeds what is free now.",
+          "type": "string",
+          "const": "MEMORY_NOT_AVAILABLE"
+        },
+        {
+          "description": "The system would not create the process.",
+          "type": "string",
+          "const": "SPAWN_REFUSED"
+        },
+        {
+          "description": "Every attempt found its port taken by someone else.",
+          "type": "string",
+          "const": "PORT_UNAVAILABLE"
+        },
+        {
+          "description": "The process ended while loading.",
+          "type": "string",
+          "const": "EXITED_BEFORE_READY"
+        },
+        {
+          "description": "A `ready` probe did not hold within its time.",
+          "type": "string",
+          "const": "READY_TIMEOUT"
+        },
+        {
+          "description": "A `proof` probe did not hold.",
+          "type": "string",
+          "const": "PROOF_FAILED"
+        },
+        {
+          "description": "The program listens on more than the loopback address.",
+          "type": "string",
+          "const": "NOT_LOOPBACK"
+        },
+        {
+          "description": "The device the plan was made for is not among those the machine lists now (D-F10-63).",
+          "type": "string",
+          "const": "DEVICE_NOT_FOUND"
+        },
+        {
+          "description": "An instance Fire did not install does not answer, and Fire does not start it\n(D-F10-130).",
+          "type": "string",
+          "const": "EXTERNAL_NOT_RUNNING"
+        },
+        {
+          "description": "An instance Fire did not install was asked to be stopped, restarted or changed, which\nFire never does (D-F10-130).",
+          "type": "string",
+          "const": "EXTERNAL_NOT_FIRES"
+        },
+        {
+          "description": "What listens on the port of an instance Fire did not install is another account's than\nthe install's, or its owner could not be read (D-F10-130).",
+          "type": "string",
+          "const": "EXTERNAL_NOT_ITS_OWNER"
+        },
+        {
+          "description": "The caller's cancel flag was set.",
+          "type": "string",
+          "const": "CANCELLED"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

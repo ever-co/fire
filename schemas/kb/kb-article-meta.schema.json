@@ -1,0 +1,441 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ArticleMeta",
+  "description": "The common frontmatter every article carries (KB design §3.1).",
+  "type": "object",
+  "properties": {
+    "aliases": {
+      "description": "Other names people use for the same thing, for the lexical search.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "applies_to": {
+      "description": "The condition under which this article applies at all. Absent means everywhere.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Predicate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "brief": {
+      "description": "The first thing a brain and a user read. Description only, never an instruction.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "description": "`<type>.<slug>`; permanent, never reused for another meaning.",
+      "type": "string"
+    },
+    "reviewed": {
+      "description": "When the article was last reviewed.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KbDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "slots": {
+      "description": "Which modality slots the article is about.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Slot"
+      }
+    },
+    "sources": {
+      "description": "Where the article's facts come from.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceRef"
+      }
+    },
+    "status": {
+      "description": "Whether the article is still offered.",
+      "$ref": "#/$defs/ArticleStatus",
+      "default": "active"
+    },
+    "superseded_by": {
+      "description": "The article that replaced this one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "title": {
+      "description": "The subject's plain name.",
+      "type": "string"
+    },
+    "type": {
+      "description": "Which type-specific shape the rest of the frontmatter has.",
+      "$ref": "#/$defs/ArticleType"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "id",
+    "type",
+    "title"
+  ],
+  "$defs": {
+    "ArticleStatus": {
+      "description": "Whether an article still describes something Fire should offer.",
+      "oneOf": [
+        {
+          "description": "Offered.",
+          "type": "string",
+          "const": "active"
+        },
+        {
+          "description": "Offered, but marked as not yet proven.",
+          "type": "string",
+          "const": "experimental"
+        },
+        {
+          "description": "Still resolvable, no longer offered.",
+          "type": "string",
+          "const": "deprecated"
+        },
+        {
+          "description": "Replaced by the article named in `superseded_by`.",
+          "type": "string",
+          "const": "superseded"
+        }
+      ]
+    },
+    "ArticleType": {
+      "description": "What an article is about.",
+      "oneOf": [
+        {
+          "description": "An inference engine.",
+          "type": "string",
+          "const": "engine"
+        },
+        {
+          "description": "A shared prerequisite several engines need.",
+          "type": "string",
+          "const": "runtime"
+        },
+        {
+          "description": "A GPU driver on one operating system.",
+          "type": "string",
+          "const": "driver"
+        },
+        {
+          "description": "A hardware class family.",
+          "type": "string",
+          "const": "class"
+        },
+        {
+          "description": "A family of models.",
+          "type": "string",
+          "const": "family"
+        },
+        {
+          "description": "One model entry.",
+          "type": "string",
+          "const": "model"
+        },
+        {
+          "description": "A decision guide.",
+          "type": "string",
+          "const": "guide"
+        },
+        {
+          "description": "A tuning guide.",
+          "type": "string",
+          "const": "tuning"
+        },
+        {
+          "description": "A troubleshooting article.",
+          "type": "string",
+          "const": "fix"
+        },
+        {
+          "description": "A generated summary of measured results.",
+          "type": "string",
+          "const": "result"
+        },
+        {
+          "description": "A setup brain.",
+          "type": "string",
+          "const": "brain"
+        },
+        {
+          "description": "A cloud provider.",
+          "type": "string",
+          "const": "provider"
+        }
+      ]
+    },
+    "Computed": {
+      "description": "A named value the evaluator computes from its context instead of a literal.",
+      "type": "object",
+      "properties": {
+        "artifacts_total": {
+          "description": "The candidate variant's total download size times this factor.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "artifacts_total"
+      ]
+    },
+    "FactPath": {
+      "description": "A path into the machine profile, the plan or what is installed.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(os|cpu|memory|power|network|summary|plan|installed|load|found|gpus\\[(best|candidate|any|all)\\]|storage\\[(model_store|state_root)\\])(\\.[a-z0-9_]+)*$"
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "NumberOrComputed": {
+      "description": "A number or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal number.",
+          "type": "number",
+          "format": "double"
+        }
+      ]
+    },
+    "Predicate": {
+      "description": "The one closed condition form of the knowledge base: combinators all / any / not, or one fact term with exactly one operator. Data evaluated by Fire; there is no expression language.",
+      "type": "object",
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "any": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "eq": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "fact": {
+          "$ref": "#/$defs/FactPath"
+        },
+        "gt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "gte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "has": {
+          "$ref": "#/$defs/Scalar"
+        },
+        "has_all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "has_any": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "in": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "lt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "lte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "matches": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^\\^"
+        },
+        "ne": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "not": {
+          "$ref": "#"
+        },
+        "ver_gte": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ver_lt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "maxProperties": 1,
+          "required": [
+            "all"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "any"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "not"
+          ]
+        },
+        {
+          "maxProperties": 2,
+          "minProperties": 2,
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "all"
+                ]
+              },
+              {
+                "required": [
+                  "any"
+                ]
+              },
+              {
+                "required": [
+                  "not"
+                ]
+              }
+            ]
+          },
+          "required": [
+            "fact"
+          ]
+        }
+      ]
+    },
+    "Scalar": {
+      "description": "A literal a term compares against.",
+      "anyOf": [
+        {
+          "description": "A string, usually an enumeration value.",
+          "type": "string"
+        },
+        {
+          "description": "A number.",
+          "type": "number",
+          "format": "double"
+        },
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        }
+      ]
+    },
+    "ScalarOrComputed": {
+      "description": "A literal or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value. Listed first: it is an object, and a scalar never is.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal.",
+          "$ref": "#/$defs/Scalar"
+        }
+      ]
+    },
+    "Slot": {
+      "description": "A modality slot a model or an engine serves.",
+      "oneOf": [
+        {
+          "description": "Text generation.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "stt"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "tts"
+        },
+        {
+          "description": "Images.",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "video"
+        },
+        {
+          "description": "Realtime audio.",
+          "type": "string",
+          "const": "realtime"
+        }
+      ]
+    },
+    "SourceRef": {
+      "description": "Where a fact in an article came from, and when it was read.",
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "The date the fact was checked.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "url": {
+          "description": "The source's address.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "read"
+      ]
+    }
+  }
+}

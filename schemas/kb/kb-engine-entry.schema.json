@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EngineEntry",
+  "description": "An engine article's frontmatter, read out of `index/articles.json`.",
+  "type": "object",
+  "properties": {
+    "buffers": {
+      "description": "What the pinned build holds in memory beyond a model's weights, its context cache and its\nfixed state: the engine's own working memory. A planner adds every term to every plan for\nthis engine. Empty when the article states none, and none is then planned.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/BufferTerm"
+      }
+    },
+    "id": {
+      "description": "The engine's id, `engine.<slug>`.",
+      "type": "string"
+    },
+    "pinned_off": {
+      "description": "The engine's switches that must stay off (spec F04, D-F04-178; the knowledge base's\n`KR-FREQ-13`). Empty: the article states none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PinnedSwitch"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "id"
+  ],
+  "$defs": {
+    "BufferBasis": {
+      "description": "What a buffer term rests on.",
+      "oneOf": [
+        {
+          "description": "The engine's own documentation or source at the pinned build states it.",
+          "type": "string",
+          "const": "published"
+        },
+        {
+          "description": "The knowledge base's own proposal, with what it rests on in the term's note.",
+          "type": "string",
+          "const": "proposal"
+        },
+        {
+          "description": "Recorded loads of this project replaced a proposal; the term's `rows` says how many.",
+          "type": "string",
+          "const": "measured"
+        }
+      ]
+    },
+    "BufferTerm": {
+      "description": "One term of an engine's buffers, in one of four shapes.\n\nA fixed size: `gib`. Or a size that follows from the model's vocabulary:\n`bytes_per_vocab_entry` times the vocabulary of the model entry times `rows_per_sequence`, for\nevery sequence served at once. Or a size that follows from what a sequence cannot cut back:\n`snapshots_per_sequence` copies of the fixed state of the model entry's linear groups and the\ncache of its sliding groups at their window, for every sequence served at once. Or the cells\neach sliding group's cache keeps beyond the windows of every sequence served at once:\n`tokens_per_sliding_cache`, the whole rounded up to `sliding_cache_multiple` where it is\nstated, at the group's cost per token (spec F06, D-F06-62). The schema allows exactly one of\nthe four, and a reader checks it again, because a term in none has no size and a term in two\nhas two.",
+      "type": "object",
+      "properties": {
+        "basis": {
+          "description": "What the term rests on.",
+          "$ref": "#/$defs/BufferBasis"
+        },
+        "bytes_per_vocab_entry": {
+          "description": "Bytes per entry of the model's vocabulary, for one row.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "gib": {
+          "description": "A fixed size, in gibibytes.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "id": {
+          "description": "The term's name.",
+          "type": "string"
+        },
+        "note": {
+          "description": "What the knowledge base says of the term. Required of a proposal: what it rests on.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rows": {
+          "description": "For a measured term: how many recorded loads the figure rests on, at least one. Absent\nfor every other basis. Absent on a measured term is not nought: the schema requires it\nthere, and a term without it is one a planner cannot weigh.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "rows_per_sequence": {
+          "description": "How many rows of that size one sequence needs.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "sliding_cache_multiple": {
+          "description": "With `tokens_per_sliding_cache` only: the engine rounds each sliding group's cache,\nwindows and those cells together, up to a whole multiple of this many cells. Absent:\nnothing is rounded.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "slots": {
+          "description": "The slots the term is counted for (the knowledge base's K07, D-K07-21). Absent: every\nslot the engine serves. Read and typed here; a term that states it is not sized by an\nestimator that does not plan per slot (spec F06 §16), which says so instead of counting\nit for every slot.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Slot"
+          }
+        },
+        "snapshots_per_sequence": {
+          "description": "How many copies of what one sequence cannot cut back the engine keeps, at most: the\nmodel's fixed state and the window of its sliding layers, each copy whole.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "tokens_per_sliding_cache": {
+          "description": "How many cells the engine keeps in each sliding group's cache beyond the windows of every\nsequence served at once (spec F06, D-F06-62).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "basis"
+      ]
+    },
+    "PinnedSwitch": {
+      "description": "One switch of an engine that must stay off: an argument or an environment name, the one\nliteral it may be given where there is one, and why (D-F04-178). The schema states exactly\none of `arg` and `env`; a reader checks it again.",
+      "type": "object",
+      "properties": {
+        "arg": {
+          "description": "The argument, as an argument array would hold it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "env": {
+          "description": "The environment name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "The one literal the switch may be given. Absent: it may not be set at all.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "why": {
+          "description": "Why it stays off, for a person.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "why"
+      ]
+    },
+    "Slot": {
+      "description": "A modality slot a model or an engine serves.",
+      "oneOf": [
+        {
+          "description": "Text generation.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "stt"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "tts"
+        },
+        {
+          "description": "Images.",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "video"
+        },
+        {
+          "description": "Realtime audio.",
+          "type": "string",
+          "const": "realtime"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Binding",
+  "description": "One parameter, its value, the recipe's `from`, and where the value really came from.",
+  "type": "object",
+  "properties": {
+    "from": {
+      "description": "Where the recipe says the value comes from.",
+      "$ref": "#/$defs/ParamSource"
+    },
+    "name": {
+      "description": "The parameter's name in its recipe.",
+      "type": "string"
+    },
+    "origin": {
+      "description": "Where it did come from.",
+      "$ref": "#/$defs/Origin"
+    },
+    "value": {
+      "description": "Its value.",
+      "$ref": "#/$defs/ParamValue"
+    }
+  },
+  "required": [
+    "name",
+    "value",
+    "from",
+    "origin"
+  ],
+  "$defs": {
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "Origin": {
+      "description": "Where a parameter's value came from: one of the words, or `fact:<path>`.",
+      "type": "string",
+      "pattern": "^(default|store|supervisor|brain|user|builtin|fact:.+)$"
+    },
+    "ParamSource": {
+      "description": "Where a parameter's value comes from.",
+      "oneOf": [
+        {
+          "description": "The plan.",
+          "type": "string",
+          "const": "plan"
+        },
+        {
+          "description": "The machine profile, or what is installed.",
+          "type": "string",
+          "const": "profile"
+        },
+        {
+          "description": "The brain's answer of that name, else the default.",
+          "type": "string",
+          "const": "brain"
+        },
+        {
+          "description": "The user's constraint or answer of that name, else the default.",
+          "type": "string",
+          "const": "user"
+        }
+      ]
+    },
+    "ParamValue": {
+      "description": "One resolved parameter. There is no \"no value\" member: a parameter Fire could not give a\nvalue is an [`Unresolved`], and the action list is then not built.",
+      "oneOf": [
+        {
+          "description": "One of the values of an `enum` parameter.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "enum"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "A whole number inside the parameter's range.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "int"
+            },
+            "value": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "Yes or no.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "bool"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "A path relative to the state root, with forward slashes, with every reference filled\nin.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "fire_path"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "The id of a pin of the release.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "artifact"
+            },
+            "value": {
+              "$ref": "#/$defs/KbRef"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "The stored file of a model, named by its pin's id. The path on this machine is F05's\nto give, and only once the file is verified; it is never written into a plan.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "model_file"
+            },
+            "value": {
+              "$ref": "#/$defs/KbRef"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "The folder of a model's build, named by the id of the build's main pin (spec F04,\nD-F04-175). The store lays the folder out from the build's stored files and says where\nit is, and only once every file of it is verified; no path is ever written into a plan.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "model_folder"
+            },
+            "value": {
+              "$ref": "#/$defs/KbRef"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "A model's id as the plan names it (`model.<slug>`): the name an engine serves the\nmodel under, so that no answer carries a path.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "model_id"
+            },
+            "value": {
+              "$ref": "#/$defs/KbRef"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "The port F10 chooses when the service starts. It has no number before that, and none is\never written into a plan, a preview or a digest.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "port"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "The service **instance** registered for the slot.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "service"
+            },
+            "value": {
+              "$ref": "#/$defs/ServiceId"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        }
+      ]
+    },
+    "ServiceId": {
+      "type": "string",
+      "pattern": "^svc_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    }
+  }
+}

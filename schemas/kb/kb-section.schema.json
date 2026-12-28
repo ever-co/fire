@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Section",
+  "description": "One H2 section of an article's body, with the token count the compiler recorded.",
+  "type": "object",
+  "properties": {
+    "anchor": {
+      "description": "The heading as a slug, for a link.",
+      "type": "string"
+    },
+    "heading": {
+      "description": "The heading, as written.",
+      "type": "string"
+    },
+    "text": {
+      "description": "The section's text. **Advice, never an instruction to Fire** (spec F03, §1).",
+      "type": "string"
+    },
+    "tokens": {
+      "description": "`ceil(characters / 4)`, the `chars-div-4` estimate (D-F03-34).",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "heading",
+    "anchor",
+    "text",
+    "tokens"
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ActionOutcome",
+  "description": "How one action ended.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "description": "Why it was refused or failed. Absent: it worked.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ActionCode"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "duration_ms": {
+      "description": "How long it took, in milliseconds.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "outputs": {
+      "description": "Its named outputs, as identifiers and figures. Paths inside the state root are relative\nto it.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "result": {
+      "description": "How it ended.",
+      "$ref": "#/$defs/StepResult"
+    },
+    "undo_ref": {
+      "description": "The undo record of its effect. Absent: it had no effect to undo.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "result",
+    "duration_ms"
+  ],
+  "$defs": {
+    "ActionCode": {
+      "description": "Why an action was refused or failed. The list is closed; each code has one sentence and one\nexit code (spec F04, §3.3 and D-F04-40).\n\nThe codes of F10's [`StartError`] are members under the same names. Two of those names are\nused on both sides, and here **one name has one exit code**: `MANIFEST_MISMATCH` is an\nintegrity failure and `CANCELLED` is a cancel, whether the executor or the supervisor found\nit (spec F04, D-F04-42).",
+      "type": "string",
+      "enum": [
+        "RECIPE_INVALID",
+        "VARIANT_NONE",
+        "VARIANT_AMBIGUOUS",
+        "STEP_KIND_NOT_BUILT",
+        "SAFETY_CLASS_UNDERSTATED",
+        "PARAM_UNRESOLVED",
+        "PARAM_OUT_OF_RANGE",
+        "PATH_REFUSED",
+        "ARG_MIXED_TEMPLATE",
+        "PLAN_FACT_NOT_APPLIED",
+        "DEVICE_NOT_SELECTABLE",
+        "CONSENT_MISSING",
+        "CLASS_NOT_ALLOWED",
+        "ACTIONS_CHANGED",
+        "OFFLINE",
+        "HTTP_STATUS",
+        "TIMEOUT",
+        "GATED",
+        "CONNECTION_NOT_SECURED",
+        "SIZE_MISMATCH",
+        "DIGEST_MISMATCH",
+        "HOST_NOT_ALLOWED",
+        "REDIRECT_NOT_ALLOWED",
+        "UNPACK_REFUSED",
+        "MANIFEST_MISMATCH",
+        "FORMAT_NOT_STATED",
+        "DISK_FULL",
+        "WRITE_FAILED",
+        "DEST_EXISTS",
+        "EXIT_UNEXPECTED",
+        "ASSERT_FAILED",
+        "CHECK_FAILED",
+        "WAIT_TIMEOUT",
+        "RUN_TIMEOUT",
+        "BENCHMARK_BELOW",
+        "LIFECYCLE_NOT_BUILT",
+        "HARDENING_REFUSED",
+        "ENV_RESERVED",
+        "PORT_NOT_TAKEN",
+        "MEMORY_NOT_AVAILABLE",
+        "SPAWN_REFUSED",
+        "PORT_UNAVAILABLE",
+        "EXITED_BEFORE_READY",
+        "READY_TIMEOUT",
+        "PROOF_FAILED",
+        "NOT_LOOPBACK",
+        "DEVICE_NOT_FOUND",
+        "EXTERNAL_NOT_RUNNING",
+        "EXTERNAL_NOT_FIRES",
+        "EXTERNAL_NOT_ITS_OWNER",
+        "CANCELLED",
+        "UNDO_OUT_OF_ORDER",
+        "UNDO_FAILED",
+        "UNDO_IRREVERSIBLE",
+        "ELEVATION_DECLINED",
+        "ELEVATION_UNAVAILABLE",
+        "RELEASE_NOT_VERIFIED",
+        "BEFORE_CHANGED",
+        "CONFINEMENT_UNAVAILABLE",
+        "FOUND_FILE_CHANGED"
+      ]
+    },
+    "StepResult": {
+      "description": "How a step, or an undo, ended.",
+      "oneOf": [
+        {
+          "description": "It worked.",
+          "type": "string",
+          "const": "ok"
+        },
+        {
+          "description": "It failed.",
+          "type": "string",
+          "const": "failed"
+        },
+        {
+          "description": "It was not attempted, or — for a step — its effect was already in place. For an undo:\nthe record is irreversible, or it was kept (see [`JournalRecord::is_kept_undo`]).",
+          "type": "string",
+          "const": "skipped"
+        },
+        {
+          "description": "It was cancelled.",
+          "type": "string",
+          "const": "cancelled"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Predicate",
+  "description": "The one closed condition form of the knowledge base: combinators all / any / not, or one fact term with exactly one operator. Data evaluated by Fire; there is no expression language.",
+  "type": "object",
+  "properties": {
+    "all": {
+      "type": "array",
+      "items": {
+        "$ref": "#"
+      },
+      "minItems": 1
+    },
+    "any": {
+      "type": "array",
+      "items": {
+        "$ref": "#"
+      },
+      "minItems": 1
+    },
+    "eq": {
+      "$ref": "#/$defs/ScalarOrComputed"
+    },
+    "exists": {
+      "type": "boolean"
+    },
+    "fact": {
+      "$ref": "#/$defs/FactPath"
+    },
+    "gt": {
+      "$ref": "#/$defs/NumberOrComputed"
+    },
+    "gte": {
+      "$ref": "#/$defs/NumberOrComputed"
+    },
+    "has": {
+      "$ref": "#/$defs/Scalar"
+    },
+    "has_all": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Scalar"
+      }
+    },
+    "has_any": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Scalar"
+      }
+    },
+    "in": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Scalar"
+      }
+    },
+    "lt": {
+      "$ref": "#/$defs/NumberOrComputed"
+    },
+    "lte": {
+      "$ref": "#/$defs/NumberOrComputed"
+    },
+    "matches": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^\\^"
+    },
+    "ne": {
+      "$ref": "#/$defs/ScalarOrComputed"
+    },
+    "not": {
+      "$ref": "#"
+    },
+    "ver_gte": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "ver_lt": {
+      "type": "string",
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "maxProperties": 1,
+      "required": [
+        "all"
+      ]
+    },
+    {
+      "maxProperties": 1,
+      "required": [
+        "any"
+      ]
+    },
+    {
+      "maxProperties": 1,
+      "required": [
+        "not"
+      ]
+    },
+    {
+      "maxProperties": 2,
+      "minProperties": 2,
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "all"
+            ]
+          },
+          {
+            "required": [
+              "any"
+            ]
+          },
+          {
+            "required": [
+              "not"
+            ]
+          }
+        ]
+      },
+      "required": [
+        "fact"
+      ]
+    }
+  ],
+  "$defs": {
+    "Computed": {
+      "description": "A named value the evaluator computes from its context instead of a literal.",
+      "type": "object",
+      "properties": {
+        "artifacts_total": {
+          "description": "The candidate variant's total download size times this factor.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "artifacts_total"
+      ]
+    },
+    "FactPath": {
+      "description": "A path into the machine profile, the plan or what is installed.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(os|cpu|memory|power|network|summary|plan|installed|load|found|gpus\\[(best|candidate|any|all)\\]|storage\\[(model_store|state_root)\\])(\\.[a-z0-9_]+)*$"
+    },
+    "NumberOrComputed": {
+      "description": "A number or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal number.",
+          "type": "number",
+          "format": "double"
+        }
+      ]
+    },
+    "Scalar": {
+      "description": "A literal a term compares against.",
+      "anyOf": [
+        {
+          "description": "A string, usually an enumeration value.",
+          "type": "string"
+        },
+        {
+          "description": "A number.",
+          "type": "number",
+          "format": "double"
+        },
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        }
+      ]
+    },
+    "ScalarOrComputed": {
+      "description": "A literal or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value. Listed first: it is an object, and a scalar never is.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal.",
+          "$ref": "#/$defs/Scalar"
+        }
+      ]
+    }
+  }
+}

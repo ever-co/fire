@@ -1,0 +1,55 @@
+event: hello
+data: {"api_version":"v1","heartbeat_s":15,"lifetime_s":900}
+
+id: 1
+event: state_entered
+data: {"run_id":"run_01M7KCMPMGG7VJTBR74CZSMEBC","seq":1,"at":"2026-11-16T23:56:23.583Z","type":"state_entered","from":"WELCOME","state":"KB_SYNC"}
+
+id: 2
+event: state_entered
+data: {"run_id":"run_01M7KCMPMGG7VJTBR74CZSMEBC","seq":3,"at":"2026-11-16T23:56:23.599Z","type":"state_entered","from":"KB_SYNC","state":"BRAIN_SELECT"}
+
+id: 3
+event: state_entered
+data: {"run_id":"run_01M7KCMPMGG7VJTBR74CZSMEBC","seq":5,"at":"2026-11-16T23:56:23.617Z","type":"state_entered","from":"BRAIN_SELECT","state":"BRAIN_CHECK"}
+
+id: 4
+event: setup
+data: {"run_id":"run_01M7KCMPMGG7VJTBR74CZSMEBC","offers":[],"rerun":{"reason":"PROFILE_CHANGED","planned_for":"3431b0ed2fce5cb0ab69f9c47a7e321a9de58fae4cc9188137b4f271c2cdd317","now":"a9a6e5158117c30edd5425d40b5a9a02a9f9e27deca8f19f79ec383481c72857"},"writer":"self"}
+
+id: 5
+event: state_entered
+data: {"run_id":"run_01M7KCMPMGG7VJTBR74CZSMEBC","seq":8,"at":"2026-11-16T23:56:23.633Z","type":"state_entered","from":"BRAIN_CHECK","state":"PROBE"}
+
+id: 6
+event: state_entered
+data: {"run_id":"run_01M7KCMPMGG7VJTBR74CZSMEBC","seq":10,"at":"2026-11-16T23:56:23.647Z","type":"state_entered","from":"PROBE","state":"FILTER"}
+
+id: 7
+event: state_entered
+data: {"run_id":"run_01M7KCMPMGG7VJTBR74CZSMEBC","seq":12,"at":"2026-11-16T23:56:23.661Z","type":"state_entered","from":"FILTER","state":"INTENT"}
+
+id: 8
+event: state_entered
+data: {"run_id":"run_01M7KCMPMGG7VJTBR74CZSMEBC","seq":14,"at":"2026-11-16T23:56:23.676Z","type":"state_entered","from":"INTENT","state":"PLAN"}
+
+id: 9
+event: slot_undecided
+data: {"run_id":"run_01M7KCMPMGG7VJTBR74CZSMEBC","seq":17,"at":"2026-11-16T23:56:23.691Z","type":"slot_undecided","slot":"text","cause":"no_candidates"}
+
+id: 10
+event: state_entered
+data: {"run_id":"run_01M7KCMPMGG7VJTBR74CZSMEBC","seq":18,"at":"2026-11-16T23:56:23.694Z","type":"state_entered","from":"PLAN","state":"VALIDATE"}
+
+id: 11
+event: state_entered
+data: {"run_id":"run_01M7KCMPMGG7VJTBR74CZSMEBC","seq":20,"at":"2026-11-16T23:56:23.704Z","type":"state_entered","from":"VALIDATE","state":"REVIEW"}
+
+id: 12
+event: review_ready
+data: {"run_id":"run_01M7KCMPMGG7VJTBR74CZSMEBC","seq":22,"at":"2026-11-16T23:56:23.908Z","type":"review_ready","plan_revision":1,"complete":false}
+
+id: 13
+event: setup
+data: {"run_id":"run_01M7KCMPMGG7VJTBR74CZSMEBC","waiting":"approval","offers":["plan","pick","approve"],"rerun":{"reason":"PROFILE_CHANGED","planned_for":"3431b0ed2fce5cb0ab69f9c47a7e321a9de58fae4cc9188137b4f271c2cdd317","now":"a9a6e5158117c30edd5425d40b5a9a02a9f9e27deca8f19f79ec383481c72857"},"writer":"self"}
+

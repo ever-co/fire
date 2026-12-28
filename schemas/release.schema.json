@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReleaseManifest",
+  "description": "`release.json`: one release of Fire on one channel.\n\nA client must treat a manifest with `signed: false`, or with no signature it can verify, as\nnot installable.",
+  "type": "object",
+  "properties": {
+    "artifacts": {
+      "description": "The files of the release.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ReleaseArtifact"
+      }
+    },
+    "built_at": {
+      "description": "When it was built.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "channel": {
+      "description": "The channel the release is for.",
+      "$ref": "#/$defs/Channel"
+    },
+    "commit": {
+      "description": "The full commit the release was built from.",
+      "type": "string"
+    },
+    "layout_version": {
+      "description": "The state-root layout this release writes (spec F17, D-F17-42). Absent: 1.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "minimum_os": {
+      "description": "The oldest systems the binaries run on.",
+      "$ref": "#/$defs/MinimumOs"
+    },
+    "product": {
+      "description": "Always `ever-fire`.",
+      "type": "string"
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "sequence": {
+      "description": "Rises with every release on a channel; a client refuses a lower one than it last\naccepted.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "signatures": {
+      "description": "Signatures over the manifest without this field. Empty until releases are signed.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ReleaseSignature"
+      }
+    },
+    "signed": {
+      "description": "Whether `signatures` carries a signature of the release key.",
+      "type": "boolean"
+    },
+    "version": {
+      "description": "The version of Fire.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "product",
+    "version",
+    "channel",
+    "sequence",
+    "commit",
+    "built_at",
+    "signed",
+    "minimum_os",
+    "artifacts"
+  ],
+  "$defs": {
+    "ArtifactKind": {
+      "description": "What a release file is.",
+      "oneOf": [
+        {
+          "description": "The `fire` binary.",
+          "type": "string",
+          "const": "cli"
+        },
+        {
+          "description": "The elevated helper binary.",
+          "type": "string",
+          "const": "helper"
+        },
+        {
+          "description": "The desktop program (spec F16).",
+          "type": "string",
+          "const": "desktop"
+        },
+        {
+          "description": "The Windows launcher the per-user service starts, `fire-launch.exe` (spec F17,\nD-F17-34).",
+          "type": "string",
+          "const": "launcher"
+        }
+      ]
+    },
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    },
+    "MinimumOs": {
+      "description": "The oldest systems a release runs on.",
+      "type": "object",
+      "properties": {
+        "linux_glibc": {
+          "description": "The oldest glibc the Linux binaries link against, for example `2.35`.",
+          "type": "string"
+        },
+        "macos": {
+          "description": "macOS version, for example `14.0`.",
+          "type": "string"
+        },
+        "windows": {
+          "description": "Windows build, for example `10.0.19045`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "windows",
+        "macos",
+        "linux_glibc"
+      ]
+    },
+    "ReleaseArtifact": {
+      "description": "One file of a release.",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "description": "`x86_64` or `aarch64`.",
+          "type": "string"
+        },
+        "bytes": {
+          "description": "Its size in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "file": {
+          "description": "The file name.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "What the file is.",
+          "$ref": "#/$defs/ArtifactKind"
+        },
+        "os": {
+          "description": "`windows`, `linux` or `macos`.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "SHA-256 of the file, 64 lower-case hexadecimal characters.",
+          "type": "string"
+        },
+        "target": {
+          "description": "The Rust target triple it was built for.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "os",
+        "arch",
+        "file",
+        "bytes",
+        "sha256"
+      ]
+    },
+    "ReleaseSignature": {
+      "description": "One signature over a manifest.",
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "description": "The signature algorithm, `ed25519`.",
+          "type": "string"
+        },
+        "key_id": {
+          "description": "Which key signed.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The signature, base64.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key_id",
+        "algorithm",
+        "value"
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

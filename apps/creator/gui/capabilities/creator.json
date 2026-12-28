@@ -1,0 +1,6 @@
+{
+  "identifier": "creator",
+  "description": "Only the bundled creator page can request a native dialog, media inventory, progress or creation. No remote origins, filesystem or process access.",
+  "windows": ["main"],
+  "permissions": ["allow-choose-release", "allow-choose-file", "allow-media", "allow-run-creator", "allow-progress"]
+}

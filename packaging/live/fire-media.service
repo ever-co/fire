@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=Validate Fire USB and prepare a private session
+After=systemd-udev-trigger.service local-fs.target
+Before=getty@tty1.service
+ConditionPathExists=/run/fire-boot-device
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/lib/ever-fire-live/media.py
+RemainAfterExit=true
+TimeoutStartSec=180
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

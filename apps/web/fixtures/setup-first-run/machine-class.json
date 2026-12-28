@@ -1,0 +1,1 @@
+{"best_device_id":"cpu","family":"cpu","hardware_class":"cpu.xs","profile":{"file":{"captured_at":"2026-11-13T23:37:18.468Z","path":"C:\\fire\\state\\machine\\profile.json"}},"release":66,"rules_version":2,"tags":["hypervisor-host","low-bandwidth","wsl2-available"],"tier":"xs","usable_model_memory_bytes":5368709120,"usable_model_memory_rule":"cpu","warnings":[]}

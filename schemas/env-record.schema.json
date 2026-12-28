@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EnvRecord",
+  "description": "`.fire-env.json` inside a Python environment Fire built (spec F04, D-F04-86, D-F04-163): what\nit was built from. A second `py_env` of the same lock, tool and Python finds it in place.",
+  "type": "object",
+  "properties": {
+    "env": {
+      "description": "The environment's name, as the step states it.",
+      "type": "string"
+    },
+    "interpreter": {
+      "description": "The interpreter's archive the environment was built on, by its pin's id (spec F04,\nD-F04-174). Absent: the tool made the interpreter, and the record is written as it was\nbefore one could be pinned.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KbRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "interpreter_sha256": {
+      "description": "That archive's SHA-256. Present exactly when `interpreter` is.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Sha256Hex"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lock": {
+      "description": "The lock's pin.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "lock_sha256": {
+      "description": "The lock's SHA-256.",
+      "$ref": "#/$defs/Sha256Hex"
+    },
+    "python": {
+      "description": "The Python version the step asked for.",
+      "type": "string"
+    },
+    "tool": {
+      "description": "The tool's pin.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "tool_sha256": {
+      "description": "The SHA-256 of the tool's program, as its unpacked folder's manifest states it.",
+      "$ref": "#/$defs/Sha256Hex"
+    }
+  },
+  "required": [
+    "env",
+    "lock",
+    "lock_sha256",
+    "tool",
+    "tool_sha256",
+    "python"
+  ],
+  "$defs": {
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

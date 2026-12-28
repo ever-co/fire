@@ -1,0 +1,575 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KbVocabulary",
+  "description": "The knowledge base's shared enumerations and patterns, for a consumer that needs only those.\n\nIt exists for its schema (`schemas/kb/kb-vocabulary.schema.json`); nothing writes it to a file.",
+  "type": "object",
+  "properties": {
+    "arch": {
+      "description": "A processor architecture.",
+      "$ref": "#/$defs/Arch"
+    },
+    "article_status": {
+      "description": "Whether an article is still offered.",
+      "$ref": "#/$defs/ArticleStatus"
+    },
+    "article_type": {
+      "description": "What an article is about.",
+      "$ref": "#/$defs/ArticleType"
+    },
+    "consent_flag": {
+      "description": "Something the user must agree to.",
+      "$ref": "#/$defs/ConsentFlag"
+    },
+    "date": {
+      "description": "A calendar date.",
+      "$ref": "#/$defs/KbDate"
+    },
+    "host_role": {
+      "description": "What a host on the allowlist may be used for.",
+      "$ref": "#/$defs/HostRole"
+    },
+    "index_name": {
+      "description": "One of the fourteen compiled indices.",
+      "$ref": "#/$defs/IndexName"
+    },
+    "key_id": {
+      "description": "A minisign key id.",
+      "$ref": "#/$defs/KeyIdHex"
+    },
+    "os_family": {
+      "description": "An operating system family.",
+      "$ref": "#/$defs/OsFamily"
+    },
+    "pin_kind": {
+      "description": "What a downloadable thing is.",
+      "$ref": "#/$defs/PinKind"
+    },
+    "sha256": {
+      "description": "A SHA-256 digest.",
+      "$ref": "#/$defs/Sha256Hex"
+    },
+    "signature_policy": {
+      "description": "Which signatures a channel needs.",
+      "$ref": "#/$defs/SignaturePolicy"
+    },
+    "signer_role": {
+      "description": "Who a signing key belongs to.",
+      "$ref": "#/$defs/SignerRole"
+    },
+    "slot": {
+      "description": "A modality slot.",
+      "$ref": "#/$defs/Slot"
+    },
+    "supply_chain": {
+      "description": "How well an artifact's origin is pinned.",
+      "$ref": "#/$defs/SupplyChain"
+    },
+    "tier": {
+      "description": "A machine's size inside its family.",
+      "$ref": "#/$defs/Tier"
+    },
+    "timestamp": {
+      "description": "A point in time, as the knowledge base writes it.",
+      "$ref": "#/$defs/KbTimestamp"
+    },
+    "trust_level": {
+      "description": "How a release's signatures were trusted.",
+      "$ref": "#/$defs/TrustLevel"
+    }
+  },
+  "required": [
+    "article_type",
+    "article_status",
+    "slot",
+    "consent_flag",
+    "os_family",
+    "arch",
+    "tier",
+    "pin_kind",
+    "supply_chain",
+    "host_role",
+    "signature_policy",
+    "signer_role",
+    "trust_level",
+    "index_name",
+    "timestamp",
+    "date",
+    "sha256",
+    "key_id"
+  ],
+  "$defs": {
+    "Arch": {
+      "description": "A processor architecture.",
+      "oneOf": [
+        {
+          "description": "64-bit x86.",
+          "type": "string",
+          "const": "x86_64"
+        },
+        {
+          "description": "64-bit ARM.",
+          "type": "string",
+          "const": "arm64"
+        }
+      ]
+    },
+    "ArticleStatus": {
+      "description": "Whether an article still describes something Fire should offer.",
+      "oneOf": [
+        {
+          "description": "Offered.",
+          "type": "string",
+          "const": "active"
+        },
+        {
+          "description": "Offered, but marked as not yet proven.",
+          "type": "string",
+          "const": "experimental"
+        },
+        {
+          "description": "Still resolvable, no longer offered.",
+          "type": "string",
+          "const": "deprecated"
+        },
+        {
+          "description": "Replaced by the article named in `superseded_by`.",
+          "type": "string",
+          "const": "superseded"
+        }
+      ]
+    },
+    "ArticleType": {
+      "description": "What an article is about.",
+      "oneOf": [
+        {
+          "description": "An inference engine.",
+          "type": "string",
+          "const": "engine"
+        },
+        {
+          "description": "A shared prerequisite several engines need.",
+          "type": "string",
+          "const": "runtime"
+        },
+        {
+          "description": "A GPU driver on one operating system.",
+          "type": "string",
+          "const": "driver"
+        },
+        {
+          "description": "A hardware class family.",
+          "type": "string",
+          "const": "class"
+        },
+        {
+          "description": "A family of models.",
+          "type": "string",
+          "const": "family"
+        },
+        {
+          "description": "One model entry.",
+          "type": "string",
+          "const": "model"
+        },
+        {
+          "description": "A decision guide.",
+          "type": "string",
+          "const": "guide"
+        },
+        {
+          "description": "A tuning guide.",
+          "type": "string",
+          "const": "tuning"
+        },
+        {
+          "description": "A troubleshooting article.",
+          "type": "string",
+          "const": "fix"
+        },
+        {
+          "description": "A generated summary of measured results.",
+          "type": "string",
+          "const": "result"
+        },
+        {
+          "description": "A setup brain.",
+          "type": "string",
+          "const": "brain"
+        },
+        {
+          "description": "A cloud provider.",
+          "type": "string",
+          "const": "provider"
+        }
+      ]
+    },
+    "ConsentFlag": {
+      "description": "Something the user must agree to before a variant may run.",
+      "oneOf": [
+        {
+          "description": "A licence has to be accepted before the download.",
+          "type": "string",
+          "const": "licence"
+        },
+        {
+          "description": "The download is larger than the knowledge base's threshold.",
+          "type": "string",
+          "const": "large_download"
+        },
+        {
+          "description": "Anything is downloaded at all, which may cost on a metered connection.",
+          "type": "string",
+          "const": "metered_network"
+        },
+        {
+          "description": "The licence restricts what the result may be used for.",
+          "type": "string",
+          "const": "restricted_licence"
+        },
+        {
+          "description": "The model has not been run by the project: a build of the knowledge base's candidates,\nwhich a person asked for, by naming it or by picking it on the review. Fire asks for it\nitself, and no policy gives it.",
+          "type": "string",
+          "const": "untested_model"
+        }
+      ]
+    },
+    "HostRole": {
+      "description": "What a host on the download allowlist may be used for.",
+      "oneOf": [
+        {
+          "description": "An artifact pin's URL may name it.",
+          "type": "string",
+          "const": "download"
+        },
+        {
+          "description": "Only reachable through a redirect from a download host.",
+          "type": "string",
+          "const": "redirect"
+        },
+        {
+          "description": "Container images, by digest.",
+          "type": "string",
+          "const": "registry"
+        }
+      ]
+    },
+    "IndexName": {
+      "description": "One of the fourteen compiled index files of a bundle (spec F03, §3.5).",
+      "oneOf": [
+        {
+          "description": "Every article's frontmatter and its sections.",
+          "type": "string",
+          "const": "articles"
+        },
+        {
+          "description": "Every validated recipe with its computed safety facts.",
+          "type": "string",
+          "const": "recipes"
+        },
+        {
+          "description": "Model families and model entries.",
+          "type": "string",
+          "const": "models"
+        },
+        {
+          "description": "Every artifact pin.",
+          "type": "string",
+          "const": "artifacts"
+        },
+        {
+          "description": "The class rules and the class articles.",
+          "type": "string",
+          "const": "classes"
+        },
+        {
+          "description": "Intents, residency, licences, thresholds and the download hosts.",
+          "type": "string",
+          "const": "policy"
+        },
+        {
+          "description": "Service definitions per engine.",
+          "type": "string",
+          "const": "services"
+        },
+        {
+          "description": "Protocol adapters per engine.",
+          "type": "string",
+          "const": "adapters"
+        },
+        {
+          "description": "Benchmark profiles.",
+          "type": "string",
+          "const": "bench"
+        },
+        {
+          "description": "Where other tools keep models.",
+          "type": "string",
+          "const": "scan"
+        },
+        {
+          "description": "Cloud provider capabilities.",
+          "type": "string",
+          "const": "providers"
+        },
+        {
+          "description": "The setup brain catalogue.",
+          "type": "string",
+          "const": "brains"
+        },
+        {
+          "description": "Agent prompts, questions and reasons.",
+          "type": "string",
+          "const": "prompts"
+        },
+        {
+          "description": "Aggregates over the measured results.",
+          "type": "string",
+          "const": "results"
+        }
+      ]
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "KbTimestamp": {
+      "description": "UTC, RFC 3339, whole seconds, `Z` suffix, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "KeyIdHex": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{16}$"
+    },
+    "OsFamily": {
+      "description": "An operating system family.",
+      "oneOf": [
+        {
+          "description": "Windows.",
+          "type": "string",
+          "const": "windows"
+        },
+        {
+          "description": "Linux.",
+          "type": "string",
+          "const": "linux"
+        },
+        {
+          "description": "macOS.",
+          "type": "string",
+          "const": "macos"
+        }
+      ]
+    },
+    "PinKind": {
+      "description": "What a downloadable thing is.",
+      "oneOf": [
+        {
+          "description": "An engine archive.",
+          "type": "string",
+          "const": "engine-archive"
+        },
+        {
+          "description": "A runtime archive.",
+          "type": "string",
+          "const": "runtime-archive"
+        },
+        {
+          "description": "A driver installer.",
+          "type": "string",
+          "const": "driver-installer"
+        },
+        {
+          "description": "A model file.",
+          "type": "string",
+          "const": "model-file"
+        },
+        {
+          "description": "A hash-locked list of Python wheels.",
+          "type": "string",
+          "const": "python-lock"
+        },
+        {
+          "description": "A container image, pinned by digest.",
+          "type": "string",
+          "const": "container-image"
+        },
+        {
+          "description": "A tool an engine needs.",
+          "type": "string",
+          "const": "tool"
+        },
+        {
+          "description": "An input for a benchmark profile.",
+          "type": "string",
+          "const": "bench-input"
+        },
+        {
+          "description": "A package repository's signing key.",
+          "type": "string",
+          "const": "repo-key"
+        }
+      ]
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "SignaturePolicy": {
+      "description": "Which signatures a channel's releases need (spec F03, D-F03-5).",
+      "oneOf": [
+        {
+          "description": "One development signature, or both a maintainer and the CI key. `edge` only.",
+          "type": "string",
+          "const": "dev-or-maintainer-and-ci"
+        },
+        {
+          "description": "Both a maintainer and the CI key.",
+          "type": "string",
+          "const": "maintainer-and-ci"
+        }
+      ]
+    },
+    "SignerRole": {
+      "description": "Who a signing key belongs to. The role comes from Fire's key configuration, never from a\nsignature (spec F03, D-F03-3).",
+      "oneOf": [
+        {
+          "description": "A development key. Accepted on `edge` only, explicitly, never as a fallback.",
+          "type": "string",
+          "const": "dev"
+        },
+        {
+          "description": "A maintainer's key.",
+          "type": "string",
+          "const": "maintainer"
+        },
+        {
+          "description": "The knowledge base's CI key.",
+          "type": "string",
+          "const": "ci"
+        }
+      ]
+    },
+    "Slot": {
+      "description": "A modality slot a model or an engine serves.",
+      "oneOf": [
+        {
+          "description": "Text generation.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "stt"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "tts"
+        },
+        {
+          "description": "Images.",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "video"
+        },
+        {
+          "description": "Realtime audio.",
+          "type": "string",
+          "const": "realtime"
+        }
+      ]
+    },
+    "SupplyChain": {
+      "description": "How well an artifact's origin is pinned. Fire refuses anything weaker than these.",
+      "oneOf": [
+        {
+          "description": "A signed release feed.",
+          "type": "string",
+          "const": "signed-feed"
+        },
+        {
+          "description": "An archive with a published hash.",
+          "type": "string",
+          "const": "hashed-archive"
+        },
+        {
+          "description": "Wheels locked by hash.",
+          "type": "string",
+          "const": "locked-wheels"
+        },
+        {
+          "description": "A container image by digest.",
+          "type": "string",
+          "const": "image-digest"
+        }
+      ]
+    },
+    "Tier": {
+      "description": "How large a machine is, inside its family.",
+      "oneOf": [
+        {
+          "description": "Smallest.",
+          "type": "string",
+          "const": "xs"
+        },
+        {
+          "description": "Small.",
+          "type": "string",
+          "const": "s"
+        },
+        {
+          "description": "Medium.",
+          "type": "string",
+          "const": "m"
+        },
+        {
+          "description": "Large.",
+          "type": "string",
+          "const": "l"
+        },
+        {
+          "description": "Larger.",
+          "type": "string",
+          "const": "xl"
+        },
+        {
+          "description": "Largest.",
+          "type": "string",
+          "const": "xxl"
+        }
+      ]
+    },
+    "TrustLevel": {
+      "description": "How a release's signatures were trusted (spec F03, D-F03-13).",
+      "oneOf": [
+        {
+          "description": "Against the keys compiled into this build of Fire. The only level a real release reaches.",
+          "type": "string",
+          "const": "built_in"
+        },
+        {
+          "description": "Against keys a developer pointed Fire at for one local directory.",
+          "type": "string",
+          "const": "development"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,513 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CandidateLine",
+  "description": "One line of `candidates/hub/<xx>.jsonl`: one hub repository at one commit.",
+  "type": "object",
+  "properties": {
+    "arch": {
+      "description": "Layer facts from the base model's published configuration. Reserved by the schema: the\nfirst generator writes none.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CandidateArch"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "architecture": {
+      "description": "The architecture name the file's own metadata declares, as the hub reports it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "base": {
+      "description": "The repository this one says it was made from, when it names exactly one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "builds": {
+      "description": "The builds, best label first, one per label.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CandidateBuild"
+      }
+    },
+    "context": {
+      "description": "The native context, in tokens, the file's metadata declares.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "gated": {
+      "description": "Whether, and how, the hub gates the repository.",
+      "$ref": "#/$defs/CandidateGated"
+    },
+    "licence": {
+      "description": "The licence its uploader tagged, and what the knowledge base's table makes of it.",
+      "$ref": "#/$defs/CandidateLicence"
+    },
+    "like": {
+      "description": "The curated model entry whose repository is `base`, or is `repo` itself. Exact or\nabsent: its layers, parameter split and family then apply.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "params": {
+      "description": "The parameter count the hub reports from the file's metadata.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "popularity": {
+      "description": "A coarse order for a list, 0 to 9: how often it was downloaded, on a logarithmic scale,\non the day the listing was read. Never a score of quality.",
+      "type": "integer",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0
+    },
+    "repo": {
+      "description": "The hub repository, `owner/name`, in the hub's own spelling.",
+      "type": "string"
+    },
+    "revision": {
+      "description": "The full commit id the repository's files were read at.",
+      "type": "string"
+    },
+    "slot": {
+      "description": "The slot the model serves.",
+      "$ref": "#/$defs/Slot"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "repo",
+    "revision",
+    "slot",
+    "licence",
+    "gated",
+    "popularity",
+    "builds"
+  ],
+  "$defs": {
+    "CandidateArch": {
+      "description": "Layer facts of a candidate without `like`, from its base model's published configuration.",
+      "type": "object",
+      "properties": {
+        "head_dim": {
+          "description": "The width of a head.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "kv_heads": {
+          "description": "The heads of its cache.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "layers": {
+          "description": "How many layers it has.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vocab": {
+          "description": "The size of its vocabulary.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "layers"
+      ]
+    },
+    "CandidateBuild": {
+      "description": "One build of a candidate: a single file that holds tensors and no code.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "The file's size, as the hub publishes it.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "file": {
+          "description": "The file's path in the repository.",
+          "type": "string"
+        },
+        "folder": {
+          "description": "The build is a folder: every file of it, in the paths' byte order, each with its size\nand SHA-256, the build's own `file` among them exactly once with the same size and\ndigest (spec F01, D-F01-61; the knowledge base's K17, D-K17-2). Empty: one file — which\nthe tier says by leaving `folder` out: a stated `folder: []` is no line of the schema, and\ndoes not read.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CandidateFolderFile"
+          }
+        },
+        "format": {
+          "description": "The file's format.",
+          "$ref": "#/$defs/KbModelFormat"
+        },
+        "quant": {
+          "description": "The quantisation label the file's name states: its uploader's claim.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "The file's SHA-256, as the hub's large-file record publishes it.",
+          "$ref": "#/$defs/Sha256Hex"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "quant",
+        "file",
+        "bytes",
+        "sha256"
+      ]
+    },
+    "CandidateFolderFile": {
+      "description": "One file of a folder build, as the tier states it.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "Its size.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "path": {
+          "description": "Where it lies in the folder, relative to it: the form `folder_path` states.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "Its SHA-256.",
+          "$ref": "#/$defs/Sha256Hex"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "bytes",
+        "sha256"
+      ]
+    },
+    "CandidateGated": {
+      "enum": [
+        false,
+        "auto",
+        "manual"
+      ]
+    },
+    "CandidateLicence": {
+      "description": "The licence of a candidate: the tag on the repository, as its uploader set it, and the terms\nthe knowledge base's table gives — the stricter of the tag's and the model's own, where the\nmodel's own is known.",
+      "type": "object",
+      "properties": {
+        "by": {
+          "description": "Present when the terms are not the tag's own but the stricter licence of the model the\ncandidate points to, and says what pointed there.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LicenceBy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "class": {
+          "description": "Its class in the licences policy.",
+          "$ref": "#/$defs/LicenceClass"
+        },
+        "commercial": {
+          "description": "Whether commercial use is allowed.",
+          "$ref": "#/$defs/Commercial"
+        },
+        "model_licence": {
+          "description": "The licence of the model the candidate points to, where that is known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "With the tag `other`: the licence the repository's card names.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "restricted": {
+          "description": "What it restricts, by the name of its class; `none` only for a permissive one.",
+          "$ref": "#/$defs/Restriction"
+        },
+        "says": {
+          "description": "What the licence restricts, in the knowledge base's own words. Absent on a permissive\none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spdx": {
+          "description": "The licence the terms are those of, as an SPDX expression.",
+          "type": "string"
+        },
+        "tag": {
+          "description": "The hub's licence tag on the repository. On a conversion it is the converter's.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tag",
+        "spdx",
+        "class",
+        "commercial",
+        "restricted"
+      ]
+    },
+    "Commercial": {
+      "description": "Whether a licence allows commercial use.",
+      "oneOf": [
+        {
+          "description": "Allowed.",
+          "type": "string",
+          "const": "yes"
+        },
+        {
+          "description": "Not allowed.",
+          "type": "string",
+          "const": "no"
+        },
+        {
+          "description": "Allowed within limits the licence states.",
+          "type": "string",
+          "const": "limited"
+        }
+      ]
+    },
+    "KbModelFormat": {
+      "description": "A weight-file format the knowledge base can pin.\n\nNot the probe's [`crate::ModelFormat`]: that one lists what a file found on disk can turn out\nto be, including the formats Fire refuses to open, and this one lists what a model entry may\noffer.",
+      "oneOf": [
+        {
+          "description": "A single file with a typed metadata block in its header.",
+          "type": "string",
+          "const": "gguf"
+        },
+        {
+          "description": "The older single-file tensor format.",
+          "type": "string",
+          "const": "ggml"
+        },
+        {
+          "description": "A tensor file with a JSON header.",
+          "type": "string",
+          "const": "safetensors"
+        },
+        {
+          "description": "A folder of arrays for the array framework of one vendor's unified-memory machines.",
+          "type": "string",
+          "const": "mlx"
+        },
+        {
+          "description": "An exchange-format graph.",
+          "type": "string",
+          "const": "onnx"
+        },
+        {
+          "description": "An intermediate representation of a pair of files.",
+          "type": "string",
+          "const": "openvino-ir"
+        },
+        {
+          "description": "A converted model for a translation-and-transcription runtime.",
+          "type": "string",
+          "const": "ctranslate2"
+        }
+      ]
+    },
+    "LicenceBy": {
+      "description": "What told that a candidate's terms are its model's own and not its tag's.",
+      "oneOf": [
+        {
+          "description": "The repository it says it was made from.",
+          "type": "string",
+          "const": "base"
+        },
+        {
+          "description": "The architecture its file declares.",
+          "type": "string",
+          "const": "architecture"
+        }
+      ]
+    },
+    "LicenceClass": {
+      "description": "The licence class of a family, as the licences policy names its classes.",
+      "oneOf": [
+        {
+          "description": "Commercial use without conditions that affect a local install.",
+          "type": "string",
+          "const": "permissive"
+        },
+        {
+          "description": "Commercial use below a stated threshold.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "The family's members differ, so each member's own licence decides.",
+          "type": "string",
+          "const": "mixed"
+        },
+        {
+          "description": "Any use, and duties for whoever passes the model on or changes it. Never shown as\npermissive.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use except for what the publisher's use policy names, which passes on with the model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use except by a named kind of business, which needs a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only, which is narrower than non-commercial.",
+          "type": "string",
+          "const": "research-only"
+        }
+      ]
+    },
+    "Restriction": {
+      "description": "What a licence restricts.",
+      "oneOf": [
+        {
+          "description": "Nothing that affects a local install.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Commercial use below a revenue or user threshold only.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "Nothing for whoever installs and runs it; duties for whoever passes it on or changes it.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use for what the publisher's use policy names is excluded, and the policy passes on with\nthe model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use by a named kind of business is excluded without a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only.",
+          "type": "string",
+          "const": "research-only"
+        },
+        {
+          "description": "A restriction this Fire has no word for. Fire's own word, which no knowledge base writes:\na model's entry that states its restriction in a word of a newer knowledge base is read\nwith this in its place, so that the model is kept out by name and for that reason (spec\nF03, D-F03-53). No class of a licences policy is ever the class of it.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Slot": {
+      "description": "A modality slot a model or an engine serves.",
+      "oneOf": [
+        {
+          "description": "Text generation.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "stt"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "tts"
+        },
+        {
+          "description": "Images.",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "video"
+        },
+        {
+          "description": "Realtime audio.",
+          "type": "string",
+          "const": "realtime"
+        }
+      ]
+    }
+  }
+}

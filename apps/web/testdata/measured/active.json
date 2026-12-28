@@ -1,0 +1,1 @@
+{"schema_version":1,"machine_id":"mch_01M7E9TD5JPNW8CZ09XWNJ7YG5","run_id":"run_01M7E9TD5BYMNZW7YJ2548XKSG","kb_release":7,"at":"2026-11-15T00:30:52.594Z","slots":[{"slot":"text","engine":"engine.standin","model":"model.standin","artifact":"artifact.standin-model","service_id":"svc_01M7E9TD5BMK1FG2S54HN3ZWRB","context":4096,"sequences":1,"resident":true}]}

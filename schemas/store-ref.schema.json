@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StoreRef",
+  "description": "`store/refs/<sha256>.json`: which artifacts a stored file is.\n\nIt is written after the file has its stored name, and only then: a file with no reference\nis verified again before it is given one. Two pins with the same content are one file with\ntwo artifacts here, and the file goes when the last of them does.",
+  "type": "object",
+  "properties": {
+    "artifacts": {
+      "description": "The artifacts that are this file, by the id of their pin, in the order they were\nstored. At least one: a reference that would list none is removed with its file.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/KbRef"
+      }
+    },
+    "bytes": {
+      "description": "Its size, in bytes: the pin's.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "linked": {
+      "description": "Whether the stored file is another name of a found file rather than a copy of it\n(spec F05, D-F05-45): the file is then another program's too, and the store changes\nnone of its attributes. `false` is not written.",
+      "type": "boolean"
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "sha256": {
+      "description": "The stored file's SHA-256, which is also its name.",
+      "$ref": "#/$defs/Sha256Hex"
+    },
+    "source": {
+      "description": "Where the bytes came from when the file was stored.",
+      "$ref": "#/$defs/ArtifactSource"
+    }
+  },
+  "required": [
+    "sha256",
+    "bytes",
+    "artifacts",
+    "source"
+  ],
+  "$defs": {
+    "ArtifactSource": {
+      "description": "Where the bytes of an artifact came from.",
+      "oneOf": [
+        {
+          "description": "From a host the release's policy allows.",
+          "type": "string",
+          "const": "network"
+        },
+        {
+          "description": "From a folder a developer named, for a release trusted as `development`. The size and\nthe digest were checked against the pin all the same; a run made this way says so.",
+          "type": "string",
+          "const": "development"
+        },
+        {
+          "description": "From a file found on this machine, in another program's store or a model hub's cache,\nwhose bytes are the pin's. Nothing was downloaded, and the found file was neither moved\nnor changed.",
+          "type": "string",
+          "const": "found"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KeyList",
+  "description": "The document `fire keys list --json` prints and `GET /fire/v1/keys` answers: every key ever\nmade, in the order they were made.",
+  "type": "object",
+  "properties": {
+    "keys": {
+      "description": "The keys.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/KeyShown"
+      }
+    }
+  },
+  "required": [
+    "keys"
+  ],
+  "$defs": {
+    "Act": {
+      "description": "An act a person may ask of something a document describes — an engine instance, a model, a\nkey — as the server offers it now (spec F01, D-F01-52; spec F12, `AR-F12-F14-12`; spec F14,\nD-F14-8). A document lists the acts it would accept, in this order; one it does not list is\nnot drawn. The list is closed, and only ever added to.",
+      "oneOf": [
+        {
+          "description": "Start an engine instance that is not running.",
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "description": "Stop a running engine instance; it stays stopped until it is started or the server\nstarts again.",
+          "type": "string",
+          "const": "stop"
+        },
+        {
+          "description": "Stop a running engine instance and start it again.",
+          "type": "string",
+          "const": "restart"
+        },
+        {
+          "description": "Load a model that is set up and not loaded.",
+          "type": "string",
+          "const": "load"
+        },
+        {
+          "description": "Unload a loaded model.",
+          "type": "string",
+          "const": "unload"
+        },
+        {
+          "description": "Remove what the store keeps of a model.",
+          "type": "string",
+          "const": "remove"
+        },
+        {
+          "description": "Revoke a key of the model endpoint.",
+          "type": "string",
+          "const": "revoke"
+        }
+      ]
+    },
+    "KeyId": {
+      "type": "string",
+      "pattern": "^key_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "KeyShown": {
+      "description": "One key as `fire keys list` and `GET /fire/v1/keys` show it: never its text, and not its\ndigest either, which is of use to nobody who reads a list (spec F15, D-F15-22; spec F12,\nD-F12-63).",
+      "type": "object",
+      "properties": {
+        "created": {
+          "description": "When it was made.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "key_id": {
+          "description": "The key's id.",
+          "$ref": "#/$defs/KeyId"
+        },
+        "name": {
+          "description": "The name the user gave it.",
+          "type": "string"
+        },
+        "offers": {
+          "description": "The acts the server would accept for it now (D-F01-52): `revoke` for a live key. Empty:\nnone, or the list was not made by a server that offers acts.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Act"
+          }
+        },
+        "revoked": {
+          "description": "When it was revoked. Absent: the key is live.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "key_id",
+        "name",
+        "created"
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

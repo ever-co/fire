@@ -1,0 +1,39 @@
+[package]
+name = "fire-eval"
+description = "The evaluation harness: the real run state machine over recorded machines, scripted users and scripted brains, with a simulated executor, scores and a gate (spec F09)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# No probe and no HTTP client: the harness reads recorded profiles as files and a compiled release
+# from a folder, so it runs the same everywhere and its gate never opens a socket (spec F09,
+# D-F09-26). The one socket is the evaluation of a real brain's: to the loopback port of the
+# sidecar it started, through fire-net's loopback client without its HTTPS feature (D-F09-135).
+[dependencies]
+fire-agent = { workspace = true }
+fire-brain = { workspace = true }
+fire-net = { path = "../fire-net", default-features = false }
+# To sync the release fixture through the real trust boundary. Named by path so that its network
+# feature stays off: the fixture is a folder, and the harness never opens a socket.
+fire-kb = { path = "../fire-kb", default-features = false }
+fire-state = { workspace = true }
+fire-types = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# A derived profile's identity: the digest of its own document.
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+# The small tier of candidates laid beside the published release (spec F09, D-F09-168).
+fire-kb = { path = "../fire-kb", default-features = false, features = ["test-support"] }
+# The recipe engine's own select, to hold a plan's variant against it (spec F09, D-F09-45).
+fire-recipe = { workspace = true }
+tempfile = { workspace = true }

@@ -1,0 +1,561 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HelperRequest",
+  "description": "One request: one action, written by Fire to `runs/<run_id>/helper/<journal_seq>.json`.",
+  "type": "object",
+  "properties": {
+    "action_sha256": {
+      "description": "The SHA-256 of the canonical JSON of Fire's own resolution of this one action. The\nhelper resolves it again and compares.",
+      "$ref": "#/$defs/Sha256Hex"
+    },
+    "artifacts": {
+      "description": "For each pin the action uses, by its id: the stored file's path, relative to the state\nroot, with forward slashes. Empty: the action uses none.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "before": {
+      "description": "What Fire read before asking and wrote into the undo record. Absent: the action's kind\nrecords no before-state.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BeforeState"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "bindings": {
+      "description": "The values of the recipe's parameters, by name. Empty: the step reads none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Binding"
+      }
+    },
+    "journal_seq": {
+      "description": "The number of the action's `step` line: with `run_id`, the key of everything the helper\nwrites about this effect.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "n": {
+      "description": "The action's position in the run's approved list, from 1.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "op": {
+      "description": "What is asked.",
+      "$ref": "#/$defs/HelperOp"
+    },
+    "program": {
+      "description": "For the built-in `os/firewall` (spec F10, D-F10-68): the engine's program, relative to\nthe state root, with forward slashes. Absent for every other action.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "protocol": {
+      "description": "[`HELPER_PROTOCOL`].",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "release": {
+      "description": "The number of the release under `kb/releases/` the action was resolved from.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "run_id": {
+      "description": "The run.",
+      "$ref": "#/$defs/RunId"
+    },
+    "state_root": {
+      "description": "The absolute path of the state root the run belongs to.",
+      "type": "string"
+    },
+    "step": {
+      "description": "The step, as the journal names it: recipe, variant, phase, position, id, kind.",
+      "$ref": "#/$defs/StepRef"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "op",
+    "state_root",
+    "run_id",
+    "journal_seq",
+    "n",
+    "release",
+    "step",
+    "action_sha256"
+  ],
+  "$defs": {
+    "BeforeState": {
+      "description": "What was there before an effect.",
+      "type": "object",
+      "properties": {
+        "backup_path": {
+          "description": "Where the previous content was copied; relative to the state root.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "existed": {
+          "description": "Whether the file or setting existed.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sha256": {
+          "description": "SHA-256 of the previous file content.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "The previous value of a setting."
+        },
+        "version": {
+          "description": "The previous version of a driver or package.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "Binding": {
+      "description": "One parameter, its value, the recipe's `from`, and where the value really came from.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "Where the recipe says the value comes from.",
+          "$ref": "#/$defs/ParamSource"
+        },
+        "name": {
+          "description": "The parameter's name in its recipe.",
+          "type": "string"
+        },
+        "origin": {
+          "description": "Where it did come from.",
+          "$ref": "#/$defs/Origin"
+        },
+        "value": {
+          "description": "Its value.",
+          "$ref": "#/$defs/ParamValue"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "from",
+        "origin"
+      ]
+    },
+    "HelperOp": {
+      "description": "What a request asks of the helper.",
+      "oneOf": [
+        {
+          "description": "Carry out one elevated action.",
+          "type": "string",
+          "const": "apply"
+        },
+        {
+          "description": "Undo what the ledger says the helper did for this key.",
+          "type": "string",
+          "const": "inverse"
+        },
+        {
+          "description": "Restart the machine, for a `reboot` step (spec F04, D-F04-84).",
+          "type": "string",
+          "const": "restart"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "Origin": {
+      "description": "Where a parameter's value came from: one of the words, or `fact:<path>`.",
+      "type": "string",
+      "pattern": "^(default|store|supervisor|brain|user|builtin|fact:.+)$"
+    },
+    "ParamSource": {
+      "description": "Where a parameter's value comes from.",
+      "oneOf": [
+        {
+          "description": "The plan.",
+          "type": "string",
+          "const": "plan"
+        },
+        {
+          "description": "The machine profile, or what is installed.",
+          "type": "string",
+          "const": "profile"
+        },
+        {
+          "description": "The brain's answer of that name, else the default.",
+          "type": "string",
+          "const": "brain"
+        },
+        {
+          "description": "The user's constraint or answer of that name, else the default.",
+          "type": "string",
+          "const": "user"
+        }
+      ]
+    },
+    "ParamValue": {
+      "description": "One resolved parameter. There is no \"no value\" member: a parameter Fire could not give a\nvalue is an [`Unresolved`], and the action list is then not built.",
+      "oneOf": [
+        {
+          "description": "One of the values of an `enum` parameter.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "enum"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "A whole number inside the parameter's range.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "int"
+            },
+            "value": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "Yes or no.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "bool"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "A path relative to the state root, with forward slashes, with every reference filled\nin.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "fire_path"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "The id of a pin of the release.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "artifact"
+            },
+            "value": {
+              "$ref": "#/$defs/KbRef"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "The stored file of a model, named by its pin's id. The path on this machine is F05's\nto give, and only once the file is verified; it is never written into a plan.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "model_file"
+            },
+            "value": {
+              "$ref": "#/$defs/KbRef"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "The folder of a model's build, named by the id of the build's main pin (spec F04,\nD-F04-175). The store lays the folder out from the build's stored files and says where\nit is, and only once every file of it is verified; no path is ever written into a plan.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "model_folder"
+            },
+            "value": {
+              "$ref": "#/$defs/KbRef"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "A model's id as the plan names it (`model.<slug>`): the name an engine serves the\nmodel under, so that no answer carries a path.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "model_id"
+            },
+            "value": {
+              "$ref": "#/$defs/KbRef"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "The port F10 chooses when the service starts. It has no number before that, and none is\never written into a plan, a preview or a digest.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "port"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "The service **instance** registered for the slot.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "service"
+            },
+            "value": {
+              "$ref": "#/$defs/ServiceId"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        }
+      ]
+    },
+    "RunId": {
+      "type": "string",
+      "pattern": "^run_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "ServiceId": {
+      "type": "string",
+      "pattern": "^svc_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "StepKind": {
+      "description": "The closed vocabulary of what a recipe step may be. What each kind does is spec F04.",
+      "oneOf": [
+        {
+          "description": "Download one pinned artifact into the store and verify it.",
+          "type": "string",
+          "const": "fetch"
+        },
+        {
+          "description": "Unpack an artifact into a folder under Fire's root.",
+          "type": "string",
+          "const": "unpack"
+        },
+        {
+          "description": "Reference a model file found on the machine, without moving it.",
+          "type": "string",
+          "const": "link"
+        },
+        {
+          "description": "Create a Python environment from a hash-locked list.",
+          "type": "string",
+          "const": "py_env"
+        },
+        {
+          "description": "Run a pinned container image where a runtime already exists.",
+          "type": "string",
+          "const": "container"
+        },
+        {
+          "description": "Run an installed binary with an argument list. Never a shell.",
+          "type": "string",
+          "const": "run"
+        },
+        {
+          "description": "Write a file from a knowledge-base template.",
+          "type": "string",
+          "const": "write_file"
+        },
+        {
+          "description": "Change one typed operating-system setting.",
+          "type": "string",
+          "const": "os_setting"
+        },
+        {
+          "description": "Install pinned packages with the system's package manager.",
+          "type": "string",
+          "const": "pkg"
+        },
+        {
+          "description": "Run a pinned vendor installer.",
+          "type": "string",
+          "const": "installer"
+        },
+        {
+          "description": "Register, start, stop, restart or unregister a service.",
+          "type": "string",
+          "const": "service"
+        },
+        {
+          "description": "Read one fact about the machine and check it.",
+          "type": "string",
+          "const": "probe"
+        },
+        {
+          "description": "Ask a supervised local service over HTTP and check the answer.",
+          "type": "string",
+          "const": "http_check"
+        },
+        {
+          "description": "Run a benchmark profile.",
+          "type": "string",
+          "const": "benchmark"
+        },
+        {
+          "description": "Ask the user a prepared question.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Wait until a condition holds.",
+          "type": "string",
+          "const": "wait"
+        },
+        {
+          "description": "Reboot the machine.",
+          "type": "string",
+          "const": "reboot"
+        }
+      ]
+    },
+    "StepPhase": {
+      "description": "The list of a recipe variant a step is in.",
+      "oneOf": [
+        {
+          "description": "The variant's `steps`: what the recipe does.",
+          "type": "string",
+          "const": "steps"
+        },
+        {
+          "description": "The variant's `verify`: what proves it worked, run at the end of the same plan step.",
+          "type": "string",
+          "const": "verify"
+        },
+        {
+          "description": "The variant's explicit `rollback` steps.",
+          "type": "string",
+          "const": "rollback"
+        }
+      ]
+    },
+    "StepRef": {
+      "description": "Which step of which recipe, or which built-in action of Fire.\n\nA line written before M3 holds `recipe`, `variant`, `n` and `kind` and nothing else, and\nstill reads: what it does not state is absent here, never a guess (spec F01, D-F01-24).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The step's id in its recipe: what `on_failure` and the knowledge base's run log are keyed\nby. Absent on a line written before M3, and for a built-in action, which is no step of a\nrecipe. Absent means \"not recorded\"; it is never an empty string.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "What kind of step it is. A built-in action states the kind it is carried out as.",
+          "$ref": "#/$defs/StepKind"
+        },
+        "n": {
+          "description": "Position of the step in its list, from 1. The list is the one `phase` names. On a line\nthat states no phase it is the position its writer counted, which before M3 was the\nposition in the recipe.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "phase": {
+          "description": "Which list of the variant the step is in. Absent on a line written before M3 and for a\nbuilt-in action. Absent means \"not recorded\": a reader must not take it for `steps`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StepPhase"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recipe": {
+          "description": "The recipe, as the knowledge base names it (`<subject>/<verb>`), or one of Fire's own\nbuilt-in actions, named `<area>/<action>` (see [`crate::BuiltinAction`]). The two cannot be\nconfused: a recipe id begins with an article id, and an article id has a dot in it.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "variant": {
+          "description": "The recipe variant the step belongs to. Absent for a built-in action, which has no\nvariant. Never an empty string.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "recipe",
+        "n",
+        "kind"
+      ]
+    }
+  }
+}

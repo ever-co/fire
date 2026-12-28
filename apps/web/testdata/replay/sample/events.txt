@@ -1,0 +1,6 @@
+event: hello
+data: {"api_version":"v1","heartbeat_s":15,"lifetime_s":900}
+
+event: operation
+data: {"op_id":"op_01M7GRTF7HQN2S8PFBCACN05YB","kind":"kb_sync","state":"succeeded","started":"2026-11-16T10:00:00Z"}
+

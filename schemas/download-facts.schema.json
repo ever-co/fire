@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DownloadFacts",
+  "description": "What one pin means for a download: the answer of the one function that reads a pin for\nconsent, `fire_recipe::download_facts`. The preview and the review's download rows are both\nbuilt from it.",
+  "type": "object",
+  "properties": {
+    "artifact": {
+      "description": "The artifact, by its pin's id.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "bytes": {
+      "description": "The pin's size, in bytes.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "flags": {
+      "description": "The consent flags this download raises. Empty: it raises none — which, beside a note,\nmeans \"none that could be judged\".",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ConsentFlag"
+      }
+    },
+    "found": {
+      "description": "The file found on this machine that the plan adopts in place of the download (spec F05,\nD-F05-45, D-F05-46). Absent: the pin is downloaded.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FoundSource"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "gated": {
+      "description": "Whether the host gives the file only to a signed-in account that was granted access.\nAbsent: the pin does not state it; `notes` holds `GATED_NOT_STATED`.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "notes": {
+      "description": "What is not known about this download, each with its code.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DownloadNote"
+      }
+    },
+    "requires_acceptance": {
+      "description": "Whether a licence has to be accepted first. Absent: the pin does not state it. It is\nunknown, is never written as `false`, and `notes` holds `ACCEPTANCE_NOT_STATED`.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "restricted": {
+      "description": "Whether the licence restricts what the result may be used for. Absent: the pin does not\nstate it; it is never read as `none`, and `notes` holds `RESTRICTION_NOT_STATED`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Restriction"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "artifact",
+    "bytes"
+  ],
+  "$defs": {
+    "ConsentFlag": {
+      "description": "Something the user must agree to before a variant may run.",
+      "oneOf": [
+        {
+          "description": "A licence has to be accepted before the download.",
+          "type": "string",
+          "const": "licence"
+        },
+        {
+          "description": "The download is larger than the knowledge base's threshold.",
+          "type": "string",
+          "const": "large_download"
+        },
+        {
+          "description": "Anything is downloaded at all, which may cost on a metered connection.",
+          "type": "string",
+          "const": "metered_network"
+        },
+        {
+          "description": "The licence restricts what the result may be used for.",
+          "type": "string",
+          "const": "restricted_licence"
+        },
+        {
+          "description": "The model has not been run by the project: a build of the knowledge base's candidates,\nwhich a person asked for, by naming it or by picking it on the review. Fire asks for it\nitself, and no policy gives it.",
+          "type": "string",
+          "const": "untested_model"
+        }
+      ]
+    },
+    "DownloadNote": {
+      "description": "Something about a download that is **not known**, said with its code. A fact that is not\nstated raises no consent flag and is never decided either way in silence.",
+      "oneOf": [
+        {
+          "description": "The pin does not say whether a licence has to be accepted.",
+          "type": "string",
+          "const": "ACCEPTANCE_NOT_STATED"
+        },
+        {
+          "description": "The pin does not say whether the host gates the file.",
+          "type": "string",
+          "const": "GATED_NOT_STATED"
+        },
+        {
+          "description": "The pin does not say whether its licence restricts use.",
+          "type": "string",
+          "const": "RESTRICTION_NOT_STATED"
+        },
+        {
+          "description": "The release states no size from which a download counts as large.",
+          "type": "string",
+          "const": "LARGE_DOWNLOAD_SIZE_NOT_STATED"
+        },
+        {
+          "description": "The profile does not say whether the connection is metered.",
+          "type": "string",
+          "const": "METERED_NOT_KNOWN"
+        }
+      ]
+    },
+    "FoundSource": {
+      "description": "A file found on this machine, as a plan adopts it into the store in place of a download\n(spec F05, D-F05-46). Its path is not here: no action holds a path outside the state root.\nThe executor finds the file again by what the store remembers, and reads it whole.",
+      "type": "object",
+      "properties": {
+        "link": {
+          "description": "Whether it may be linked into the store rather than copied (D-F05-45): `user` scope and\na store that names its files by their digest. A link refused by the volume is a copy.",
+          "type": "boolean"
+        },
+        "store": {
+          "description": "The store the scan found it in, by the knowledge base's slug.",
+          "$ref": "#/$defs/KbRef"
+        }
+      },
+      "required": [
+        "store",
+        "link"
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "Restriction": {
+      "description": "What a licence restricts.",
+      "oneOf": [
+        {
+          "description": "Nothing that affects a local install.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Commercial use below a revenue or user threshold only.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "Nothing for whoever installs and runs it; duties for whoever passes it on or changes it.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use for what the publisher's use policy names is excluded, and the policy passes on with\nthe model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use by a named kind of business is excluded without a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only.",
+          "type": "string",
+          "const": "research-only"
+        },
+        {
+          "description": "A restriction this Fire has no word for. Fire's own word, which no knowledge base writes:\na model's entry that states its restriction in a word of a newer knowledge base is read\nwith this in its place, so that the model is kept out by name and for that reason (spec\nF03, D-F03-53). No class of a licences policy is ever the class of it.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    }
+  }
+}

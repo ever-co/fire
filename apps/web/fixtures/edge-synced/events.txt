@@ -1,0 +1,5 @@
+event: hello
+data: {"api_version":"v1","heartbeat_s":15,"lifetime_s":900}
+
+: keep-alive
+

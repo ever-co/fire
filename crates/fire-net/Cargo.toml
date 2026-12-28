@@ -1,0 +1,51 @@
+[package]
+name = "fire-net"
+description = "Ever Fire's one HTTPS client: fetch bytes from a pinned address, under a cap (spec F03)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# `https` is the HTTPS client, the downloads built on it, and their TLS stack. With it off the
+# crate is the loopback client alone, which is the standard library's socket: `fire-engines`
+# takes it that way, so that the crate that starts programs is checked for every target on any
+# machine (spec F10, D-F10-41). Everything that fetches depends on this crate with its default
+# features, and `fire-kb` and `fire-store` name `https` in the feature that needs it.
+[features]
+default = ["https"]
+https = ["dep:ureq"]
+# The loopback server a test scripts, and a transport that opens plain `http` on the loopback
+# address. Off by default; nothing that ships turns it on.
+test-support = []
+
+[dependencies]
+thiserror = { workspace = true }
+# The client. Blocking and small on purpose: Fire fetches a handful of files from known
+# addresses, so an asynchronous runtime would be a large dependency bought for nothing.
+#
+# Its default feature set is the stack this crate is built on, and the reason it was chosen: a
+# Rust TLS implementation, its root certificates compiled in rather than read from the machine,
+# and a cryptography provider whose assembly and C are compiled by the cross-compilers CI
+# already carries. Nothing here opens a vendor development kit (spec F17, D-F17-4).
+ureq = { workspace = true, optional = true }
+
+[dev-dependencies]
+# The integration tests build this crate as a dependency, so the loopback server needs its
+# feature turned on for them and for nothing else.
+fire-net = { path = ".", features = ["test-support"] }
+serde_json = { workspace = true }
+
+# The tests of the HTTPS client and of the downloads need the HTTPS client.
+[[test]]
+name = "network"
+required-features = ["https"]
+
+[[test]]
+name = "download"
+required-features = ["https", "test-support"]

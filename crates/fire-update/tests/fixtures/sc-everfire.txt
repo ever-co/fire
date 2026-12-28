@@ -1,0 +1,4 @@
+sc.exe create EverFire binPath= "\"C:\Program Files\Ever Fire\fire-launch.exe\" --service-control serve --service --scope system" start= auto obj= LocalSystem DisplayName= "Ever Fire"
+sc.exe failure EverFire reset= 86400 actions= restart/60000/restart/60000/restart/60000
+sc.exe failureflag EverFire 1
+sc.exe description EverFire "Sets up, tunes and runs local AI inference on this machine."

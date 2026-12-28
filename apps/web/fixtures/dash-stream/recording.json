@@ -1,0 +1,59 @@
+{
+  "set": "dash-stream",
+  "recorded_at": "2026-11-18T05:58:43.575Z",
+  "fire": {
+    "version": "0.1.0-dev",
+    "commit": "655c84a5a827",
+    "channel": "edge",
+    "profile": "debug",
+    "target": "x86_64-pc-windows-msvc"
+  },
+  "kb": {
+    "release": 66,
+    "channel": "edge",
+    "source_repo": "ever-co/fire-kb",
+    "source_commit": "0123456789abcdef0123456789abcdef01234567",
+    "trust": "development"
+  },
+  "exchanges": [
+    {
+      "name": "status",
+      "file": "status.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:5291",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "kb",
+      "file": "kb.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/kb",
+      "sent": {
+        "host": "127.0.0.1:5291",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "events",
+      "file": "events.txt",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/events",
+      "sent": {
+        "host": "127.0.0.1:5291",
+        "accept": "text/event-stream"
+      },
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8"
+    }
+  ]
+}

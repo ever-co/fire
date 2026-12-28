@@ -1,0 +1,1549 @@
+name: ci
+
+# The gate for the Rust workspace (spec F17): checks, then six cross-builds of `fire` and
+# `fire-helper`, their packages, and the Linux package installed into a folder of the job's.
+#
+# On GitHub Actions, pull requests select ubuntu-latest. With only Linux x64 runners,
+# every target is cross-built from Linux, and no vendor development kit is ever downloaded
+# (D-F17-4). The docs site's image has its own workflow (k8s-build-docs.yml); the site is built
+# here too, on every pull request (the `docs` job).
+#
+# This file is tier 1 of the end-to-end suite (spec F20, §9): what runs on every change.
+on:
+  pull_request:
+    branches: [develop, stage, main]
+  push:
+    branches: [develop, stage, main]
+    paths-ignore:
+      - "docs/**"
+      - "apps/docs/**"
+      - ".deploy/docker/docs/**"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Node, for every job that needs it (scripts/ci/node-and-pnpm.sh): pinned by version AND
+  # SHA-256, like every other tool this workflow downloads (D-F17-5). The digest is the one
+  # nodejs.org publishes for this file in its SHASUMS256.txt. The version is the one the docs
+  # image is built on, so the repository has one Node.
+  NODE_VERSION: "26.12.1"
+  NODE_SHA256: 6170b2d474e1c626f43cff3adc118df9fe3b573258a4fc3d850c8dbc6b079bbd
+  COREPACK_VERSION: "0.36.0"
+
+jobs:
+  rust:
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX_X64_8 || vars.RUNNER_LINUX_X64_4 || 'ubuntu-latest' }}
+    # 45 minutes for a pull request's run; a push's run adds the fuzz release budget below: 13
+    # minutes on the first run, all 16 targets at once, more on a runner with few cores (spec F20,
+    # D-F20-39).
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10
+        with:
+          toolchain: "1.99"
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          # The self-hosted runner restores no cache from one run to the next (every restore of
+          # every job reports `cache-hit=false`), so saving one only costs minutes. It saves again
+          # once the runner keeps caches and the repository says so (`CI_CACHE_PERSISTS`).
+          save-if: ${{ vars.CI_CACHE_PERSISTS == 'true' }}
+      - name: fmt
+        run: cargo fmt --all -- --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: test
+        run: cargo test --workspace --locked
+      - name: schema drift
+        # Already compiled by the step above. A step of its own, so a drift between the Rust
+        # types and schemas/ is visible as exactly that (spec F01, A-F01-3).
+        run: cargo test -p fire-types --locked --test schema_drift
+      - name: the docs as their Markdown reads — links, the API pages, the reason codes, the command page (RC-6)
+        # One item of the release checklist, on every change (spec F20, D-F20-43): a change to a
+        # command, a route or a reason code breaks a docs page without touching `docs/`. The
+        # `fire` it asks for its commands is the one the tests above built. The site itself is
+        # built by the `docs` job.
+        run: cargo xtask release-check --only RC-6 --fire "$PWD/target/debug/fire"
+      - name: deny
+        # A pinned binary, not the action. The action installs a toolchain of its own and then
+        # runs under this repository's `rust-toolchain.toml`, so it asks rustup for a host
+        # toolchain nobody has installed and downloads a standard library to get it. That
+        # download can take twenty minutes and then time out (a request for
+        # `rust-std-1.99.1-x86_64-unknown-linux-musl`); the knowledge base's repository avoids
+        # the same fault this way. A binary verified by its digest and
+        # invoked directly has neither problem, and it matches how every other build tool here is
+        # pinned (D-F17-5).
+        env:
+          DENY_VERSION: "0.20.2"
+          DENY_SHA256: 9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f
+        run: |
+          set -euo pipefail
+          dir="${RUNNER_TEMP:-/tmp}/cargo-deny"
+          rm -rf "$dir"
+          mkdir -p "$dir"
+          name="cargo-deny-${DENY_VERSION}-x86_64-unknown-linux-musl"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --retry 3 \
+            --output "$dir/deny.tar.gz" \
+            "https://github.com/EmbarkStudios/cargo-deny/releases/download/${DENY_VERSION}/${name}.tar.gz"
+          echo "${DENY_SHA256}  $dir/deny.tar.gz" | sha256sum --check --strict -
+          tar -xzf "$dir/deny.tar.gz" -C "$dir"
+          bin="$(find "$dir" -maxdepth 2 -type f -name cargo-deny | head -n 1)"
+          test -n "$bin"
+          chmod +x "$bin"
+          "$bin" --version
+          "$bin" check licenses bans sources advisories
+          # The desktop shell is a Cargo workspace of its own, with its own policy (spec F20,
+          # D-F20-39, D-F20-40): the root's, with its MPL-2.0 crates listed and not decided, and the
+          # framework's known advisories named one by one. Run from its folder, so that its own
+          # Cargo.toml and deny.toml are the ones read.
+          (cd apps/desktop && "$bin" check licenses bans sources advisories)
+      - name: the pages' production packages against the registry's advisories
+        # Every production package compiled into the setup view and the desktop shell's pages,
+        # read from pnpm-lock.yaml by xtask (no Node needed), sent by name and version to the npm
+        # registry's bulk advisory endpoint; any advisory fails the step (spec F20, D-F20-39). The
+        # docs site's build tools are not shipped, and are not asked about.
+        run: |
+          set -euo pipefail
+          body="${RUNNER_TEMP:-/tmp}/page-packages.json"
+          cargo xtask page-packages > "$body"
+          cat "$body"
+          answer="$(curl --proto '=https' --tlsv1.2 --fail --silent --show-error --retry 3 \
+            --header 'content-type: application/json' --data-binary @"$body" \
+            https://registry.npmjs.org/-/npm/v1/security/advisories/bulk)"
+          if [ "$(printf '%s' "$answer" | tr -d '[:space:]')" != "{}" ]; then
+            echo "$answer"
+            echo "an advisory names a package compiled into the pages (above)"
+            exit 1
+          fi
+          echo "no advisory names a package compiled into the pages"
+      - name: fuzz, the release budget (RC-13)
+        # Every target for ten minutes, as many at once as the runner has cores (spec F20,
+        # D-F20-14, D-F20-39). On a push — every release the pipeline publishes — and on a run
+        # started by hand; a pull request keeps the smoke budget inside `cargo test`. A failing
+        # target prints its seed; `cargo xtask fuzz --target <name> --seed <seed> --budget
+        # release` walks the same inputs anywhere and saves the input under
+        # crates/fire-fuzz/regressions/.
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: cargo xtask fuzz --budget release --jobs "$(nproc)"
+
+  # The setup view (spec F13): the type check, the tests and the production build of `apps/web`.
+  #
+  # It needs no Rust and no built `fire`. Its client types are generated from the server's
+  # OpenAPI document, which is checked in, and its tests run against recordings of a real server
+  # and against sockets on the loopback address. That is also why it runs on every change rather
+  # than only on changes under `apps/web`: a change to the server's contract has to fail here,
+  # and a job that skipped itself on a Rust-only change would be the one that let it through.
+  web:
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX_X64_8 || vars.RUNNER_LINUX_X64_4 || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    env:
+      # Our own package cache where the build has one, the public registry where it has not.
+      npm_config_registry: ${{ vars.VERDACCIO_REGISTRY || 'https://registry.npmjs.org/' }}
+      COREPACK_NPM_REGISTRY: ${{ vars.VERDACCIO_REGISTRY || 'https://registry.npmjs.org/' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Node, pinned by version and SHA-256, and pnpm at the version the root package.json names
+        run: scripts/ci/node-and-pnpm.sh
+      - name: install
+        run: pnpm install --frozen-lockfile --filter ever-fire-web...
+      - name: typecheck
+        run: pnpm --filter ever-fire-web typecheck
+      - name: test
+        run: pnpm --filter ever-fire-web test
+      - name: build
+        run: pnpm --filter ever-fire-web build
+
+  # The desktop app (spec F16; spec F20, D-F20-42). `apps/desktop` is a Cargo workspace of its own
+  # with its own lock, so nothing above compiles it: this job does. What needs nothing of the system runs first, so that a red `shell-core` is not hidden
+  # behind a library the runner lacks.
+  #
+  # It is not the four-target build of F16 D-F16-20: the program is compiled, linted, tested and
+  # linked here on the runner's own distribution, which is newer than the glibc floor's. The build
+  # at the floor, Linux ARM64 and Windows — the programs a release carries — is the `targets`
+  # job's, which also makes the bundles (F17 D-F17-82).
+  desktop:
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX_X64_8 || vars.RUNNER_LINUX_X64_4 || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    env:
+      npm_config_registry: ${{ vars.VERDACCIO_REGISTRY || 'https://registry.npmjs.org/' }}
+      COREPACK_NPM_REGISTRY: ${{ vars.VERDACCIO_REGISTRY || 'https://registry.npmjs.org/' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10
+        with:
+          toolchain: "1.99"
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: apps/desktop
+          key: desktop
+          # The self-hosted runner restores no cache from one run to the next (every restore of
+          # every job reports `cache-hit=false`), so saving one only costs minutes. It saves again
+          # once the runner keeps caches and the repository says so (`CI_CACHE_PERSISTS`).
+          save-if: ${{ vars.CI_CACHE_PERSISTS == 'true' }}
+
+      - name: shell-core — format, lints, tests (everything the shell decides; no window, no system library)
+        working-directory: apps/desktop
+        run: |
+          set -euo pipefail
+          cargo fmt --all -- --check
+          cargo clippy -p shell-core --all-targets --locked -- -D warnings
+          cargo test -p shell-core --locked
+
+      - name: Node, pinned by version and SHA-256, and pnpm at the version the root package.json names
+        run: scripts/ci/node-and-pnpm.sh
+      - name: the shell's own pages — types, tests, build
+        # Built before the program: the program embeds `apps/desktop/ui/dist`.
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile --filter ever-fire-desktop-ui...
+          pnpm --filter ever-fire-desktop-ui typecheck
+          pnpm --filter ever-fire-desktop-ui test
+          pnpm --filter ever-fire-desktop-ui build
+
+      - name: the system's libraries the program links — GTK 3, WebKitGTK 4.1, libsoup 3, the tray's
+        # From the runner's own distribution, like `xz` and `file` in the `targets` job. These are
+        # the system's libraries, linked as every Linux program links them: no vendor kit
+        # (F16 D-F16-20). The WebKitGTK package brings GTK 3, libsoup 3 and JavaScriptCore with it.
+        run: |
+          set -euo pipefail
+          as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
+          as_root apt-get update
+          as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            pkg-config libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libfuse3-dev
+          pkg-config --modversion gtk+-3.0 webkit2gtk-4.1 libsoup-3.0
+
+      - name: Fire Live packaging and USB Creator (no physical devices or signing keys)
+        run: |
+          set -euo pipefail
+          for file in packaging/live/*.sh; do bash -n "$file"; done
+          for file in firelive init-hook controls profile session; do dash -n "packaging/live/$file"; done
+          cc -Wall -Wextra -Werror -O2 packaging/live/firepack.c -o "$RUNNER_TEMP/firepack" \
+            -Wl,-Bstatic -lfuse3 -Wl,-Bdynamic -pthread -ldl
+          (cd packaging/live && python3 -B -m unittest discover -v)
+          pnpm install --frozen-lockfile --filter ever-fire-usb-creator-ui...
+          pnpm --filter ever-fire-usb-creator-ui typecheck
+          pnpm --filter ever-fire-usb-creator-ui test
+          pnpm --filter ever-fire-usb-creator-ui build
+          export CARGO_TARGET_DIR="$PWD/apps/desktop/target"
+          for package in apps/creator apps/creator/gui; do
+            cargo fmt --manifest-path "$package/Cargo.toml" -- --check
+            cargo clippy --locked --manifest-path "$package/Cargo.toml" --all-targets -- -D warnings
+          done
+          cargo test --locked --manifest-path apps/creator/Cargo.toml
+          cargo test --locked --manifest-path apps/creator/gui/Cargo.toml
+
+      - name: the program — lints and tests, compiled and linked against those libraries
+        working-directory: apps/desktop
+        run: |
+          set -euo pipefail
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked
+
+      - name: the release build of the program — its file type, its digest, the glibc it asks for
+        # On a push and on a run started by hand; a pull request has linked the program in the
+        # step above. Printed, not gated: the runner's distribution is newer than the glibc
+        # floor's, so the glibc named here is information.
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        working-directory: apps/desktop
+        run: |
+          set -euo pipefail
+          cargo build --release --locked -p ever-fire-desktop
+          program=target/release/ever-fire-desktop
+          file "$program"
+          sha256sum "$program"
+          readelf_bin="$(command -v llvm-readelf || command -v readelf)"
+          "$readelf_bin" --version-info "$program" \
+            | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -n 1 \
+            | sed 's/^/the newest glibc symbol it asks for: /'
+
+  # The docs site, built on every pull request (spec F20, D-F20-43). It is the build the
+  # docs image runs (k8s-build-docs.yml), without the image: a sidebar entry without a file,
+  # Markdown the site cannot compile or a link the site's own check refuses (`onBrokenLinks:
+  # throw`) fails here and not on the push that deploys. On every change, whatever it touches, for
+  # the same reason the `web` job does. The Markdown's own reading — anchors, the API pages, the
+  # reason codes, the command page — is the RC-6 step of the `rust` job.
+  docs:
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX_X64_8 || vars.RUNNER_LINUX_X64_4 || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    env:
+      npm_config_registry: ${{ vars.VERDACCIO_REGISTRY || 'https://registry.npmjs.org/' }}
+      COREPACK_NPM_REGISTRY: ${{ vars.VERDACCIO_REGISTRY || 'https://registry.npmjs.org/' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Node, pinned by version and SHA-256, and pnpm at the version the root package.json names
+        run: scripts/ci/node-and-pnpm.sh
+      - name: install
+        run: pnpm install --frozen-lockfile --filter ever-fire-docs...
+      - name: build the site; a broken link fails it
+        run: pnpm --filter ever-fire-docs build
+
+  # The browser suite (spec F20, §9.4; E2E-4): Fire's own page — the one `fire` embeds and serves,
+  # opened by the launch address — in a real browser, against `fire serve` and the stand-ins, at
+  # the two widths of the exit demos, with an accessibility scan at every step. Each worker starts
+  # a machine of its own from the recorder's fixture of F12's path test (`apps/e2e/src/machine.ts`).
+  #
+  # A job of its own, so that it can be started alone and a red unit test does not hide it; it
+  # pays for that with a build of `fire` and the fixture, kept short by leaving debug information
+  # out. The browser is a download like every other tool here: named by version and by digest,
+  # verified before it is unpacked, and held to what the installed Playwright looks for.
+  e2e:
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || vars.RUNNER_LINUX_X64_8 || vars.RUNNER_LINUX_X64_4 || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    env:
+      npm_config_registry: ${{ vars.VERDACCIO_REGISTRY || 'https://registry.npmjs.org/' }}
+      COREPACK_NPM_REGISTRY: ${{ vars.VERDACCIO_REGISTRY || 'https://registry.npmjs.org/' }}
+      # The headless shell of Chromium that @playwright/test 1.65.1 names in its browsers.json.
+      # These three and the version of @playwright/test in apps/e2e/package.json move together,
+      # in one commit (D-F20-45); the `pins` step below fails when they do not.
+      CHROMIUM_VERSION: "159.0.8154.6"
+      CHROMIUM_REVISION: "1255"
+      CHROMIUM_SHA256: 77a6442fd3c8acd3bef9e1067fc26f5ef464277d22f0e8cb58dc3e4077a3e458
+      # Playwright downloads nothing here: the browser is the archive verified below.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      # Nobody debugs these programs; without debug information they build and link sooner.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fire's system scope, fresh — the self-hosted runner runs every job on one machine
+        # The engines' account and the system root, should another job of this run (in an order
+        # that changes from run to run) have left them, are removed first, and shown, so this job
+        # starts as a hosted runner's fresh machine would (scripts/ci/fresh-system-scope.sh).
+        run: scripts/ci/fresh-system-scope.sh
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10
+        with:
+          toolchain: "1.99"
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          key: e2e
+          # The self-hosted runner restores no cache from one run to the next (every restore of
+          # every job reports `cache-hit=false`), so saving one only costs minutes. It saves again
+          # once the runner keeps caches and the repository says so (`CI_CACHE_PERSISTS`).
+          save-if: ${{ vars.CI_CACHE_PERSISTS == 'true' }}
+
+      - name: fire, the recorder's fixture and the stand-in engine, built once
+        # What every worker's machine starts (D-F20-46). Built here so that the suite's own
+        # `cargo test` finds nothing to do and two workers do not wait on one build.
+        run: |
+          set -euo pipefail
+          cargo test --locked -p fire-cli --test path --no-run
+          cargo build --locked -p fire-standin-engine --bin fire-standin-engine
+
+      - name: Node, pinned by version and SHA-256, and pnpm at the version the root package.json names
+        run: scripts/ci/node-and-pnpm.sh
+      - name: install
+        # The suite's own packages, and the page's: the suite reads the page's catalogue of
+        # sentences to find its controls by the names a person reads.
+        run: pnpm install --frozen-lockfile --filter ever-fire-e2e... --filter ever-fire-web...
+      - name: the workflow's pins of the browser against the installed Playwright
+        run: pnpm --filter ever-fire-e2e pins
+
+      - name: the browser, by version and SHA-256, where Playwright looks for it
+        run: |
+          set -euo pipefail
+          as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
+          if ! command -v unzip >/dev/null; then
+            as_root apt-get update
+            as_root apt-get install -y --no-install-recommends unzip
+          fi
+          tools="${RUNNER_TEMP:-/tmp}/fire-chromium"
+          rm -rf "$tools"
+          mkdir -p "$tools"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --retry 3 \
+            --output "$tools/shell.zip" \
+            "https://cdn.playwright.dev/builds/cft/${CHROMIUM_VERSION}/linux64/chrome-headless-shell-linux64.zip"
+          echo "${CHROMIUM_SHA256}  $tools/shell.zip" | sha256sum --check --strict -
+          # The folder and the marker Playwright's own downloader leaves, so that it takes the
+          # browser as installed: <browsers>/chromium_headless_shell-<revision>/.
+          home="apps/e2e/.browsers/chromium_headless_shell-${CHROMIUM_REVISION}"
+          rm -rf "$home"
+          mkdir -p "$home"
+          unzip -q "$tools/shell.zip" -d "$home"
+          rm -f "$tools/shell.zip"
+          test -x "$home/chrome-headless-shell-linux64/chrome-headless-shell"
+          : > "$home/INSTALLATION_COMPLETE"
+      - name: the system's libraries the browser links
+        # From the runner's own distribution, by Playwright's own list for this browser; it asks
+        # for an administrator itself where the job is not one.
+        run: pnpm --filter ever-fire-e2e browser:libraries
+
+      - name: the suite's types
+        run: pnpm --filter ever-fire-e2e typecheck
+      - name: the recording-drift gate's own tests, on copies of the committed sets
+        # Nothing is recorded: a field removed, a status changed and an entry of the list that
+        # takes nothing out must each be named by set, exchange and pointer (A-F20-30).
+        run: pnpm --filter ever-fire-e2e test:drift
+      - name: the suite's own helpers' tests — Fire's side of a failed test, bounded and with no credential
+        run: pnpm --filter ever-fire-e2e test:helpers
+      - name: the journeys — every clause of the two exit demos, at 1470 and at 320 pixels
+        run: pnpm --filter ever-fire-e2e test
+      - name: what the failed tests left — each one's error, the page as it stood, and Fire's side
+        # The self-hosted runner keeps no file once a run ends, so the page's
+        # snapshot of every failed test goes into the log. A trace holds nothing that still
+        # works: the launch address and the session die with the scratch root.
+        if: failure()
+        run: |
+          set -uo pipefail
+          found=0
+          while IFS= read -r file; do
+            found=1
+            echo "::group::${file}"
+            cat "$file"
+            echo "::endgroup::"
+          done < <(find apps/e2e/test-results \( -name error-context.md -o -name fire-side.md \) 2>/dev/null | sort)
+          if [ "$found" = 0 ]; then echo "no failed test left a snapshot under apps/e2e/test-results"; fi
+
+      - name: the recording-drift gate — the nine sets recorded again and held to the committed ones
+        # The page's tests replay `apps/web/fixtures`. The nine sets that are flows are recorded
+        # again here from this build — each root's pair started as its sets' notes say, three
+        # roots at a time, the pauses answered through the stand-in — and each is held to the
+        # committed set of its name in a normal form: the exchanges in order, every JSON body's
+        # outline with the contract's words, the stream's events and each run's states (spec F20,
+        # D-F20-49, D-F20-54). A difference is printed with its set, exchange and pointer. It runs
+        # whether or not the journeys passed: the two answer different questions.
+        if: success() || failure()
+        run: pnpm --filter ever-fire-e2e drift --jobs 3
+
+      - name: Fire's system scope, left fresh for the next job
+        if: always()
+        run: scripts/ci/fresh-system-scope.sh
+
+  # Six release builds of `fire` and `fire-helper`, one step per target so a failure names its
+  # target (spec F17, D-F17-11). The Windows programs are signed by the project's publisher only on
+  # `stage` and `main` (D-F17-19), and so are the macOS ones, which `stage` may also leave unsigned
+  # (D-F17-85); a pull request's build is unsigned.
+  #   Linux   — zig as the linker, glibc 2.35 floor.
+  #   macOS   — zig as the linker, with zig's own system-library stubs. No Apple kit.
+  #   Windows — the open-source LLVM MinGW toolchain (`*-pc-windows-gnullvm`). No Microsoft kit.
+  #
+  # Both toolchains are complete C/C++ cross-compilers with their own headers and libc, so a
+  # dependency whose build script compiles C and assembly builds here for every target. That is
+  # what D-F17-4 turns on, and it is why Fire can link a TLS stack: the rule bars a *vendor*
+  # kit — Apple's or Microsoft's, neither of which may be put on a Linux machine — and not the
+  # compilation of C. The step after the six builds runs one of the binaries against a real
+  # server, so the claim is proven and not merely argued.
+  targets:
+    if: github.event_name != 'pull_request'
+    runs-on: ${{ vars.RUNNER_LINUX_X64_8 || vars.RUNNER_LINUX_X64_4 || 'ubuntu-latest' }}
+    # The desktop program's four builds are in this job (D-F17-82): the Linux two compile in a
+    # container that starts with nothing.
+    timeout-minutes: 100
+    env: &target_environment
+      # Every downloaded build tool is pinned by version AND SHA-256 (D-F17-5). A bump changes
+      # both, in one commit, and specs/F17-installers-signing-updates/plan.md with them.
+      ZIG_VERSION: "0.17.0"
+      ZIG_SHA256: 1cbe9df9f27e6b78d14ccbca43b6703a404ef79ef1c463de901d7f088d4e2026
+      ZIGBUILD_VERSION: "0.24.1"
+      ZIGBUILD_SHA256: f09b180a517af0e4dd4bffc921bb88e5ab705452a9dd948c61e489b3020c68c2
+      LLVM_MINGW_VERSION: "20261104"
+      LLVM_MINGW_SHA256: 919380403de87dca3c581c2053230cd298af5e891286628ba0613b7fed370926
+      # The Linux system packages (spec F17, D-F17-32): nfpm's own release archive, its SHA-256
+      # as the release host records it.
+      NFPM_VERSION: "2.48.0"
+      NFPM_SHA256: 6d7f9a28b2f397934403950fcbba83f598b08d02edbe79a0815b3b4897341750
+      # Windows signing (D-F17-19, scripts/ci/windows-sign.sh): jsign and the Java runtime it runs
+      # on (Eclipse Temurin), osslsigncode, which verifies (the project's static build), each pinned
+      # like the tools above, and the root certificate the publisher's certificate and the timestamp
+      # chain to (Microsoft Identity Verification Root Certificate Authority 2020; the digest is its
+      # SHA-256 fingerprint).
+      JSIGN_VERSION: "7.6"
+      JSIGN_SHA256: 6cf58aa080e7ff82656f320cff8d4a3bff30408df8766806dcba3740dd839fa5
+      JRE_VERSION: "27.0.1.1+4"
+      JRE_SHA256: 9e15835ca3451a0089aac2c3667c009bc2743b9cb15030a14c6f5ec05f8d5aaf
+      OSSLSIGNCODE_VERSION: "2.16"
+      OSSLSIGNCODE_SHA256: 109c711ac07fc2ce1e3756d6247d92bbf23e55c4aa809a4b34cca3c4f2913fc6
+      SIGNING_ROOT_SHA256: 5367f20c7ade0e2bca790915056d086b720c33c1fa2a2661acf787e3292e1270
+      # The publisher's identity: a certificate profile of an Azure Trusted Signing account.
+      WINDOWS_SIGNING_ENDPOINT: https://eus.codesigning.azure.net/
+      WINDOWS_SIGNING_ACCOUNT: ever
+      WINDOWS_SIGNING_PROFILE: ever-public-trust
+      WINDOWS_SIGNING_PUBLISHER: Ever Co. LTD
+      WINDOWS_SIGNING_TIMESTAMP_URL: http://timestamp.acs.microsoft.com
+      # macOS signing (D-F17-27, D-F17-85, scripts/ci/macos-sign.sh): rcodesign, of the
+      # apple-codesign project, and the root certificate the publisher's certificate chains to
+      # (Apple Root CA; the digest is its SHA-256 fingerprint). Not named RCODESIGN_*: rcodesign
+      # reads such variables as its own settings.
+      APPLE_CODESIGN_VERSION: "0.29.0"
+      APPLE_CODESIGN_SHA256: dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002
+      APPLE_ROOT_SHA256: b0b1730ecbc7ff4505142c49f1295e6eda6bcaed7e2c68c5be91b5a11001f024
+      # The publisher's identity at Apple: the certificate's name, and the team it belongs to.
+      MACOS_SIGNING_IDENTITY: "Developer ID Application: EVER CO. LTD (9YKEUZ3T24)"
+      MACOS_SIGNING_TEAM: 9YKEUZ3T24
+      # Whether this build is signed: a build of `stage` or `main`, never a pull request (D-F17-19).
+      FIRE_WINDOWS_SIGN: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/stage' || github.ref == 'refs/heads/main') && 'yes' || 'no' }}
+      # Minimum macOS (D-F17-2).
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
+      # What `fire --version` reports; set here so it does not depend on git inside the runner.
+      FIRE_GIT_COMMIT: ${{ github.sha }}
+    # A push publishes the release it built, as a pre-release of this repository (spec
+    # F17, D-F17-24); a pull request never does.
+    permissions:
+      contents: write
+    steps: &target_steps
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The release base plus the commit count needs full history.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fire's system scope, fresh — the self-hosted runner runs every job on one machine
+        # The engines' account and the system root, should another job of this run (in an order
+        # that changes from run to run) have left them, are removed first, and shown, so this job
+        # starts as a hosted runner's fresh machine would (scripts/ci/fresh-system-scope.sh).
+        run: scripts/ci/fresh-system-scope.sh
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10
+        with:
+          toolchain: "1.99"
+          targets: x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnullvm,aarch64-pc-windows-gnullvm
+          # For the lints of the Windows and Apple targets, the job's last step.
+          components: clippy
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          key: targets
+          # The self-hosted runner restores no cache from one run to the next (every restore of
+          # every job reports `cache-hit=false`), so saving one only costs minutes. It saves again
+          # once the runner keeps caches and the repository says so (`CI_CACHE_PERSISTS`).
+          save-if: ${{ vars.CI_CACHE_PERSISTS == 'true' }}
+
+      - name: release channel, sequence and version of this build (D-F17-23)
+        # A pull request is built for the channel of the branch it is going INTO. Built for `edge`
+        # whatever its target, the gate of a cascade into `stage` or `main` would never build the
+        # binary that branch ships, and the first run that did would be the push after the merge,
+        # red on a branch that a green gate let in.
+        run: |
+          set -euo pipefail
+          case "${GITHUB_BASE_REF:-${GITHUB_REF_NAME:-}}" in
+            main)  channel=stable ;;
+            stage) channel=beta ;;
+            *)     channel=edge ;;
+          esac
+          # The commit count rises under merge-forward promotion, and a rebuild of a commit gives
+          # the same number on every channel.
+          sequence="$(bash .github/release-number.sh)"
+          version="$(cargo xtask version --channel "$channel" --sequence "$sequence")"
+          {
+            echo "FIRE_CHANNEL=$channel"
+            echo "FIRE_SEQUENCE=$sequence"
+            echo "FIRE_BUILD_VERSION=$version"
+          } >> "$GITHUB_ENV"
+          echo "channel: $channel, sequence: $sequence, version: $version"
+
+      - name: build tools, pinned by version and SHA-256
+        run: |
+          set -euo pipefail
+          as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
+          # `xz` to unpack and `file` to describe the binaries come from the runner's own
+          # distribution when the image lacks them.
+          if ! command -v xz >/dev/null || ! command -v file >/dev/null; then
+            as_root apt-get update
+            as_root apt-get install -y --no-install-recommends xz-utils file
+          fi
+
+          tools="${RUNNER_TEMP:-/tmp}/fire-tools"
+          rm -rf "$tools"
+          mkdir -p "$tools/zig" "$tools/zigbuild" "$tools/llvm-mingw"
+
+          # fetch <url> <sha256> <file>: download, then verify before anything is unpacked.
+          fetch() {
+            curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --retry 3 \
+              --output "$3" "$1"
+            echo "$2  $3" | sha256sum --check --strict -
+          }
+          fetch "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz" \
+            "$ZIG_SHA256" "$tools/zig.tar.xz"
+          fetch "https://github.com/rust-cross/cargo-zigbuild/releases/download/v${ZIGBUILD_VERSION}/cargo-zigbuild-x86_64-unknown-linux-musl.tar.xz" \
+            "$ZIGBUILD_SHA256" "$tools/zigbuild.tar.xz"
+          fetch "https://github.com/mstorsjo/llvm-mingw/releases/download/${LLVM_MINGW_VERSION}/llvm-mingw-${LLVM_MINGW_VERSION}-ucrt-ubuntu-22.04-x86_64.tar.xz" \
+            "$LLVM_MINGW_SHA256" "$tools/llvm-mingw.tar.xz"
+
+          tar -xJf "$tools/zig.tar.xz" -C "$tools/zig"
+          tar -xJf "$tools/zigbuild.tar.xz" -C "$tools/zigbuild"
+          tar -xJf "$tools/llvm-mingw.tar.xz" -C "$tools/llvm-mingw"
+          rm -f "$tools"/*.tar.xz
+
+          # Each archive has one top-level folder whose name carries the version; find the
+          # programs instead of guessing it.
+          zig_bin="$(find "$tools/zig" -maxdepth 2 -type f -name zig | head -n 1)"
+          zigbuild_bin="$(find "$tools/zigbuild" -maxdepth 2 -type f -name cargo-zigbuild | head -n 1)"
+          mingw_clang="$(find "$tools/llvm-mingw" -maxdepth 3 -name x86_64-w64-mingw32-clang | head -n 1)"
+          test -n "$zig_bin" && test -n "$zigbuild_bin" && test -n "$mingw_clang"
+          chmod +x "$zigbuild_bin"
+          {
+            dirname "$zig_bin"
+            dirname "$zigbuild_bin"
+            dirname "$mingw_clang"
+          } >> "$GITHUB_PATH"
+
+          "$zig_bin" version
+          "$zigbuild_bin" --version
+          "$mingw_clang" --version | head -n 1
+
+      # The six targets are built in two cargo runs, not six: cargo builds the targets of one run
+      # side by side, so the cores are full through each target's long serial end (its largest
+      # crates and its link), and the build scripts and macros it runs on this machine are built
+      # once. The binaries are the same; the step after this one still reads each one's file type
+      # and SHA-256.
+      - name: build the Linux and Apple targets (Linux at the glibc 2.35 floor)
+        run: |
+          cargo zigbuild --release --locked -p fire-cli -p fire-helper \
+            --target x86_64-unknown-linux-gnu.2.35 --target aarch64-unknown-linux-gnu.2.35 \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin
+
+      - name: build the Windows targets
+        env:
+          CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER: x86_64-w64-mingw32-clang
+          CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_LINKER: aarch64-w64-mingw32-clang
+          # Link the unwinder in, so the binary needs no toolchain library beside it (D-F17-6).
+          CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_RUSTFLAGS: -C target-feature=+crt-static
+          CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_RUSTFLAGS: -C target-feature=+crt-static
+          # The TLS stack's cryptography provider compiles its own C and assembly, so a build
+          # script needs a compiler for each target and not only a linker. It is the toolchain
+          # above under the name the `cc` crate looks for. This is not a vendor development kit
+          # and D-F17-4 does not bar it; what the rule bars is Microsoft's kit, which this
+          # replaces.
+          CC_x86_64_pc_windows_gnullvm: x86_64-w64-mingw32-clang
+          AR_x86_64_pc_windows_gnullvm: llvm-ar
+          CC_aarch64_pc_windows_gnullvm: aarch64-w64-mingw32-clang
+          AR_aarch64_pc_windows_gnullvm: llvm-ar
+        # `fire-launch.exe` too: what the per-user service starts, so no window opens (D-F17-34).
+        run: |
+          cargo build --release --locked -p fire-cli -p fire-helper -p fire-launch \
+            --target x86_64-pc-windows-gnullvm --target aarch64-pc-windows-gnullvm
+
+      # The desktop app (spec F16, D-F16-20; spec F17, D-F17-82): its program for the two Windows
+      # and the two Linux targets, built in this job because the release's two documents are
+      # written here and the self-hosted runner hands no file from one job to the next. macOS is
+      # not built: its program links Apple's frameworks, which only a Mac has (Q-F16-3).
+      - name: Node, pinned by version and SHA-256, and pnpm at the version the root package.json names
+        env:
+          npm_config_registry: ${{ vars.VERDACCIO_REGISTRY || 'https://registry.npmjs.org/' }}
+          COREPACK_NPM_REGISTRY: ${{ vars.VERDACCIO_REGISTRY || 'https://registry.npmjs.org/' }}
+        run: scripts/ci/node-and-pnpm.sh
+      - name: the desktop app's own pages, which its program embeds
+        env:
+          npm_config_registry: ${{ vars.VERDACCIO_REGISTRY || 'https://registry.npmjs.org/' }}
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile --filter ever-fire-desktop-ui...
+          pnpm --filter ever-fire-desktop-ui build
+          test -f apps/desktop/ui/dist/index.html
+
+      - name: build the desktop program for the Windows targets (LLVM MinGW; no Microsoft kit)
+        # D-F16-20's second row, proven by this build and not argued: every crate of the Windows
+        # web view's path links with the toolchain the `fire` programs use. The program imports
+        # the web view's own loader, `WebView2Loader.dll`, which its crate carries for each
+        # architecture: the file the program was linked against is taken from the build, for
+        # the installer to place beside the program.
+        working-directory: apps/desktop
+        env:
+          CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER: x86_64-w64-mingw32-clang
+          CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_LINKER: aarch64-w64-mingw32-clang
+          CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_RUSTFLAGS: -C target-feature=+crt-static
+          CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_RUSTFLAGS: -C target-feature=+crt-static
+          CC_x86_64_pc_windows_gnullvm: x86_64-w64-mingw32-clang
+          AR_x86_64_pc_windows_gnullvm: llvm-ar
+          CC_aarch64_pc_windows_gnullvm: aarch64-w64-mingw32-clang
+          AR_aarch64_pc_windows_gnullvm: llvm-ar
+        run: |
+          set -euo pipefail
+          cargo build --release --locked -p ever-fire-desktop \
+            --target x86_64-pc-windows-gnullvm --target aarch64-pc-windows-gnullvm
+          out="$GITHUB_WORKSPACE/desktop-dist"
+          rm -rf "$out"
+          mkdir -p "$out"
+          for pair in x86_64-pc-windows-gnullvm:x64 aarch64-pc-windows-gnullvm:arm64; do
+            target="${pair%%:*}"
+            arch="${pair##*:}"
+            cp "target/$target/release/ever-fire-desktop.exe" "$out/fire-desktop-$target.exe"
+            # One build script's output per target; the loader of the target's architecture.
+            loader="$(find "target/$target/release/build" -path "*/out/$arch/WebView2Loader.dll" | sed -n 1p)"
+            test -n "$loader" || { echo "::error::no WebView2Loader.dll for $target in the build's output"; exit 1; }
+            cp "$loader" "$out/WebView2Loader-$target.dll"
+          done
+
+      - name: build the desktop program for the Linux targets, in containers of the glibc floor's distribution
+        # D-F16-20's first row: Ubuntu 22.04 by digest, the system's GTK 3, WebKitGTK 4.1 and
+        # libsoup 3 for x86-64 and, from its ARM64 archive, for ARM64, a container for each
+        # (scripts/ci/desktop-linux.sh).
+        env:
+          # rustup's own installer, pinned like every downloaded tool (D-F17-5): the digest is
+          # the one static.rust-lang.org publishes beside the file.
+          RUSTUP_VERSION: "1.29.3"
+          RUSTUP_SHA256: b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55
+          RUST_TOOLCHAIN: "1.99"
+        run: scripts/ci/desktop-linux.sh desktop-dist
+
+      - name: collect the binaries — twelve of fire's, four of the desktop app's; file type and SHA-256 of each
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu aarch64-apple-darwin x86_64-apple-darwin; do
+            cp "target/$target/release/fire" "dist/fire-$target"
+            cp "target/$target/release/fire-helper" "dist/fire-helper-$target"
+          done
+          for target in x86_64-pc-windows-gnullvm aarch64-pc-windows-gnullvm; do
+            cp "target/$target/release/fire.exe" "dist/fire-$target.exe"
+            cp "target/$target/release/fire-helper.exe" "dist/fire-helper-$target.exe"
+            cp "target/$target/release/fire-launch.exe" "dist/fire-launch-$target.exe"
+            cp "desktop-dist/fire-desktop-$target.exe" "dist/fire-desktop-$target.exe"
+          done
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+            cp "desktop-dist/fire-desktop-$target" "dist/fire-desktop-$target"
+          done
+
+          cd dist
+          file fire-*
+          sha256sum fire-*
+
+          # expect <file> <pattern>: the file type must be what the target says.
+          expect() {
+            if ! file --brief "$1" | grep -Eiq "$2"; then
+              echo "::error::$1 is not of the expected type ($2): $(file --brief "$1")"
+              exit 1
+            fi
+          }
+          for program in fire fire-helper; do
+            expect "$program-x86_64-unknown-linux-gnu"       'ELF 64-bit.*x86-64'
+            expect "$program-aarch64-unknown-linux-gnu"      'ELF 64-bit.*aarch64'
+            expect "$program-aarch64-apple-darwin"           'Mach-O 64-bit.*(arm64|aarch64)'
+            expect "$program-x86_64-apple-darwin"            'Mach-O 64-bit.*x86_64'
+            expect "$program-x86_64-pc-windows-gnullvm.exe"  'PE32\+.*x86-64'
+            expect "$program-aarch64-pc-windows-gnullvm.exe" 'PE32\+.*(aarch64|arm64)'
+          done
+          # The launcher is a windowed program: no console opens at sign-in (D-F17-34).
+          expect fire-launch-x86_64-pc-windows-gnullvm.exe  'PE32\+.*GUI.*x86-64'
+          expect fire-launch-aarch64-pc-windows-gnullvm.exe 'PE32\+.*GUI.*(aarch64|arm64)'
+          # The desktop program: windowed on Windows too, and of its target on each (A-F16-14).
+          expect fire-desktop-x86_64-unknown-linux-gnu        'ELF 64-bit.*x86-64'
+          expect fire-desktop-aarch64-unknown-linux-gnu       'ELF 64-bit.*aarch64'
+          expect fire-desktop-x86_64-pc-windows-gnullvm.exe   'PE32\+.*GUI.*x86-64'
+          expect fire-desktop-aarch64-pc-windows-gnullvm.exe  'PE32\+.*GUI.*(aarch64|arm64)'
+          # The web view's loader, of each architecture, as its crate carries it.
+          cd ../desktop-dist
+          sha256sum WebView2Loader-*.dll
+          expect WebView2Loader-x86_64-pc-windows-gnullvm.dll  'PE32\+.*DLL.*x86-64'
+          expect WebView2Loader-aarch64-pc-windows-gnullvm.dll 'PE32\+.*DLL.*(aarch64|arm64)'
+
+      - name: check the glibc floor of the Linux binaries (2.35)
+        run: |
+          set -euo pipefail
+          readelf_bin="$(command -v llvm-readelf || command -v readelf)"
+          for file in fire-x86_64-unknown-linux-gnu fire-aarch64-unknown-linux-gnu \
+            fire-helper-x86_64-unknown-linux-gnu fire-helper-aarch64-unknown-linux-gnu \
+            fire-desktop-x86_64-unknown-linux-gnu fire-desktop-aarch64-unknown-linux-gnu; do
+            highest="$("$readelf_bin" --version-info "dist/$file" \
+              | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -n 1)"
+            echo "$file needs glibc $highest"
+            test -n "$highest"
+            if [ "$(printf '%s\n' "$highest" 2.35 | sort -V | tail -n 1)" != "2.35" ]; then
+              echo "::error::$file needs glibc $highest, above the 2.35 floor"
+              exit 1
+            fi
+          done
+
+      - name: check that the Windows binaries import only system libraries
+        run: |
+          set -euo pipefail
+          for file in fire-x86_64-pc-windows-gnullvm.exe fire-aarch64-pc-windows-gnullvm.exe \
+            fire-helper-x86_64-pc-windows-gnullvm.exe fire-helper-aarch64-pc-windows-gnullvm.exe \
+            fire-launch-x86_64-pc-windows-gnullvm.exe fire-launch-aarch64-pc-windows-gnullvm.exe; do
+            imports="$(llvm-objdump --private-headers "dist/$file" \
+              | sed -n 's/^ *DLL Name: //p' | sort -u)"
+            echo "$file imports:"
+            echo "$imports" | sed 's/^/  /'
+            test -n "$imports"
+            if echo "$imports" | grep -Eiq '^(libunwind|libc\+\+|libwinpthread|libgcc|libstdc)'; then
+              echo "::error::$file imports a toolchain runtime library"
+              exit 1
+            fi
+          done
+          # The desktop program: the system's libraries and the web view's own loader, which the
+          # installer places beside it, and no toolchain runtime library either (A-F16-14).
+          for file in fire-desktop-x86_64-pc-windows-gnullvm.exe fire-desktop-aarch64-pc-windows-gnullvm.exe; do
+            imports="$(llvm-objdump --private-headers "dist/$file" \
+              | sed -n 's/^ *DLL Name: //p' | sort -u)"
+            echo "$file imports:"
+            echo "$imports" | sed 's/^/  /'
+            test -n "$imports"
+            if echo "$imports" | grep -Eiq '^(libunwind|libc\+\+|libwinpthread|libgcc|libstdc)'; then
+              echo "::error::$file imports a toolchain runtime library"
+              exit 1
+            fi
+            if ! echo "$imports" | grep -Fxiq 'WebView2Loader.dll'; then
+              echo "::error::$file does not import WebView2Loader.dll: the installer places a file nothing needs (D-F17-82)"
+              exit 1
+            fi
+            # The program says the release's version (F16 D-F16-33). It cannot be run here, so
+            # the version is looked for in the file.
+            if ! grep -a -F -q "${FIRE_BUILD_VERSION:?}" "dist/$file"; then
+              echo "::error::$file does not hold the version $FIRE_BUILD_VERSION"
+              exit 1
+            fi
+          done
+
+      - name: run the Linux x86-64 binary
+        run: |
+          set -euo pipefail
+          fire="$PWD/dist/fire-x86_64-unknown-linux-gnu"
+          chmod +x "$fire"
+          "$fire" --version
+          "$fire" version --json
+          "$fire" probe --json
+          root="$(mktemp -d)/state"
+          "$fire" state init --state-dir "$root"
+          "$fire" state --json --state-dir "$root"
+          ls -la "$root"
+          # Owner-only on Linux: the folder and the admin token (spec F01).
+          test "$(stat -c '%a' "$root")" = "700"
+          test "$(stat -c '%a' "$root/admin.token")" = "600"
+          rm -rf "$(dirname "$root")"
+
+      - name: the cross-built binary really opens a TLS connection
+        # The six builds prove the stack LINKS. This proves it RUNS: a binary cross-built here,
+        # on a machine with no vendor kit, completing a handshake with a real server. The
+        # knowledge base's repository needs a token this job does not hold, so the
+        # expected answer is a refusal from the server — which is the point. What must not
+        # appear is TRANSPORT_UNAVAILABLE, because that would mean no transport was linked in.
+        run: |
+          set -euo pipefail
+          fire="$PWD/dist/fire-x86_64-unknown-linux-gnu"
+          chmod +x "$fire"
+          root="$(mktemp -d)/state"
+          "$fire" state init --state-dir "$root" > /dev/null
+          # `edge` first, whatever channel this binary was built for, and then the binary's own
+          # channel, which is what a user of this build meets. Fire trusts the keys of each
+          # (spec F03, D-F03-3), so neither is refused before the request.
+          own="${FIRE_CHANNEL:-edge}"
+          channels=(edge)
+          if [ "$own" != "edge" ]; then
+            channels+=("$own")
+          fi
+          for channel in "${channels[@]}"; do
+            set +e
+            out="$("$fire" kb sync --channel "$channel" --json --state-dir "$root" 2>&1)"
+            status=$?
+            set -e
+            echo "$out"
+            if printf '%s' "$out" | grep -q 'TRANSPORT_UNAVAILABLE'; then
+              echo "::error::the binary has no network transport linked in"
+              exit 1
+            fi
+            if printf '%s' "$out" | grep -q 'NO_TRUSTED_KEYS'; then
+              echo "::error::the binary holds no $channel key, so it never reached the network"
+              exit 1
+            fi
+            # Exit 0 means it genuinely synced. Exit 22 has to come with the server's own answer:
+            # 22 is also what "no key" and "no transport" return, and a step that accepted a bare
+            # 22 would pass without a handshake ever having happened.
+            if [ "$status" = "0" ]; then
+              echo "$channel: synced over the network"
+            elif [ "$status" = "22" ] && printf '%s' "$out" | grep -Eq 'answered [0-9]{3}'; then
+              echo "$channel: reached the server and was answered, which is a completed handshake"
+            else
+              echo "::error::kb sync --channel $channel exited $status without a server's answer, so nothing shows a handshake"
+              exit 1
+            fi
+          done
+          rm -rf "$(dirname "$root")"
+
+      - name: the helper runs, and reads a ledger without an administrator
+        run: |
+          set -euo pipefail
+          helper="$PWD/dist/fire-helper-x86_64-unknown-linux-gnu"
+          chmod +x "$helper"
+          # No argument: the request file is missing, nothing is written, exit 2.
+          set +e
+          "$helper"
+          status=$?
+          set -e
+          test "$status" = 2
+          # `--open` (D-F17-18): this container's system has no ledger, so nothing is open.
+          "$helper" --open
+
+      - name: sign the Windows programs (Authenticode, Ever Co. LTD, on stage and main; D-F17-19)
+        env:
+          # Read only for a build that is signed (FIRE_WINDOWS_SIGN, above): no other build holds them.
+          AZURE_TENANT_ID: ${{ env.FIRE_WINDOWS_SIGN == 'yes' && secrets.AZURE_TENANT_ID || '' }}
+          AZURE_CLIENT_ID: ${{ env.FIRE_WINDOWS_SIGN == 'yes' && secrets.AZURE_CLIENT_ID || '' }}
+          AZURE_CLIENT_SECRET: ${{ env.FIRE_WINDOWS_SIGN == 'yes' && secrets.AZURE_CLIENT_SECRET || '' }}
+        run: |
+          set -euo pipefail
+          programs=()
+          for target in x86_64-pc-windows-gnullvm aarch64-pc-windows-gnullvm; do
+            for program in fire fire-helper fire-launch fire-desktop; do
+              programs+=("dist/$program-$target.exe")
+            done
+          done
+          # 1. The path, proven on every run: a certificate made here signs copies of the eight
+          #    programs and of the installer script, and each copy must verify against it.
+          scripts/ci/windows-sign.sh check "${programs[@]}" packaging/install.ps1
+          # 2. On stage and main, the programs themselves: signed by the publisher, with a
+          #    timestamp, and each verified (signer, chain, timestamp); one that does not verify
+          #    fails the run. Before the release documents and the packages, which take their
+          #    digests and their files from these.
+          scripts/ci/windows-sign.sh sign "${programs[@]}"
+
+      - name: check macOS signing on copies with a temporary identity (A-F17-41)
+        # This step has no publisher credentials, including on the release branches.
+        run: |
+          set -euo pipefail
+          scripts/ci/macos-sign.sh check dist/{fire,fire-helper}-{aarch64,x86_64}-apple-darwin
+
+      - name: sign and notarise the macOS programs before packaging (D-F17-85)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/stage')
+        env:
+          FIRE_MACOS_DEVELOPER_ID_P12: ${{ secrets.FIRE_MACOS_DEVELOPER_ID_P12 }}
+          FIRE_MACOS_DEVELOPER_ID_PASSWORD: ${{ secrets.FIRE_MACOS_DEVELOPER_ID_PASSWORD }}
+          FIRE_MACOS_NOTARY_API_KEY: ${{ secrets.FIRE_MACOS_NOTARY_API_KEY }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
+            push:refs/heads/main) export FIRE_MACOS_SIGN=required ;;
+            push:refs/heads/stage) export FIRE_MACOS_SIGN=optional ;;
+            *) exit 1 ;;
+          esac
+          scripts/ci/macos-sign.sh sign dist/{fire,fire-helper}-{aarch64,x86_64}-apple-darwin
+
+      - name: release manifest and its payload (the dev key on develop, the release key on stage and main, D-F17-25)
+        env:
+          # A push to `develop` signs `edge` with the development key; a push to `stage` or `main`
+          # with the release key. A pull request's build is never signed.
+          FIRE_RELEASE_KEY_DEV: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' && secrets.FIRE_RELEASE_KEY_DEV || '' }}
+          FIRE_RELEASE_KEY: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/stage' || github.ref == 'refs/heads/main') && secrets.FIRE_RELEASE_KEY || '' }}
+        run: |
+          set -euo pipefail
+          commit="${GITHUB_SHA:-$(git rev-parse HEAD)}"
+          key_env=FIRE_RELEASE_KEY
+          if [ "${FIRE_CHANNEL:-edge}" = "edge" ]; then key_env=FIRE_RELEASE_KEY_DEV; fi
+          echo "FIRE_SIGN_KEY_ENV=$key_env" >> "$GITHUB_ENV"
+          cargo xtask release-manifest --dist dist --require-all --require-desktop \
+            --channel "${FIRE_CHANNEL:-edge}" --commit "$commit" --sequence "$FIRE_SEQUENCE" \
+            --version "$FIRE_BUILD_VERSION" --sign-key-env "$key_env"
+          cat dist/release.json
+          # The payload is the exact bytes that were signed (D-F17-22).
+          test -s dist/release.payload.json
+
+      - name: one package per target (D-F17-12)
+        run: |
+          set -euo pipefail
+          mtime="$(git log -1 --format=%ct 2>/dev/null || echo 0)"
+          cargo xtask package --dist dist --target all --mtime "$mtime" --version "$FIRE_BUILD_VERSION"
+          cd dist/packages
+          ls -l
+          sha256sum ./*
+
+      - name: the Linux system packages, .deb and .rpm, by a pinned nfpm; their file lists read back (D-F17-32)
+        run: |
+          set -euo pipefail
+          as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
+          if ! command -v rpm2cpio >/dev/null || ! command -v cpio >/dev/null; then
+            as_root apt-get update
+            as_root apt-get install -y --no-install-recommends rpm2cpio cpio
+          fi
+          tools="${RUNNER_TEMP:-/tmp}/fire-nfpm"
+          rm -rf "$tools" && mkdir -p "$tools"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --retry 3 \
+            --output "$tools/nfpm.tar.gz" \
+            "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/nfpm_${NFPM_VERSION}_Linux_x86_64.tar.gz"
+          echo "${NFPM_SHA256}  $tools/nfpm.tar.gz" | sha256sum --check --strict -
+          tar -xzf "$tools/nfpm.tar.gz" -C "$tools" nfpm
+          "$tools/nfpm" --version | head -n 1
+          mkdir -p dist/bundles
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+            work="$(mktemp -d)"
+            # The configuration nfpm reads, every value written out (D-F17-65): nfpm expands no
+            # variable in `contents`, so none is left for it. Beside it, the install manifest and
+            # the polkit action the package carries; then the names the bundles document knows.
+            cargo xtask nfpm-config --release dist/release.json --dist dist --target "$target" \
+              --out "$work" > "$work/rendered.txt"
+            cat "$work/nfpm.yaml"
+            deb="dist/bundles/$(sed -n 's/^deb //p' "$work/rendered.txt")"
+            rpm="dist/bundles/$(sed -n 's/^rpm //p' "$work/rendered.txt")"
+            "$tools/nfpm" package --config "$work/nfpm.yaml" --packager deb --target "$deb"
+            "$tools/nfpm" package --config "$work/nfpm.yaml" --packager rpm --target "$rpm"
+            # Each holds exactly what D-F17-32 places.
+            dpkg-deb -c "$deb" | tee "$work/deb.txt"
+            rpm2cpio "$rpm" | cpio -t 2>/dev/null | tee "$work/rpm.txt"
+            for path in usr/bin/fire usr/libexec/ever-fire/fire-helper \
+              usr/share/polkit-1/actions/co.ever.fire.helper.policy \
+              usr/share/ever-fire/release.json usr/share/ever-fire/install.json; do
+              grep -q "$path\$" "$work/deb.txt" || { echo "::error::$deb has no $path"; exit 1; }
+              grep -q "$path\$" "$work/rpm.txt" || { echo "::error::$rpm has no $path"; exit 1; }
+            done
+            rm -rf "$work"
+          done
+          ls -l dist/bundles
+
+      - name: the Linux packages installed by apt and by dnf, in five distributions (spec F20, D-F20-50)
+        # The x86-64 `.deb` and `.rpm` just built, each installed from the local file by its
+        # distribution's own tool, in a container whose image is named by digest; then held to
+        # what the tool's database says, the files and their modes, the program running, who
+        # owns it, and its removal (`scripts/e2e/package-install.sh`). The package and the script
+        # are copied into the container — nothing is mounted — so the step needs only a container
+        # daemon the job reaches.
+        run: |
+          set -euo pipefail
+          deb="$(ls dist/bundles/ever-fire_*_amd64.deb)"
+          rpm="$(ls dist/bundles/ever-fire-*.x86_64.rpm)"
+          scripts/e2e/package-install.sh "$deb" "$rpm" "$FIRE_BUILD_VERSION"
+
+      - name: the desktop bundles — two Windows installers by makensis, two AppImages (D-F17-32, D-F17-82)
+        # `cargo xtask desktop-bundle` stages each bundle's folder and holds every program in it
+        # to release.json; `makensis` makes the installer from packaging/windows/installer.nsi,
+        # and an AppImage is its runtime followed by the folder as a squashfs image. `makensis`
+        # and `mksquashfs` come from the runner's own distribution; the
+        # AppImage runtime is a download, so it is named by version and by digest (D-F17-5).
+        env:
+          APPIMAGE_RUNTIME_VERSION: "20251108"
+          APPIMAGE_RUNTIME_X86_64_SHA256: 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
+          APPIMAGE_RUNTIME_AARCH64_SHA256: 00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444
+          # Read only for a build that is signed (FIRE_WINDOWS_SIGN, above), as the programs' step reads them.
+          AZURE_TENANT_ID: ${{ env.FIRE_WINDOWS_SIGN == 'yes' && secrets.AZURE_TENANT_ID || '' }}
+          AZURE_CLIENT_ID: ${{ env.FIRE_WINDOWS_SIGN == 'yes' && secrets.AZURE_CLIENT_ID || '' }}
+          AZURE_CLIENT_SECRET: ${{ env.FIRE_WINDOWS_SIGN == 'yes' && secrets.AZURE_CLIENT_SECRET || '' }}
+        run: |
+          set -euo pipefail
+          as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
+          if ! command -v makensis >/dev/null || ! command -v mksquashfs >/dev/null \
+            || ! command -v unsquashfs >/dev/null; then
+            as_root apt-get update
+            as_root apt-get install -y --no-install-recommends nsis squashfs-tools
+          fi
+          makensis -VERSION
+          mksquashfs -version | sed -n 1p
+
+          tools="${RUNNER_TEMP:-/tmp}/fire-appimage"
+          rm -rf "$tools" && mkdir -p "$tools"
+          for pair in "x86_64:$APPIMAGE_RUNTIME_X86_64_SHA256" "aarch64:$APPIMAGE_RUNTIME_AARCH64_SHA256"; do
+            arch="${pair%%:*}"
+            curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --retry 3 \
+              --output "$tools/runtime-$arch" \
+              "https://github.com/AppImage/type2-runtime/releases/download/${APPIMAGE_RUNTIME_VERSION}/runtime-$arch"
+            echo "${pair##*:}  $tools/runtime-$arch" | sha256sum --check --strict -
+          done
+
+          # On stage and main each installer, and the uninstaller inside it, is signed as it is
+          # made: by the publisher, with a timestamp, and verified, the way the programs are
+          # (scripts/ci/windows-sign.sh). One that does not verify fails the run. Every other
+          # build's installers are unsigned, as its programs are.
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          sign=()
+          if [ "${FIRE_WINDOWS_SIGN:-no}" = yes ]; then
+            {
+              echo '#!/usr/bin/env bash'
+              echo 'set -euo pipefail'
+              echo "cd '$PWD'"
+              echo 'exec scripts/ci/windows-sign.sh sign "$1"'
+            } > "$work/sign.sh"
+            chmod 700 "$work/sign.sh"
+            sign=("-DSIGN_COMMAND=$work/sign.sh")
+          else
+            echo "the installers are not signed: only a build of stage or main is signed (D-F17-19)"
+          fi
+
+          mtime="$(git log -1 --format=%ct 2>/dev/null || echo 0)"
+          mkdir -p dist/bundles
+          for target in x86_64-pc-windows-gnullvm aarch64-pc-windows-gnullvm \
+            x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+            stage="$work/$target"
+            loader=()
+            case "$target" in
+              *-windows-*) loader=(--loader "desktop-dist/WebView2Loader-$target.dll") ;;
+            esac
+            cargo xtask desktop-bundle --release dist/release.json --dist dist --target "$target" \
+              "${loader[@]}" --out "$stage" | tee "$work/staged.txt"
+            value() { sed -n "s/^$1 //p" "$work/staged.txt"; }
+            file="dist/bundles/$(value file)"
+            arch="$(value arch)"
+            case "$(value format)" in
+              nsis)
+                makensis -V2 -WX -INPUTCHARSET UTF8 \
+                  "-DSTAGE=$stage" "-DOUTFILE=$PWD/$file" "-DVERSION=$(value version)" \
+                  "-DFILE_VERSION=$(value file-version)" "-DARCH=$arch" "-DSIGNED=$(value signed)" \
+                  "${sign[@]}" packaging/windows/installer.nsi
+                # An installer is a 32-bit program that runs on every Windows; what it installs
+                # is the target's. NSIS writes its own mark before the data it unpacks.
+                file --brief "$file" | tee "$work/type.txt"
+                grep -q '^PE32 executable' "$work/type.txt" && grep -a -q 'NullsoftInst' "$file" \
+                  || { echo "::error::$file is not an installer"; exit 1; }
+                # The signing path holds for an installer as well: a copy signed with a
+                # certificate made here must verify. The installer itself is not changed.
+                scripts/ci/windows-sign.sh check "$file"
+                ;;
+              appimage)
+                # The folder as one squashfs image, the same bytes for the same files: owned by
+                # root, every time the commit's. Then the runtime of the target's architecture
+                # before it, which is the whole format.
+                mksquashfs "$stage" "$work/$target.squashfs" -root-owned -noappend -no-progress \
+                  -comp zstd -mkfs-time "$mtime" -all-time "$mtime" > /dev/null
+                cat "$tools/runtime-$arch" "$work/$target.squashfs" > "$file"
+                chmod 755 "$file"
+                file --brief "$file"
+                # Read back: the image begins where the runtime ends, and holds D-F17-32's files.
+                offset="$(stat -c '%s' "$tools/runtime-$arch")"
+                unsquashfs -o "$offset" -l "$file" > "$work/list.txt"
+                for path in AppRun co.ever.fire.desktop usr/bin/ever-fire-desktop usr/bin/fire \
+                  usr/bin/fire-helper usr/share/ever-fire/release.json \
+                  usr/share/doc/ever-fire/THIRD-PARTY-NOTICES.txt; do
+                  grep -q "^squashfs-root/$path\$" "$work/list.txt" \
+                    || { echo "::error::$file has no $path"; exit 1; }
+                done
+                ;;
+              *) echo "::error::no bundle format for $target"; exit 1 ;;
+            esac
+            rm -rf "$stage" "$work/$target.squashfs"
+          done
+
+          ls -l dist/bundles
+          sha256sum dist/bundles/Ever-Fire-*
+
+      - name: the x86-64 AppImage runs, and the fire inside says this build's version (D-F17-55)
+        # A step of its own: the step above holds the signing credentials on stage and main, and
+        # nothing this job built runs with them.
+        run: |
+          set -euo pipefail
+          # Unpacked by its own runtime (this container has no FUSE); its entry point hands
+          # `fire` to the fire inside.
+          appimage="$(ls dist/bundles/Ever-Fire-*-x86_64.AppImage)"
+          said="$("$appimage" --appimage-extract-and-run fire --version)"
+          echo "$said"
+          echo "$said" | grep -q " $FIRE_BUILD_VERSION " \
+            || { echo "::error::the fire inside $appimage does not say $FIRE_BUILD_VERSION"; exit 1; }
+
+      - name: the bundles document and the channel's pointer (D-F17-22)
+        env:
+          FIRE_RELEASE_KEY_DEV: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' && secrets.FIRE_RELEASE_KEY_DEV || '' }}
+          FIRE_RELEASE_KEY: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/stage' || github.ref == 'refs/heads/main') && secrets.FIRE_RELEASE_KEY || '' }}
+        run: |
+          set -euo pipefail
+          # `--require-desktop`: no document is written for a release whose four desktop bundles
+          # are not all listed (D-F17-82).
+          cargo xtask bundles-manifest --release dist/release.json --dir dist/packages --dir dist/bundles \
+            --require-desktop --out dist/bundles.json --sign-key-env "$FIRE_SIGN_KEY_ENV"
+          cargo xtask pointer --release dist/release.json --bundles dist/bundles.json --out dist/latest.json
+          cat dist/bundles.json dist/latest.json
+
+      - name: the release's documents and every file they list, read as Fire reads them (RC-3)
+        # The release folder this job made, held to the item of the checklist: both documents
+        # verify as a client verifies them, and each program, package and bundle is the file
+        # they list, by size and SHA-256. On `edge` an unsigned build passes as unsigned (a pull
+        # request's is). On `beta` and `stable` it fails, so a run that was not given the release
+        # key stops here, before it publishes. A pull request into `stage` or `main` is never
+        # signed, so the item is not asked of it.
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          channel="${FIRE_CHANNEL:-edge}"
+          if [ "$channel" != "edge" ] && [ "$EVENT" = "pull_request" ]; then
+            echo "not asked of a pull request on ${channel}: its build is never signed"
+            exit 0
+          fi
+          cargo xtask release-check --channel "$channel" --release dist --only RC-3
+
+      - name: the documents sign and verify with a key made here, and a changed byte is refused (A-F17-16)
+        run: |
+          set -euo pipefail
+          fire="$PWD/dist/fire-x86_64-unknown-linux-gnu"
+          chmod +x "$fire"
+          work="$(mktemp -d)"
+          mkdir -p "$work/keys" "$work/release"
+          # A throw-away key: its seed goes to a file of the job's, never to the log. Its role is
+          # the one this channel trusts: `dev` on edge, `release` elsewhere (D-F17-25); a key given
+          # by --update-keys is development trust either way.
+          role=release
+          if [ "${FIRE_CHANNEL:-edge}" = "edge" ]; then role=dev; fi
+          cargo xtask keygen --role "$role" --name job --out "$work/keys" --seed-file "$work/seed"
+          seed="$(cat "$work/seed")"
+          # A copy that is newer than the program that checks it, signed by the job's key.
+          sed 's/"version": "[^"]*"/"version": "99.0.0"/' dist/release.json > "$work/release/release.json"
+          FIRE_JOB_KEY="$seed" cargo xtask sign --document "$work/release/release.json" --sign-key-env FIRE_JOB_KEY
+          root="$work/state"
+          "$fire" state init --state-dir "$root" > /dev/null
+          "$fire" update --check --json --state-dir "$root" --from "$work/release" --update-keys "$work/keys" --channel "${FIRE_CHANNEL:-edge}" | tee "$work/out.json"
+          grep -q '"trust":"development"' "$work/out.json"
+          # One byte changed in what was signed: refused, exit 25.
+          sed -i 's/"sequence": \([0-9]*\)/"sequence": 1\1/' "$work/release/release.json"
+          set +e
+          "$fire" update --check --json --state-dir "$root" --from "$work/release" --update-keys "$work/keys" --channel "${FIRE_CHANNEL:-edge}" > "$work/out.json"
+          status=$?
+          set -e
+          cat "$work/out.json"
+          test "$status" = 25
+          grep -q 'RELEASE_SIGNATURE_INVALID' "$work/out.json"
+          rm -rf "$work"
+
+      - name: install and uninstall the Linux package, into folders of the job's (D-F17-17, D-F17-18)
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          # `fire install`, which the script runs, makes its state root here and not in the
+          # runner's home. This container has no user service manager: the script says the
+          # service is not registered and goes on (exit 48 of `fire install`, D-F17-31).
+          export FIRE_STATE_DIR="$work/state"
+          tar -xzf dist/packages/ever-fire-*-x86_64-unknown-linux-gnu.tar.gz -C "$work"
+          package="$(find "$work" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          ls -la "$package"
+
+          # Without --unsigned, the build installs only when it is signed by a key it trusts: a
+          # pull request's build is unsigned and refused; a push to develop is signed with the dev
+          # key (D-F17-25), which an edge build trusts, so it installs. Into folders of its own.
+          set +e
+          FIRE_STATE_DIR="$work/plain-state" sh "$package/install.sh" --no-service --prefix "$work/plain/.local"
+          status=$?
+          set -e
+          if grep -Eq '"signed": ?true' "$package/release.json"; then
+            test "$status" = 0
+            test -x "$work/plain/.local/bin/fire"
+          else
+            test "$status" != 0
+            test ! -e "$work/plain/.local/bin/fire"
+          fi
+
+          # A file changed by one byte is refused before anything is placed.
+          cp -r "$package" "$work/changed"
+          printf 'x' >> "$work/changed/fire"
+          set +e
+          sh "$work/changed/install.sh" --unsigned --prefix "$work/changed-person/.local"
+          status=$?
+          set -e
+          test "$status" != 0
+          test ! -e "$work/changed-person"
+
+          # For the person: fire, and the list of what was placed.
+          sh "$package/install.sh" --unsigned --prefix "$work/person/.local"
+          "$work/person/.local/bin/fire" --version
+          cat "$work/person/.local/share/ever-fire/installed.txt"
+
+          # The helper and the polkit action, at the system's places, under a folder of the job's.
+          sh "$package/install.sh" --unsigned --helper --destdir "$work/system" --prefix /usr/local
+          test -x "$work/system/usr/local/bin/fire"
+          test -x "$work/system/usr/libexec/ever-fire/fire-helper"
+          test "$(stat -c '%a' "$work/system/usr/libexec/ever-fire/fire-helper")" = 755
+          test "$(stat -c '%a' "$work/system/usr/share/polkit-1/actions/co.ever.fire.helper.policy")" = 644
+          grep -q '<annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/ever-fire/fire-helper</annotate>' \
+            "$work/system/usr/share/polkit-1/actions/co.ever.fire.helper.policy"
+          if command -v xmllint >/dev/null; then
+            xmllint --noout "$work/system/usr/share/polkit-1/actions/co.ever.fire.helper.policy"
+          fi
+
+          # Uninstall: `fire undo --all` finds no state root here (3), the helper's ledger has
+          # nothing open, and everything the list names goes.
+          sh "$package/install.sh" --uninstall --prefix "$work/person/.local"
+          test ! -e "$work/person/.local/bin/fire"
+          test ! -e "$work/person/.local/share/ever-fire/installed.txt"
+          sh "$package/install.sh" --uninstall --destdir "$work/system" --prefix /usr/local
+          test ! -e "$work/system/usr/local/bin/fire"
+          test ! -e "$work/system/usr/libexec/ever-fire/fire-helper"
+          test ! -e "$work/system/usr/share/polkit-1/actions/co.ever.fire.helper.policy"
+          rm -rf "$work"
+
+      - name: Fire updates itself from one built release to another, and refuses one that cannot start (A-F17-28)
+        # On `edge` only: the versions there carry the sequence, so a second build of this commit
+        # with the next sequence is a newer release. Into folders of the job's; no service.
+        run: |
+          set -euo pipefail
+          if [ "${FIRE_CHANNEL:-edge}" != "edge" ]; then
+            echo "skipped on ${FIRE_CHANNEL}: the version of a ${FIRE_CHANNEL} build does not name its sequence"
+            exit 0
+          fi
+          work="$(mktemp -d)"
+          export FIRE_STATE_DIR="$work/state"
+          tar -xzf dist/packages/ever-fire-*-x86_64-unknown-linux-gnu.tar.gz -C "$work"
+          package="$(find "$work" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+
+          # Release A: this build, installed by the script, which makes it an install.
+          sh "$package/install.sh" --unsigned --no-service --prefix "$work/person/.local"
+          fire="$work/person/.local/bin/fire"
+          test -f "$work/person/.local/share/ever-fire/install.json"
+          # Run again it changes nothing (A-F17-26).
+          "$fire" install --method script --release "$work/person/.local/share/ever-fire/release.json" \
+            --unsigned --no-service --json | tee "$work/install.json"
+          grep -q '"unchanged":true' "$work/install.json"
+          a_version="$("$fire" --version | cut -d ' ' -f 2)"
+
+          # Release B: the same commit built again as the next sequence; release C: a program
+          # that exits at once. Both signed by a key made here.
+          b_sequence=$((FIRE_SEQUENCE + 1))
+          c_sequence=$((FIRE_SEQUENCE + 2))
+          b_version="$(cargo xtask version --channel edge --sequence "$b_sequence")"
+          c_version="$(cargo xtask version --channel edge --sequence "$c_sequence")"
+          FIRE_BUILD_VERSION="$b_version" cargo zigbuild --release --locked -p fire-cli \
+            --target x86_64-unknown-linux-gnu.2.35
+          mkdir -p "$work/B" "$work/C" "$work/keys"
+          cp target/x86_64-unknown-linux-gnu/release/fire "$work/B/fire-x86_64-unknown-linux-gnu"
+          printf '#!/bin/sh\nexit 3\n' > "$work/C/fire-x86_64-unknown-linux-gnu"
+          chmod +x "$work/C/fire-x86_64-unknown-linux-gnu"
+          cargo xtask keygen --role dev --name job --out "$work/keys" --seed-file "$work/seed"
+          cargo xtask release-manifest --dist "$work/B" --channel edge --commit "$GITHUB_SHA" \
+            --sequence "$b_sequence" --version "$b_version"
+          cargo xtask release-manifest --dist "$work/C" --channel edge --commit "$GITHUB_SHA" \
+            --sequence "$c_sequence" --version "$c_version"
+          for release in B C; do
+            FIRE_JOB_KEY="$(cat "$work/seed")" cargo xtask sign --document "$work/$release/release.json" \
+              --sign-key-env FIRE_JOB_KEY
+          done
+
+          # C is refused at its preflight, and A stays.
+          set +e
+          "$fire" update --from "$work/C" --update-keys "$work/keys" --json > "$work/c.json"
+          status=$?
+          set -e
+          cat "$work/c.json"
+          test "$status" = 25
+          grep -q 'PREFLIGHT_FAILED' "$work/c.json"
+          "$fire" --version | grep -q " $a_version "
+
+          # B is applied: swapped, and the program says it is B. The document the process that
+          # applied it prints names the release that process is, A, with A's own sequence (D-F17-66).
+          "$fire" update --from "$work/B" --update-keys "$work/keys" --json | tee "$work/b.json"
+          grep -q "\"running\":{\"sequence\":$FIRE_SEQUENCE,\"trust\":\"[a-z]*\",\"version\":\"$a_version\"}" "$work/b.json"
+          "$fire" --version
+          "$fire" --version | grep -q " $b_version "
+          grep -q "\"version\": \"$b_version\"" "$work/person/.local/share/ever-fire/install.json"
+          tail -n 2 "$work/state/update/history.jsonl"
+          rm -rf "$work"
+
+      - name: the Linux exit demo's container phase, as root, the real system root from install to uninstall (F19 D-F19-60)
+        # First the engines' account (F19 D-F19-61 ... D-F19-64): the install makes ever-fire, an
+        # engine of a system root runs as it and reaches its own folders only, the uninstall
+        # removes it. Then the fake controller installs the build headless at system scope into /var/lib/ever-fire,
+        # reads it, scrapes it, makes a key, reaches the endpoint on 127.0.0.2 over TLS, applies a
+        # release with its token, detaches and uninstalls. No service manager runs in this
+        # container: the server is started as a service would start it. Its own target folder, so
+        # nothing a later step builds as the job's user is owned by root.
+        run: |
+          set -euo pipefail
+          fire="$PWD/target/x86_64-unknown-linux-gnu/release/fire"
+          test -x "$fire"
+          run_demo() {
+            FIRE_BIN="$fire" CARGO_TARGET_DIR="${RUNNER_TEMP:-/tmp}/demo-target" FIRE_DEMO_DIR="${RUNNER_TEMP:-/tmp}/demo" \
+              scripts/demo-m8-linux.sh container
+          }
+          if [ "$(id -u)" -eq 0 ]; then
+            run_demo
+          else
+            sudo -E env "PATH=$PATH" "HOME=$HOME" FIRE_BIN="$fire" CARGO_TARGET_DIR="${RUNNER_TEMP:-/tmp}/demo-target" \
+              FIRE_DEMO_DIR="${RUNNER_TEMP:-/tmp}/demo" scripts/demo-m8-linux.sh container
+          fi
+
+      - name: the one-line installers of this channel, stamped (D-F17-30)
+        run: |
+          set -euo pipefail
+          cargo xtask stamp-installers --channel "${FIRE_CHANNEL:-edge}" \
+            --base-url "https://github.com/${GITHUB_REPOSITORY:-ever-co/fire}/releases/download" \
+            --keys crates/fire-update/keys --out dist/installers
+          sh -n dist/installers/install.sh
+          ls -l dist/installers
+
+      - name: sign the one-line Windows installer (Authenticode, as the programs; stage and main)
+        env:
+          AZURE_TENANT_ID: ${{ env.FIRE_WINDOWS_SIGN == 'yes' && secrets.AZURE_TENANT_ID || '' }}
+          AZURE_CLIENT_ID: ${{ env.FIRE_WINDOWS_SIGN == 'yes' && secrets.AZURE_CLIENT_ID || '' }}
+          AZURE_CLIENT_SECRET: ${{ env.FIRE_WINDOWS_SIGN == 'yes' && secrets.AZURE_CLIENT_SECRET || '' }}
+        # The stamped script a person downloads, so that PowerShell's execution policy can hold it to
+        # its publisher; the package's own copy is filled per target inside the archive and is not.
+        run: scripts/ci/windows-sign.sh sign dist/installers/install.ps1
+
+      - name: the one-line installer downloads, verifies and installs from a local server (A-F17-27)
+        run: |
+          set -euo pipefail
+          as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
+          if ! command -v python3 >/dev/null; then
+            as_root apt-get update
+            as_root apt-get install -y --no-install-recommends python3
+          fi
+          work="$(mktemp -d)"
+          export FIRE_STATE_DIR="$work/state"
+          tag="fire-${FIRE_CHANNEL:-edge}-${FIRE_SEQUENCE}"
+          site="$work/site"
+          mkdir -p "$site/fire-${FIRE_CHANNEL:-edge}" "$site/$tag" "$work/keys"
+          # The release as the publish step makes it, signed by a key made here, and the
+          # installer stamped with that key and the local server's address.
+          # The role whose key this channel trusts: `dev` on edge, `release` elsewhere (D-F17-25).
+          role=release
+          if [ "${FIRE_CHANNEL:-edge}" = "edge" ]; then role=dev; fi
+          cargo xtask keygen --role "$role" --name job --out "$work/keys" --seed-file "$work/seed"
+          cp dist/release.json dist/fire-x86_64-unknown-linux-gnu dist/fire-helper-x86_64-unknown-linux-gnu "$site/$tag/"
+          FIRE_JOB_KEY="$(cat "$work/seed")" cargo xtask sign --document "$site/$tag/release.json" --sign-key-env FIRE_JOB_KEY
+          cargo xtask bundles-manifest --release "$site/$tag/release.json" --dir dist/packages --out "$site/$tag/bundles.json"
+          cargo xtask pointer --release "$site/$tag/release.json" --bundles "$site/$tag/bundles.json" \
+            --out "$site/fire-${FIRE_CHANNEL:-edge}/latest.json"
+          port=$((20000 + RANDOM % 20000))
+          base="http://127.0.0.1:$port"
+          cargo xtask stamp-installers --channel "${FIRE_CHANNEL:-edge}" --base-url "$base" \
+            --keys "$work/keys" --out "$work/installers"
+          python3 -m http.server "$port" --bind 127.0.0.1 --directory "$site" > "$work/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 50); do
+            curl --silent --fail --output /dev/null "$base/fire-${FIRE_CHANNEL:-edge}/latest.json" && break
+            sleep 0.2
+          done
+
+          # Installed: the payload verified by the stamped key, the programs by their digests;
+          # `fire install` (compiled-in keys) is told --unsigned, since the job's key is no key it trusts.
+          sh "$work/installers/install.sh" --unsigned --no-service --prefix "$work/person/.local" | tee "$work/install.log"
+          grep -q 'signed by a key Fire trusts' "$work/install.log"
+          "$work/person/.local/bin/fire" --version
+          test -f "$work/person/.local/share/ever-fire/install.json"
+          test -f "$work/person/.local/share/ever-fire/release.payload.json"
+
+          # A program changed by one byte is refused, and nothing is placed.
+          cp "$site/$tag/fire-x86_64-unknown-linux-gnu" "$work/good"
+          printf 'X' | dd of="$site/$tag/fire-x86_64-unknown-linux-gnu" bs=1 seek=1000 conv=notrunc 2>/dev/null
+          set +e
+          sh "$work/installers/install.sh" --unsigned --no-service --prefix "$work/changed/.local"
+          status=$?
+          set -e
+          test "$status" != 0
+          test ! -e "$work/changed/.local/bin/fire"
+          cp "$work/good" "$site/$tag/fire-x86_64-unknown-linux-gnu"
+
+          # A payload whose signature does not hold is refused before any program is fetched.
+          sed -i 's/"sequence":\([0-9]*\)/"sequence":1\1/' "$site/$tag/release.payload.json"
+          set +e
+          sh "$work/installers/install.sh" --unsigned --no-service --prefix "$work/forged/.local" > "$work/forged.log" 2>&1
+          status=$?
+          set -e
+          cat "$work/forged.log"
+          test "$status" != 0
+          grep -q 'does not hold' "$work/forged.log"
+          test ! -e "$work/forged/.local/bin/fire"
+          rm -rf "$work"
+
+      # Publishing (spec F17, D-F17-24): the last steps of this job, because the self-hosted runner
+      # has no store that hands one job's files to the next. Only a push publishes, only after
+      # every check above passed, and only as a pre-release of this repository. That holds for every
+      # channel: a merge into `stage` publishes `beta` and one into `main` publishes `stable` with no
+      # further step, so that merge is the maintainers' decision.
+      - name: publish the release fire-<channel>-<sequence>
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if ! command -v gh >/dev/null 2>&1; then
+            echo "::error::the gh CLI is not installed on this runner"
+            exit 1
+          fi
+          tag="fire-${FIRE_CHANNEL}-${FIRE_SEQUENCE}"
+          echo "FIRE_TAG=$tag" >> "$GITHUB_ENV"
+          # The job's token must be one that writes this repository's releases (the pipeline's
+          # secret store, D-F17-24). Until it is, nothing is published and the run says so.
+          if [ "$(gh api "repos/$GH_REPO" --jq '.permissions.push' 2>/dev/null)" != "true" ]; then
+            echo "::warning::the job's token cannot write releases of $GH_REPO (a GITHUB_TOKEN for it in the pipeline's secret store, D-F17-24): nothing is published"
+            echo "FIRE_PUBLISHED=no" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          # A tag that exists is the same commit built again: a rebuilt program is not byte for
+          # byte the one a client verified, so nothing is uploaded and the pointer stays.
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "release $tag exists: this run uploads nothing and moves no pointer"
+            echo "FIRE_PUBLISHED=no" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          if ! grep -q '"signed": true' dist/release.json; then
+            echo "::warning::$tag is published unsigned: no key for ${FIRE_CHANNEL} ($FIRE_SIGN_KEY_ENV); Fire refuses it without --unsigned"
+          fi
+          assets=(dist/release.json dist/release.payload.json dist/bundles.json dist/bundles.payload.json)
+          for file in dist/fire-* dist/packages/* dist/bundles/* dist/installers/*; do
+            assets+=("$file")
+          done
+          gh release create "$tag" "${assets[@]}" \
+            --target "$GITHUB_SHA" \
+            --title "Fire ${FIRE_CHANNEL} ${FIRE_SEQUENCE} (${FIRE_BUILD_VERSION})" \
+            --notes "Ever Fire ${FIRE_BUILD_VERSION}, channel ${FIRE_CHANNEL}, sequence ${FIRE_SEQUENCE}, commit ${GITHUB_SHA}. Verify release.json against its signature before use (spec F17, D-F17-22)." \
+            --prerelease
+          echo "FIRE_PUBLISHED=yes" >> "$GITHUB_ENV"
+
+      - name: move the channel's pointer forward, never back
+        if: github.event_name == 'push' && env.FIRE_PUBLISHED == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          rolling="fire-${FIRE_CHANNEL}"
+          current=0
+          if gh release view "$rolling" >/dev/null 2>&1; then
+            dir="$(mktemp -d)"
+            if gh release download "$rolling" --pattern latest.json --dir "$dir" >/dev/null 2>&1; then
+              current="$(sed -n 's/.*"sequence": *\([0-9][0-9]*\).*/\1/p' "$dir/latest.json" | head -n 1)"
+            fi
+            rm -rf "$dir"
+          else
+            gh release create "$rolling" \
+              --target "$GITHUB_SHA" \
+              --title "Fire ${FIRE_CHANNEL} (latest)" \
+              --notes "Rolling pointer: latest.json names the newest fire-${FIRE_CHANNEL}-<sequence>." \
+              --prerelease
+          fi
+          if [ "$FIRE_SEQUENCE" -le "${current:-0}" ]; then
+            echo "::notice::the ${FIRE_CHANNEL} pointer already names sequence ${current}, not older than ${FIRE_SEQUENCE}: left as it is"
+            exit 0
+          fi
+          gh release upload "$rolling" dist/latest.json dist/installers/install.sh dist/installers/install.ps1 --clobber
+          echo "fire-${FIRE_CHANNEL}/latest.json now names $FIRE_TAG"
+
+      - name: lints for one Windows and one Apple target (spec F20, D-F20-44)
+        # The `rust` job lints what Linux compiles. Without this step, code under `cfg(windows)`
+        # is linted only on a contributor's own Windows machine, and code under
+        # `cfg(target_os = "macos")` nowhere.
+        # Here, because the two cross toolchains are: a dependency whose build script compiles C
+        # needs the target's compiler even to be checked. One target per operating system; the
+        # code differs by system, and the processor's branches are covered by Linux x86-64 above
+        # and Apple ARM64 here.
+        #
+        # The job's last step, after the release is published: a finding makes the run red, as a
+        # finding of the `rust` job does, and holds back no release the six builds made. Both
+        # targets are linted before the step fails, and `--keep-going` lists every crate's
+        # findings, so one run shows everything there is to fix.
+        env:
+          CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER: x86_64-w64-mingw32-clang
+          CC_x86_64_pc_windows_gnullvm: x86_64-w64-mingw32-clang
+          AR_x86_64_pc_windows_gnullvm: llvm-ar
+        run: |
+          set -uo pipefail
+          # Both targets in one run, side by side, as the builds are. Through the driver the Apple
+          # build uses, so that a build script finds the same C compiler for that target that the
+          # build found; the Windows target's compiler is the one named above, as its build's is.
+          if ! cargo-zigbuild clippy --workspace --all-targets --locked --keep-going \
+            --target x86_64-pc-windows-gnullvm --target aarch64-apple-darwin -- -D warnings; then
+            echo "::error::a lint of the Windows or the Apple target failed (above)"
+            exit 1
+          fi
+
+      - name: Fire's system scope, left fresh for the next job
+        if: always()
+        run: scripts/ci/fresh-system-scope.sh
+
+  # Run the same cross-builds without granting write access to the release job's token.
+  targets-pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 100
+    env: *target_environment
+    steps: *target_steps

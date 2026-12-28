@@ -1,0 +1,2 @@
+Blocked request. This host ("attacker.example") is not allowed.
+To allow this host, add "attacker.example" to `server.allowedHosts` in vite.config.js.

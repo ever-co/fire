@@ -1,0 +1,1 @@
+{"error":{"code":"kb_not_synced","exit_code":20,"message":"no knowledge base has been synced yet: run `fire kb sync`"}}

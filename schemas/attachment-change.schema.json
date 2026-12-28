@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AttachmentChange",
+  "description": "The body of `POST /fire/v1/attachment/change` (D-F19-7): any of the fields, at least one.\nClosed.",
+  "type": "object",
+  "properties": {
+    "controller": {
+      "description": "A new name for the controller.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Controller"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "labels": {
+      "description": "The labels: replaces the whole map.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "listen_extra": {
+      "description": "The extra address; `null` closes it.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ListenExtra"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "policy": {
+      "description": "The parts given replace those parts; a part given as `null` goes back to the person's\nsetting.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PolicyChange"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "telemetry_to_controller": {
+      "description": "The telemetry switch.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Controller": {
+      "description": "The controller as the attachment names it. Shown to the person, never interpreted.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "1 to 64 printable characters.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "LicencePolicy": {
+      "description": "Licences in the policy (D-F19-13).",
+      "type": "object",
+      "properties": {
+        "accept": {
+          "description": "Plain licences are accepted on the operator's behalf: the consent `licence` is the\npolicy's to give.",
+          "type": "boolean"
+        },
+        "restrictions": {
+          "description": "The restrictions a model's licence may carry and still be planned, and for which the\nconsent `restricted_licence` is the policy's to give. Never `none`.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Restriction"
+          }
+        }
+      },
+      "required": [
+        "accept"
+      ]
+    },
+    "ListenExtra": {
+      "description": "The extra address the data plane is served on while attached (D-F19-22).",
+      "type": "object",
+      "properties": {
+        "address": {
+          "description": "An IP address literal of a private network, or a loopback address other than\n`127.0.0.1`.",
+          "type": "string",
+          "format": "ip"
+        },
+        "hostnames": {
+          "description": "Lower-case DNS names the listener also answers to in `Host`, at most eight.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "port": {
+          "description": "The port, 1024 to 65535. Absent: the main listener's.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        }
+      },
+      "required": [
+        "address"
+      ]
+    },
+    "PolicyChange": {
+      "description": "The parts of the policy a change names: absent leaves a part, `null` removes it.",
+      "type": "object",
+      "properties": {
+        "licences": {
+          "description": "Licences.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LicencePolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reboot": {
+          "description": "Restarts.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RebootPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "risky_steps": {
+          "description": "Risky steps.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskySteps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "share_results": {
+          "description": "Sharing.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "updates": {
+          "description": "Updates.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UpdatesPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "RebootPolicy": {
+      "description": "What happens when a reboot is needed.",
+      "oneOf": [
+        {
+          "description": "Ask the user: now or later.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Fire reboots the machine itself.",
+          "type": "string",
+          "const": "self"
+        },
+        {
+          "description": "Report that a reboot is needed and let a controller do it.",
+          "type": "string",
+          "const": "delegate"
+        }
+      ]
+    },
+    "Restriction": {
+      "description": "What a licence restricts.",
+      "oneOf": [
+        {
+          "description": "Nothing that affects a local install.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Commercial use below a revenue or user threshold only.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "Nothing for whoever installs and runs it; duties for whoever passes it on or changes it.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use for what the publisher's use policy names is excluded, and the policy passes on with\nthe model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use by a named kind of business is excluded without a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only.",
+          "type": "string",
+          "const": "research-only"
+        },
+        {
+          "description": "A restriction this Fire has no word for. Fire's own word, which no knowledge base writes:\na model's entry that states its restriction in a word of a newer knowledge base is read\nwith this in its place, so that the model is kept out by name and for that reason (spec\nF03, D-F03-53). No class of a licences policy is ever the class of it.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "RiskySteps": {
+      "description": "What happens when a step needs elevation or disrupts the machine.",
+      "oneOf": [
+        {
+          "description": "One click per step group, at the moment it runs.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Runs without a click. Still reviewed recipes only.",
+          "type": "string",
+          "const": "auto"
+        }
+      ]
+    },
+    "UpdatesPolicy": {
+      "description": "Who applies a release while attached.",
+      "oneOf": [
+        {
+          "description": "The person's own `updates.mode` applies.",
+          "type": "string",
+          "const": "self"
+        },
+        {
+          "description": "Only the controller applies a release (D-F19-18).",
+          "type": "string",
+          "const": "managed"
+        }
+      ]
+    }
+  }
+}

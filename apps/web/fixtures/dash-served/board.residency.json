@@ -1,0 +1,1 @@
+{"devices":[],"instances":[{"claim":[{"bytes":5298464768,"device":"ram","pool":"ram"}],"in_flight":0,"model":"model.qwen3-6-35b-a3b","offers":["unload"],"residency":"resident","service_id":"svc_01M8DGSVW4RFEAZ5NXZV3J1XDW","slot":"text","state":"ready"}]}

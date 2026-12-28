@@ -1,0 +1,122 @@
+{
+  "artifacts_index": {
+    "path": "index/artifacts.json",
+    "sha256": "92218a390fa424cccdfaf45e8896db68d8a615a00cc89a8b0f609e01e7186062"
+  },
+  "bundle": {
+    "bytes": 104485,
+    "name": "kb-1-edge-43.tar.zst",
+    "sha256": "39c485141e48ee8fec95af045acb79ef11196dabb9408b514ed4f8dfb37e3f0f",
+    "unpacked_bytes": 313691
+  },
+  "channel": "edge",
+  "created": "2026-11-13T19:11:34Z",
+  "expires": "2026-11-27T19:11:34Z",
+  "files": [
+    {
+      "bytes": 58,
+      "path": "index/adapters.json",
+      "sha256": "33bce25a1553f70019e6e0e899da669321822743b9131d107fa98d041d2c8cc0"
+    },
+    {
+      "bytes": 200557,
+      "path": "index/articles.json",
+      "sha256": "8741466db12cad373846b985e92076f4818a5d0f3b995f1ddfb9e041c5b09a5e"
+    },
+    {
+      "bytes": 22402,
+      "path": "index/artifacts.json",
+      "sha256": "92218a390fa424cccdfaf45e8896db68d8a615a00cc89a8b0f609e01e7186062"
+    },
+    {
+      "bytes": 55,
+      "path": "index/bench.json",
+      "sha256": "9ed267fd79430cdc5410683e4fe08815f4e40557a25305d78e3b784d5884a2ec"
+    },
+    {
+      "bytes": 3480,
+      "path": "index/brains.json",
+      "sha256": "d36e3137d8da283be8bb69f8ae8553823f266b70a6d1d263542f8920d938095e"
+    },
+    {
+      "bytes": 14707,
+      "path": "index/classes.json",
+      "sha256": "60afa4b5bcd6351cfdb2a7cd2f30b80ee7797a83ad359763a4e5df64ba18e1e6"
+    },
+    {
+      "bytes": 30469,
+      "path": "index/models.json",
+      "sha256": "fb09fcc560d8da4acf61f9eaa7b0bde41047e555fbdecfce1d9c015972c8a738"
+    },
+    {
+      "bytes": 6396,
+      "path": "index/policy.json",
+      "sha256": "ed0ddbf02aba4395f7292428b9e67cac2239797be019f10999ac662c592071e1"
+    },
+    {
+      "bytes": 11089,
+      "path": "index/prompts.json",
+      "sha256": "7b1622dc7b9b99e6a8ee20fa3babf1f5aa4418e95e9bd19aedc7fa11693d5b1e"
+    },
+    {
+      "bytes": 2125,
+      "path": "index/providers.json",
+      "sha256": "a08fe693a0fb119585940ab0b6fc5abc87c868ecc6c9cd3039f0851c403b31b6"
+    },
+    {
+      "bytes": 12113,
+      "path": "index/recipes.json",
+      "sha256": "d58e81c68b153d89065d8650dbb6cf378093ab603cc3b9ea82e1c396008162c3"
+    },
+    {
+      "bytes": 10128,
+      "path": "index/results.json",
+      "sha256": "a4ee800b1695736c9b4715f30d19c063dc2b5ba118a9a3999fa98a52aaf230cd"
+    },
+    {
+      "bytes": 54,
+      "path": "index/scan.json",
+      "sha256": "288bb0878b4e6e0aa6cba113bec22bbdd323105529f7efb806109d2a8b49db15"
+    },
+    {
+      "bytes": 58,
+      "path": "index/services.json",
+      "sha256": "afc73768eb29076d4d6502324ea2fe11c073107c8c948f7fe9df991548f32c3a"
+    }
+  ],
+  "hosts": [
+    "ap-southeast-1.aws.cdn.hf.co",
+    "asia-southeast1.us.gcp.cdn.hf.co",
+    "aws.cdn.hf.co",
+    "cdn-lfs-eu-1.hf.co",
+    "cdn-lfs-us-1.hf.co",
+    "cdn-lfs.hf.co",
+    "eu-west-3.aws.cdn.hf.co",
+    "europe-west4.us.gcp.cdn.hf.co",
+    "github.com",
+    "huggingface.co",
+    "release-assets.githubusercontent.com",
+    "transfer.xethub-eu.hf.co",
+    "transfer.xethub.hf.co",
+    "us-central1.us.gcp.cdn.hf.co",
+    "us-east-1.aws.cdn.hf.co",
+    "us-east1.us.gcp.cdn.hf.co",
+    "us-west-2.aws.cdn.hf.co",
+    "us-west4.us.gcp.cdn.hf.co",
+    "us.aws.cdn.hf.co",
+    "us.gcp.cdn.hf.co"
+  ],
+  "keys": {
+    "next": []
+  },
+  "min_fire_version": "0.1.0",
+  "release": 43,
+  "schema": "ever-fire/kb@1",
+  "signatures": {
+    "policy": "dev-or-maintainer-and-ci"
+  },
+  "source": {
+    "commit": "b7f42f14aa2b9e2574d7f4544631920248771c4d",
+    "repo": "ever-co/fire-kb"
+  }
+}

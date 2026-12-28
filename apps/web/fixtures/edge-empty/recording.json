@@ -1,0 +1,368 @@
+{
+  "set": "edge-empty",
+  "recorded_at": "2026-11-15T23:31:06.939Z",
+  "fire": {
+    "version": "0.1.0",
+    "commit": "b9ffa5ff37c9",
+    "channel": "edge",
+    "profile": "debug",
+    "target": "x86_64-pc-windows-msvc"
+  },
+  "kb": null,
+  "exchanges": [
+    {
+      "name": "status",
+      "file": "status.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "kb",
+      "file": "kb.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/kb",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 409,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "machine",
+      "file": "machine.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/machine",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "machine-class",
+      "file": "machine-class.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/machine/class",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 409,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "brain",
+      "file": "brain.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/brain",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 409,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "catalog",
+      "file": "catalog.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 409,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "services",
+      "file": "services.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/services",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "active",
+      "file": "active.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/active",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "runs",
+      "file": "runs.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 200,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "judged-balanced",
+      "file": "judged-balanced.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog/models?slot=text&intent=balanced",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 409,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "events",
+      "file": "events.txt",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/events",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "text/event-stream"
+      },
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8"
+    },
+    {
+      "name": "development-server-foreign-host",
+      "file": "development-server-foreign-host.txt",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "attacker.example",
+        "accept": "application/json"
+      },
+      "status": 403,
+      "content_type": "text/plain"
+    },
+    {
+      "name": "forwarder-other-port",
+      "file": "forwarder-other-port.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:1",
+        "accept": "application/json"
+      },
+      "status": 403,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "forwarder-foreign-origin",
+      "file": "forwarder-foreign-origin.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json",
+        "origin": "http://attacker.example"
+      },
+      "status": 403,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "forwarder-cross-site",
+      "file": "forwarder-cross-site.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json",
+        "sec-fetch-site": "cross-site"
+      },
+      "status": 403,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "forwarder-post",
+      "file": "forwarder-post.json",
+      "to": "forwarder",
+      "method": "POST",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 405,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "credential-in-address",
+      "file": "credential-in-address.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status?token=not-a-token",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 400,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "query-not-allowed",
+      "file": "query-not-allowed.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/status?verbose=1",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 400,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "unknown-path",
+      "file": "unknown-path.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/nothing-here",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "unknown-run",
+      "file": "unknown-run.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_00000000000000000000000000",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "unknown-run.plan",
+      "file": "unknown-run.plan.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/runs/run_00000000000000000000000000/plan",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 404,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "judged-unknown-model",
+      "file": "judged-unknown-model.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog/models?slot=text&intent=balanced&model=model.not-in-any-release",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 409,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "judged-unknown-intent",
+      "file": "judged-unknown-intent.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog/models?slot=text&intent=cleverest",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 400,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "judged-no-intent",
+      "file": "judged-no-intent.json",
+      "to": "forwarder",
+      "method": "GET",
+      "path": "/fire/v1/catalog/models?slot=text",
+      "sent": {
+        "host": "127.0.0.1:34741",
+        "accept": "application/json"
+      },
+      "status": 400,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "fire-no-token",
+      "file": "fire-no-token.json",
+      "to": "fire",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:34731",
+        "accept": "application/json"
+      },
+      "status": 401,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "fire-foreign-host",
+      "file": "fire-foreign-host.json",
+      "to": "fire",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "attacker.example",
+        "accept": "application/json"
+      },
+      "status": 403,
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "name": "fire-page-on-another-port",
+      "file": "fire-page-on-another-port.json",
+      "to": "fire",
+      "method": "GET",
+      "path": "/fire/v1/status",
+      "sent": {
+        "host": "127.0.0.1:34731",
+        "accept": "application/json",
+        "origin": "http://127.0.0.1:34741"
+      },
+      "status": 403,
+      "content_type": "application/json; charset=utf-8"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TelemetryEvent",
+  "description": "One line of `telemetry/events/<yyyy-mm-dd>.jsonl`, and of the cursor feed (D-F18-5).",
+  "type": "object",
+  "properties": {
+    "at": {
+      "description": "When it happened. Absent only on a `gap` line.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "data": {
+      "description": "Its figures: a small object per kind (D-F18-5).",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "kind": {
+      "description": "What it is about.",
+      "$ref": "#/$defs/TelemetryEventKind"
+    },
+    "seq": {
+      "description": "Rises by one per event across day files, from 1. `null` only on a `gap` line.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "seq",
+    "kind",
+    "data"
+  ],
+  "$defs": {
+    "TelemetryEventKind": {
+      "description": "What a [`TelemetryEvent`] is about (D-F18-5).",
+      "oneOf": [
+        {
+          "description": "A minute was written; `data` is the minute.",
+          "type": "string",
+          "const": "minute"
+        },
+        {
+          "description": "A run ended.",
+          "type": "string",
+          "const": "run"
+        },
+        {
+          "description": "A benchmark wrote its record.",
+          "type": "string",
+          "const": "benchmark"
+        },
+        {
+          "description": "An instance changed state.",
+          "type": "string",
+          "const": "service"
+        },
+        {
+          "description": "An update ended.",
+          "type": "string",
+          "const": "update"
+        },
+        {
+          "description": "A knowledge-base release was accepted.",
+          "type": "string",
+          "const": "kb"
+        },
+        {
+          "description": "An exchange with the ingest ended.",
+          "type": "string",
+          "const": "sharing"
+        },
+        {
+          "description": "The attachment to a controller changed (spec F19, D-F19-24): attach, change, rotation,\ndetach. `data` says the act, who made it, the attachment's id and revision — never a\nlabel, the controller's name or anything of its token.",
+          "type": "string",
+          "const": "attachment"
+        },
+        {
+          "description": "Only in the cursor feed: events were pruned between the reader's cursor and the oldest\none kept. Never written to a file.",
+          "type": "string",
+          "const": "gap"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

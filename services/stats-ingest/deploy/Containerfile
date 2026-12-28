@@ -1,0 +1,26 @@
+# The stats ingest's image (spec F18, D-F18-21). It is built and deployed outside this repository
+# once its hosts are chosen — nothing in this repository points at a deployed ingest, and no Fire
+# build names an address until then.
+#
+# One image, two uses: `stats-ingest serve` behind the ingress (TLS ends there; its access log is
+# off for this host), and the daily scheduled job `publish.sh`, which needs `git`, the code host's
+# command-line tool and the knowledge base's own `kb` tool on its path.
+
+FROM rust:1.99-bookworm AS build
+WORKDIR /src
+COPY . .
+RUN cargo build --release -p stats-ingest
+
+FROM debian:bookworm-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates git gh \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/target/release/stats-ingest /usr/local/bin/stats-ingest
+COPY services/stats-ingest/deploy/publish.sh /usr/local/bin/stats-publish
+# The volume: incoming/, rejected/, published/ (D-F18-17, D-F18-19), and the knowledge-base
+# state roots the ingest checks rows against.
+VOLUME ["/data"]
+USER 65532:65532
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/stats-ingest"]
+CMD ["serve", "--listen", "0.0.0.0:8080", "--data", "/data/rows", "--kb-root", "/data/kb"]

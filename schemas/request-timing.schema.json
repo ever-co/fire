@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RequestTiming",
+  "description": "What one request leaves behind. It holds no part of the request's or the answer's text, no\nheader, no address and no path.",
+  "type": "object",
+  "properties": {
+    "at": {
+      "description": "When the request's body had been read.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "completion_tokens": {
+      "description": "Tokens generated, as the engine's own answer counted them. Absent: the engine's answer\ndid not state one.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "convert_ms": {
+      "description": "How long the media helpers took to convert its file, in milliseconds on the monotonic\nclock (spec F11, D-F11-46). Absent: nothing was converted.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "in_flight": {
+      "description": "How many requests were being served by the same instance when this one arrived. `0` is\na count: none were.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "job": {
+      "description": "The job the request made or read (spec F11, D-F11-47). Absent: it is not about a job.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/JobId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "key_id": {
+      "description": "The stored key that opened the endpoint. Absent: no stored key was matched — the\nrequest was refused, or it used a run's own key, which is never stored.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KeyId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "load_wait_ms": {
+      "description": "How long the request waited for its model to be loaded, in milliseconds on the\nmonotonic clock (spec F11, D-F11-54). Absent: it did not wait for a load. `0` is a\nmeasurement.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "model": {
+      "description": "The model the request named. Absent: it named none, or the name is not a configured\nmodel's — what a client sent is not recorded.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KbRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "prompt_tokens": {
+      "description": "Tokens of the prompt, as the engine's own answer counted them. Absent: the engine's\nanswer did not state one. Fire counts no token itself, so absent is never nought.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "queued_ms": {
+      "description": "From the moment the body was read to the moment the request was let through to the\nengine, in milliseconds on the monotonic clock. `0` is a measurement: it did not wait.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "request_bytes": {
+      "description": "Bytes of the request's body.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "response_bytes": {
+      "description": "Bytes of the answer's body.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "route": {
+      "description": "Which of the endpoint's routes was asked. Absent: the path is none this build serves.\nThe path itself is never recorded.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Route"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source": {
+      "description": "Who wrote the answer.",
+      "$ref": "#/$defs/AnswerSource"
+    },
+    "status": {
+      "description": "The status of the answer.",
+      "type": "integer",
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0
+    },
+    "stream": {
+      "description": "Whether the answer was relayed as a stream.",
+      "type": "boolean"
+    },
+    "total_ms": {
+      "description": "From the moment the body was read to the last byte written to the client, in\nmilliseconds on the monotonic clock.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "upstream_first_byte_ms": {
+      "description": "From sending the request to the engine to the first byte of its answer's body, in\nmilliseconds on the monotonic clock. Absent: the request never reached an engine.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "at",
+    "status",
+    "stream",
+    "source",
+    "in_flight",
+    "queued_ms",
+    "total_ms",
+    "request_bytes",
+    "response_bytes"
+  ],
+  "$defs": {
+    "AnswerSource": {
+      "description": "Who wrote an answer: the value of the `Fire-Source` header.",
+      "oneOf": [
+        {
+          "description": "The engine: its status and its bytes, forwarded.",
+          "type": "string",
+          "const": "engine"
+        },
+        {
+          "description": "Fire's router: one of its own documents.",
+          "type": "string",
+          "const": "router"
+        }
+      ]
+    },
+    "JobId": {
+      "type": "string",
+      "pattern": "^job_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "KeyId": {
+      "type": "string",
+      "pattern": "^key_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "Route": {
+      "description": "A route of the model endpoint, as the knowledge base names it.",
+      "oneOf": [
+        {
+          "description": "Chat completions.",
+          "type": "string",
+          "const": "chat"
+        },
+        {
+          "description": "Text completions.",
+          "type": "string",
+          "const": "completions"
+        },
+        {
+          "description": "Responses.",
+          "type": "string",
+          "const": "responses"
+        },
+        {
+          "description": "Messages.",
+          "type": "string",
+          "const": "messages"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "audio_transcriptions"
+        },
+        {
+          "description": "Speech to translated text.",
+          "type": "string",
+          "const": "audio_translations"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "audio_speech"
+        },
+        {
+          "description": "Images from text.",
+          "type": "string",
+          "const": "images_generations"
+        },
+        {
+          "description": "Images edited.",
+          "type": "string",
+          "const": "images_edits"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "videos"
+        },
+        {
+          "description": "A realtime session.",
+          "type": "string",
+          "const": "realtime"
+        },
+        {
+          "description": "The list of models.",
+          "type": "string",
+          "const": "models"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

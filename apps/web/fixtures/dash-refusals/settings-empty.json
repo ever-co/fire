@@ -1,0 +1,1 @@
+{"error":{"code":"bad_request","exit_code":43,"message":"the body of this path names at least one of `keyless_loopback` (true or false) and `updates_mode` (`ask`, `auto_patch` or `managed`), and nothing else","reason":"BODY_INVALID"}}

@@ -1,0 +1,26 @@
+[package]
+name = "fire-brain"
+description = "The setup brains: one trait over a local sidecar, the hosted gateway, the user's own key and no model at all, with Fire's own validation of every answer (spec F07)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fire-state = { workspace = true }
+fire-types = { workspace = true }
+# The selection is served by the local API, whose OpenAPI document is generated from the types
+# that serve the responses (spec F12, D-F12-23).
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

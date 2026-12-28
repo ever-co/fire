@@ -1,0 +1,53 @@
+Ever Fire
+Copyright 2026 Ever Co. LTD and contributors
+
+This product is licensed under the Apache License, Version 2.0; the licence is in LICENSE.
+
+This product includes software developed as part of the Ever family of products
+(https://ever.co).
+
+The programs it ships contain third-party software, each part under its own licence.
+THIRD-PARTY-NOTICES.txt lists every part with the text of its licence.
+
+Third-party material in this repository
+---------------------------------------
+
+Device ids (recorded releases of the knowledge base, under crates/fire-types/tests/kb/ and
+crates/fire-eval/fixtures/release/)
+  Fire's tests read these files; no program it ships contains them. The PCI device ids of graphics cards in
+  them are read from the PCI ID repository (https://pci-ids.ucw.cz, https://github.com/pciutils/pciids),
+  maintained by Albert Pool, Martin Mares and other volunteers. The list may be used under the GNU General
+  Public License, version 2 or later, or the 3-clause BSD licence, at the user's choice: this project uses it
+  under the 3-clause BSD licence, given below. Single ids are taken from it, and no part of its text.
+
+    Copyright (c) Martin Mares and Albert Pool
+
+    Redistribution and use in source and binary forms, with or without modification, are permitted provided that
+    the following conditions are met:
+
+    1. Redistributions of source code must retain the above copyright notice, this list of conditions and the
+       following disclaimer.
+    2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the
+       following disclaimer in the documentation and/or other materials provided with the distribution.
+    3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or
+       promote products derived from this software without specific prior written permission.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED
+    WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+    PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY
+    DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+    PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+    CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+    OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+    DAMAGE.
+
+  The ids that tell AMD's compute targets apart are also read from two tables, each cited in those files and
+  each under the MIT License: AMD's `device_info` (Copyright Advanced Micro Devices, Inc.) and the `amdgpu`
+  driver of the Linux kernel, whose file carries its own MIT notice (Copyright 2000 VA Linux Systems, Inc.).
+  Single ids are taken from them, and no code.
+
+Facts and figures of other projects (crates/fire-eval/fixtures/release/edge-176/ and edge-270/)
+  CREDITS.md names each project, its copyright holder and its licence.
+
+Ever® and Ever Fire™ are trademarks of Ever Co. LTD. The Apache License does not grant permission to use
+them.

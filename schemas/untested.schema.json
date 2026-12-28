@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Untested",
+  "description": "What a document shows of a tier candidate's build, wherever it shows one: a plan's chosen,\nranked and kept-out candidates, the catalogue, a slot's status (spec F12, D-F12-144).\n\nIt is everything that is known of the file and nothing that is not: where it is on the hub\nat which commit, its size and digest as the hub published them, what it says it was made\nfrom, and its licence as the tier states it.",
+  "type": "object",
+  "properties": {
+    "architecture": {
+      "description": "The architecture name its file declares.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "base": {
+      "description": "The repository it says it was made from.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "bytes": {
+      "description": "The file's size, as the hub published it.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "file": {
+      "description": "The file's path in the repository.",
+      "type": "string"
+    },
+    "gated": {
+      "description": "Whether, and how, the hub gates the repository.",
+      "$ref": "#/$defs/CandidateGated"
+    },
+    "licence": {
+      "description": "Its licence, as the tier states it, with the step its class asks.",
+      "$ref": "#/$defs/UntestedLicence"
+    },
+    "like": {
+      "description": "The curated model it is planned like: its base, or itself, is that model's repository.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KbRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "popularity": {
+      "description": "How often it is downloaded, 0 to 9 on the tier's own scale. An order for a list, never\na score of quality.",
+      "type": "integer",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0
+    },
+    "read": {
+      "description": "The day the tier was read from the hub.",
+      "type": "string"
+    },
+    "repo": {
+      "description": "The hub repository, `owner/name`.",
+      "type": "string"
+    },
+    "revision": {
+      "description": "The commit its files were read at.",
+      "type": "string"
+    },
+    "sha256": {
+      "description": "The file's SHA-256, as the hub published it.",
+      "$ref": "#/$defs/Sha256Hex"
+    }
+  },
+  "required": [
+    "repo",
+    "revision",
+    "file",
+    "bytes",
+    "sha256",
+    "popularity",
+    "gated",
+    "read",
+    "licence"
+  ],
+  "$defs": {
+    "CandidateGated": {
+      "enum": [
+        false,
+        "auto",
+        "manual"
+      ]
+    },
+    "Commercial": {
+      "description": "Whether a licence allows commercial use.",
+      "oneOf": [
+        {
+          "description": "Allowed.",
+          "type": "string",
+          "const": "yes"
+        },
+        {
+          "description": "Not allowed.",
+          "type": "string",
+          "const": "no"
+        },
+        {
+          "description": "Allowed within limits the licence states.",
+          "type": "string",
+          "const": "limited"
+        }
+      ]
+    },
+    "ConsentFlag": {
+      "description": "Something the user must agree to before a variant may run.",
+      "oneOf": [
+        {
+          "description": "A licence has to be accepted before the download.",
+          "type": "string",
+          "const": "licence"
+        },
+        {
+          "description": "The download is larger than the knowledge base's threshold.",
+          "type": "string",
+          "const": "large_download"
+        },
+        {
+          "description": "Anything is downloaded at all, which may cost on a metered connection.",
+          "type": "string",
+          "const": "metered_network"
+        },
+        {
+          "description": "The licence restricts what the result may be used for.",
+          "type": "string",
+          "const": "restricted_licence"
+        },
+        {
+          "description": "The model has not been run by the project: a build of the knowledge base's candidates,\nwhich a person asked for, by naming it or by picking it on the review. Fire asks for it\nitself, and no policy gives it.",
+          "type": "string",
+          "const": "untested_model"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "LicenceBy": {
+      "description": "What told that a candidate's terms are its model's own and not its tag's.",
+      "oneOf": [
+        {
+          "description": "The repository it says it was made from.",
+          "type": "string",
+          "const": "base"
+        },
+        {
+          "description": "The architecture its file declares.",
+          "type": "string",
+          "const": "architecture"
+        }
+      ]
+    },
+    "LicenceClass": {
+      "description": "The licence class of a family, as the licences policy names its classes.",
+      "oneOf": [
+        {
+          "description": "Commercial use without conditions that affect a local install.",
+          "type": "string",
+          "const": "permissive"
+        },
+        {
+          "description": "Commercial use below a stated threshold.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "The family's members differ, so each member's own licence decides.",
+          "type": "string",
+          "const": "mixed"
+        },
+        {
+          "description": "Any use, and duties for whoever passes the model on or changes it. Never shown as\npermissive.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use except for what the publisher's use policy names, which passes on with the model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use except by a named kind of business, which needs a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only, which is narrower than non-commercial.",
+          "type": "string",
+          "const": "research-only"
+        }
+      ]
+    },
+    "LicenceUi": {
+      "description": "The strongest step a licence class needs before Fire downloads what it covers.",
+      "oneOf": [
+        {
+          "description": "Nothing.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "The user is told.",
+          "type": "string",
+          "const": "notice"
+        },
+        {
+          "description": "The user accepts explicitly.",
+          "type": "string",
+          "const": "accept"
+        },
+        {
+          "description": "Offered only when the user has switched the class on.",
+          "type": "string",
+          "const": "off-by-default"
+        }
+      ]
+    },
+    "Restriction": {
+      "description": "What a licence restricts.",
+      "oneOf": [
+        {
+          "description": "Nothing that affects a local install.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Commercial use below a revenue or user threshold only.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "Nothing for whoever installs and runs it; duties for whoever passes it on or changes it.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use for what the publisher's use policy names is excluded, and the policy passes on with\nthe model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use by a named kind of business is excluded without a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only.",
+          "type": "string",
+          "const": "research-only"
+        },
+        {
+          "description": "A restriction this Fire has no word for. Fire's own word, which no knowledge base writes:\na model's entry that states its restriction in a word of a newer knowledge base is read\nwith this in its place, so that the model is kept out by name and for that reason (spec\nF03, D-F03-53). No class of a licences policy is ever the class of it.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "UntestedLicence": {
+      "description": "The licence of a tier candidate, as it is shown (spec F05, D-F05-42): the tier's own\nsentence, the uploader's tag, the terms the knowledge base's table gives, what they restrict\nin its words, and the step the release's policy asks of the class.",
+      "type": "object",
+      "properties": {
+        "by": {
+          "description": "Present when the terms shown are the model's own and not the tag's, and says what told.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LicenceBy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "claim": {
+          "description": "What is said of every licence in the tier, word for word as the signed manifest holds\nit. Absent in a release from before the sentence: none is then shown, and none made up.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "class": {
+          "description": "The licence's class in the release's policy.",
+          "$ref": "#/$defs/LicenceClass"
+        },
+        "commercial": {
+          "description": "Whether commercial use is allowed.",
+          "$ref": "#/$defs/Commercial"
+        },
+        "consent": {
+          "description": "The consents the class asks, beside the one every tier candidate asks.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConsentFlag"
+          }
+        },
+        "describe": {
+          "description": "The class in a sentence, as the release's policy words it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_licence": {
+          "description": "The licence of the model the candidate points to, where the tier names it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "With the tag `other`: the licence the repository's card names.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page": {
+          "description": "The repository's own page, where the licence text is: the tier carries none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "restricted": {
+          "description": "What it restricts, by the name of its class; `none` only for a permissive one.",
+          "$ref": "#/$defs/Restriction"
+        },
+        "says": {
+          "description": "What the licence restricts, in the knowledge base's words. Absent on a permissive one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spdx": {
+          "description": "The licence the terms shown are those of.",
+          "type": "string"
+        },
+        "step": {
+          "description": "The step the class asks before a download. Absent: the release's policy has no row for\nthe class that this Fire reads, and the candidate is then not offered.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LicenceUi"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tag": {
+          "description": "The hub's licence tag on the repository, as its uploader set it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tag",
+        "spdx",
+        "commercial",
+        "class",
+        "restricted"
+      ]
+    }
+  }
+}

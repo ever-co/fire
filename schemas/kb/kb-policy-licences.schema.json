@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LicencesPolicy",
+  "description": "`policy/licences.yaml`: what each licence class requires before Fire downloads or runs the\nthing it covers.",
+  "type": "object",
+  "properties": {
+    "classes": {
+      "description": "The classes this Fire reads. A row it does not read is in [`LicencesPolicy::unread`] and\nnot here.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LicenceClassPolicy"
+      }
+    },
+    "restricted_spdx": {
+      "description": "SPDX identifiers that always carry a restriction.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RestrictedSpdx"
+      }
+    },
+    "reviewed": {
+      "description": "When the file was last reviewed.",
+      "$ref": "#/$defs/KbDate"
+    },
+    "sources": {
+      "description": "Where the rules come from.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceRef"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "classes",
+    "sources",
+    "reviewed"
+  ],
+  "$defs": {
+    "ConsentFlag": {
+      "description": "Something the user must agree to before a variant may run.",
+      "oneOf": [
+        {
+          "description": "A licence has to be accepted before the download.",
+          "type": "string",
+          "const": "licence"
+        },
+        {
+          "description": "The download is larger than the knowledge base's threshold.",
+          "type": "string",
+          "const": "large_download"
+        },
+        {
+          "description": "Anything is downloaded at all, which may cost on a metered connection.",
+          "type": "string",
+          "const": "metered_network"
+        },
+        {
+          "description": "The licence restricts what the result may be used for.",
+          "type": "string",
+          "const": "restricted_licence"
+        },
+        {
+          "description": "The model has not been run by the project: a build of the knowledge base's candidates,\nwhich a person asked for, by naming it or by picking it on the review. Fire asks for it\nitself, and no policy gives it.",
+          "type": "string",
+          "const": "untested_model"
+        }
+      ]
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "LicenceClass": {
+      "description": "The licence class of a family, as the licences policy names its classes.",
+      "oneOf": [
+        {
+          "description": "Commercial use without conditions that affect a local install.",
+          "type": "string",
+          "const": "permissive"
+        },
+        {
+          "description": "Commercial use below a stated threshold.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "The family's members differ, so each member's own licence decides.",
+          "type": "string",
+          "const": "mixed"
+        },
+        {
+          "description": "Any use, and duties for whoever passes the model on or changes it. Never shown as\npermissive.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use except for what the publisher's use policy names, which passes on with the model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use except by a named kind of business, which needs a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only, which is narrower than non-commercial.",
+          "type": "string",
+          "const": "research-only"
+        }
+      ]
+    },
+    "LicenceClassPolicy": {
+      "description": "What one licence class requires.",
+      "type": "object",
+      "properties": {
+        "consent": {
+          "description": "What the user has to agree to.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConsentFlag"
+          }
+        },
+        "describe": {
+          "description": "The class in a sentence, for the user.",
+          "type": "string"
+        },
+        "id": {
+          "description": "The class.",
+          "$ref": "#/$defs/LicenceClass"
+        },
+        "ui": {
+          "description": "The strongest step the class needs before a download.",
+          "$ref": "#/$defs/LicenceUi"
+        }
+      },
+      "required": [
+        "id",
+        "ui",
+        "describe"
+      ]
+    },
+    "LicenceUi": {
+      "description": "The strongest step a licence class needs before Fire downloads what it covers.",
+      "oneOf": [
+        {
+          "description": "Nothing.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "The user is told.",
+          "type": "string",
+          "const": "notice"
+        },
+        {
+          "description": "The user accepts explicitly.",
+          "type": "string",
+          "const": "accept"
+        },
+        {
+          "description": "Offered only when the user has switched the class on.",
+          "type": "string",
+          "const": "off-by-default"
+        }
+      ]
+    },
+    "RestrictedSpdx": {
+      "description": "An SPDX identifier that always carries a restriction.",
+      "type": "object",
+      "properties": {
+        "restricted": {
+          "description": "The restriction it carries.",
+          "$ref": "#/$defs/Restriction"
+        },
+        "spdx": {
+          "description": "The identifier.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spdx",
+        "restricted"
+      ]
+    },
+    "Restriction": {
+      "description": "What a licence restricts.",
+      "oneOf": [
+        {
+          "description": "Nothing that affects a local install.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Commercial use below a revenue or user threshold only.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "Nothing for whoever installs and runs it; duties for whoever passes it on or changes it.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use for what the publisher's use policy names is excluded, and the policy passes on with\nthe model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use by a named kind of business is excluded without a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only.",
+          "type": "string",
+          "const": "research-only"
+        },
+        {
+          "description": "A restriction this Fire has no word for. Fire's own word, which no knowledge base writes:\na model's entry that states its restriction in a word of a newer knowledge base is read\nwith this in its place, so that the model is kept out by name and for that reason (spec\nF03, D-F03-53). No class of a licences policy is ever the class of it.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "SourceRef": {
+      "description": "Where a fact in an article came from, and when it was read.",
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "The date the fact was checked.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "url": {
+          "description": "The source's address.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "read"
+      ]
+    }
+  }
+}

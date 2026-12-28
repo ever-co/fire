@@ -1,0 +1,336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Alternatives",
+  "description": "What a recipe declares for a failed step, narrowed to what holds on this machine.",
+  "type": "object",
+  "properties": {
+    "default": {
+      "description": "What follows when nobody decides otherwise.",
+      "$ref": "#/$defs/DefaultAlternative"
+    },
+    "eligible": {
+      "description": "The declared alternatives whose condition is true, in the recipe's order. A condition\nover a fact that is not known is not true. Empty: the one thing that can follow is\nstopping.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Alternative"
+      }
+    },
+    "step": {
+      "description": "The id of the step that failed.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "step",
+    "default"
+  ],
+  "$defs": {
+    "AltDo": {
+      "description": "What an alternative does.",
+      "oneOf": [
+        {
+          "description": "Run the step again, with one parameter changed when `with` says so.",
+          "type": "string",
+          "const": "retry"
+        },
+        {
+          "description": "Continue with another variant of the recipe.",
+          "type": "string",
+          "const": "switch_variant"
+        },
+        {
+          "description": "Record the step as skipped and go on.",
+          "type": "string",
+          "const": "skip"
+        },
+        {
+          "description": "Return to the plan with the reason.",
+          "type": "string",
+          "const": "amend_plan"
+        },
+        {
+          "description": "Stop the run as failed.",
+          "type": "string",
+          "const": "abort"
+        }
+      ]
+    },
+    "AltWith": {
+      "description": "The change a `retry` makes to one parameter.",
+      "anyOf": [
+        {
+          "description": "The other value of a `bool`.",
+          "type": "boolean"
+        },
+        {
+          "description": "A named transform (`half`, `minus_<n>`), or another value of the parameter's `enum`.",
+          "type": "string"
+        }
+      ]
+    },
+    "Alternative": {
+      "description": "One thing a recipe declares may follow a failed step.",
+      "type": "object",
+      "properties": {
+        "alt": {
+          "description": "The alternative's id, which a decision names.",
+          "type": "string"
+        },
+        "do": {
+          "description": "What it does.",
+          "$ref": "#/$defs/AltDo"
+        },
+        "to": {
+          "description": "For `switch_variant`: the variant, or the recipe, to continue with. Absent otherwise.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "when": {
+          "description": "The condition under which the alternative is eligible. Absent: it always is. A\ncondition over a fact that is not known is not eligible.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Predicate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "with": {
+          "description": "For `retry`: exactly one parameter and the change made to it. Absent: the step is run\nagain unchanged.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/AltWith"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "alt",
+        "do"
+      ]
+    },
+    "Computed": {
+      "description": "A named value the evaluator computes from its context instead of a literal.",
+      "type": "object",
+      "properties": {
+        "artifacts_total": {
+          "description": "The candidate variant's total download size times this factor.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "artifacts_total"
+      ]
+    },
+    "DefaultAlternative": {
+      "description": "What follows a failed step when nobody decides otherwise.",
+      "oneOf": [
+        {
+          "description": "The eligible alternative with this `alt` id: the first the recipe declares.",
+          "type": "object",
+          "properties": {
+            "declared": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "declared"
+          ]
+        },
+        {
+          "description": "The run stops as failed: the recipe declares nothing for the step, or nothing it\ndeclares is eligible on this machine.",
+          "type": "string",
+          "const": "abort"
+        }
+      ]
+    },
+    "FactPath": {
+      "description": "A path into the machine profile, the plan or what is installed.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(os|cpu|memory|power|network|summary|plan|installed|load|found|gpus\\[(best|candidate|any|all)\\]|storage\\[(model_store|state_root)\\])(\\.[a-z0-9_]+)*$"
+    },
+    "NumberOrComputed": {
+      "description": "A number or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal number.",
+          "type": "number",
+          "format": "double"
+        }
+      ]
+    },
+    "Predicate": {
+      "description": "The one closed condition form of the knowledge base: combinators all / any / not, or one fact term with exactly one operator. Data evaluated by Fire; there is no expression language.",
+      "type": "object",
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "any": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "eq": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "fact": {
+          "$ref": "#/$defs/FactPath"
+        },
+        "gt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "gte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "has": {
+          "$ref": "#/$defs/Scalar"
+        },
+        "has_all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "has_any": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "in": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "lt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "lte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "matches": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^\\^"
+        },
+        "ne": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "not": {
+          "$ref": "#"
+        },
+        "ver_gte": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ver_lt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "maxProperties": 1,
+          "required": [
+            "all"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "any"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "not"
+          ]
+        },
+        {
+          "maxProperties": 2,
+          "minProperties": 2,
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "all"
+                ]
+              },
+              {
+                "required": [
+                  "any"
+                ]
+              },
+              {
+                "required": [
+                  "not"
+                ]
+              }
+            ]
+          },
+          "required": [
+            "fact"
+          ]
+        }
+      ]
+    },
+    "Scalar": {
+      "description": "A literal a term compares against.",
+      "anyOf": [
+        {
+          "description": "A string, usually an enumeration value.",
+          "type": "string"
+        },
+        {
+          "description": "A number.",
+          "type": "number",
+          "format": "double"
+        },
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        }
+      ]
+    },
+    "ScalarOrComputed": {
+      "description": "A literal or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value. Listed first: it is an object, and a scalar never is.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal.",
+          "$ref": "#/$defs/Scalar"
+        }
+      ]
+    }
+  }
+}

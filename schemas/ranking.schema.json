@@ -1,0 +1,1944 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ranking",
+  "description": "The answer: every candidate for the slot, ranked or kept out, with the reason.",
+  "type": "object",
+  "properties": {
+    "filtered": {
+      "description": "The candidates that were kept out, each with every reason that applied, in catalog order.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FilteredCandidate"
+      }
+    },
+    "intent": {
+      "description": "The intent it was ranked for.",
+      "$ref": "#/$defs/Intent"
+    },
+    "problems": {
+      "description": "What stood in the way of the ranking as a whole: a policy the release does not carry, an\nintent the policy does not define, a prior row that could not be read.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Reason"
+      }
+    },
+    "ranked": {
+      "description": "The candidates that passed every filter, best first. The first is the deterministic\ndefault.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RankedCandidate"
+      }
+    },
+    "slot": {
+      "description": "The slot.",
+      "$ref": "#/$defs/Slot"
+    },
+    "task": {
+      "description": "The task quality was judged for. Absent when quality was judged for none.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "workload": {
+      "description": "The workload it was ranked for: the one requested, or the release's default. Absent when\nthe release defines none and none was named (spec F06, D-F06-44).",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "intent",
+    "slot"
+  ],
+  "$defs": {
+    "ArtifactTrust": {
+      "description": "Who made a model file.",
+      "oneOf": [
+        {
+          "description": "The model's publisher.",
+          "type": "string",
+          "const": "vendor"
+        },
+        {
+          "description": "A mirror kept by someone the publisher or the project names.",
+          "type": "string",
+          "const": "maintainer-mirror"
+        },
+        {
+          "description": "Anyone else.",
+          "type": "string",
+          "const": "community"
+        }
+      ]
+    },
+    "Backend": {
+      "description": "A way of running a model on a device, as the knowledge base names them.",
+      "oneOf": [
+        {
+          "description": "The processor.",
+          "type": "string",
+          "const": "cpu"
+        },
+        {
+          "description": "One vendor's compute toolkit, major 12.",
+          "type": "string",
+          "const": "cuda12"
+        },
+        {
+          "description": "The same toolkit, major 13.",
+          "type": "string",
+          "const": "cuda13"
+        },
+        {
+          "description": "That toolkit as one engine bundles it.",
+          "type": "string",
+          "const": "ollama-cuda"
+        },
+        {
+          "description": "Another vendor's compute stack.",
+          "type": "string",
+          "const": "rocm"
+        },
+        {
+          "description": "The cross-vendor graphics and compute interface.",
+          "type": "string",
+          "const": "vulkan"
+        },
+        {
+          "description": "A cross-vendor compute language.",
+          "type": "string",
+          "const": "sycl"
+        },
+        {
+          "description": "One vendor's graphics and compute interface for its own machines.",
+          "type": "string",
+          "const": "metal"
+        },
+        {
+          "description": "The compute layer of one operating system's graphics interface.",
+          "type": "string",
+          "const": "directml"
+        },
+        {
+          "description": "One vendor's inference toolkit.",
+          "type": "string",
+          "const": "openvino"
+        }
+      ]
+    },
+    "BufferBasis": {
+      "description": "What a buffer term rests on.",
+      "oneOf": [
+        {
+          "description": "The engine's own documentation or source at the pinned build states it.",
+          "type": "string",
+          "const": "published"
+        },
+        {
+          "description": "The knowledge base's own proposal, with what it rests on in the term's note.",
+          "type": "string",
+          "const": "proposal"
+        },
+        {
+          "description": "Recorded loads of this project replaced a proposal; the term's `rows` says how many.",
+          "type": "string",
+          "const": "measured"
+        }
+      ]
+    },
+    "BufferEvidence": {
+      "description": "One term of an engine's buffers as it was planned: how much, and where the number came from.\n\nThe planner adds the terms together on the best device. Each is kept apart here so that a\nreader can see which part of the sum the engine's own documentation states and which part is\na proposal, the same way a speed carries the prior it rests on.",
+      "type": "object",
+      "properties": {
+        "basis": {
+          "description": "What the term rests on.",
+          "$ref": "#/$defs/BufferBasis"
+        },
+        "bytes": {
+          "description": "The term for this model, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "engine": {
+          "description": "The engine article that states the term.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "note": {
+          "description": "What the knowledge base says of the term.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "term": {
+          "description": "The term's id in that article.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "engine",
+        "term",
+        "bytes",
+        "basis"
+      ]
+    },
+    "Candidate": {
+      "description": "One thing that could fill a slot: a model file on an engine.",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The model file.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "backend": {
+          "description": "The backend the engine would run on, when the request states one for it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Backend"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bpw": {
+          "description": "Bits per weight.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "engine": {
+          "description": "The engine that would load the file.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "family": {
+          "description": "The model's family.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "format": {
+          "description": "The file's format.",
+          "$ref": "#/$defs/KbModelFormat"
+        },
+        "model": {
+          "description": "The model.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "quant": {
+          "description": "The quantisation's name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size_class": {
+          "description": "The model's size class.",
+          "$ref": "#/$defs/SizeClass"
+        },
+        "slot": {
+          "description": "The slot.",
+          "$ref": "#/$defs/Slot"
+        },
+        "trust": {
+          "description": "Who made the file.",
+          "$ref": "#/$defs/ArtifactTrust"
+        },
+        "weights_bytes": {
+          "description": "The file's size, from its pin. Absent when the release has no pin for it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "slot",
+        "engine",
+        "model",
+        "family",
+        "artifact",
+        "format",
+        "size_class",
+        "trust"
+      ]
+    },
+    "DeviceFill": {
+      "description": "How full a device of a plan is (spec F06, D-F06-94): the share of its usable memory that is\nheld, and the word of the release's thresholds for that share.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "description": "The id of the first `fill_labels` entry the share is below (`room`, `snug`, `tight`\ntoday). The words a person reads for it are the page's and the terminal's; an id they\nhave no word for is shown as the share alone. Absent: the release states no labels.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "share": {
+          "description": "Held bytes over usable bytes, from nought to one.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "share"
+      ]
+    },
+    "DeviceMemory": {
+      "description": "The memory planned on one device.",
+      "type": "object",
+      "properties": {
+        "budget_bytes": {
+          "description": "What the knowledge base's class rules allow a model to use here.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "buffers_bytes": {
+          "description": "The engine's buffers planned on this device. Absent when the engine's article states\nnone: the headroom is then the only allowance, and the plan's notes say so. Where the\narticle states them they are planned on the best device, and the figure is nought on any\nother; [`MemoryPlan::buffers`] says what each part of it rests on.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "device": {
+          "description": "The device: a card's stable id, or [`RAM_DEVICE`].",
+          "type": "string"
+        },
+        "fill": {
+          "description": "How full the device is (spec F06, D-F06-94). Absent: the plan was made before a plan\nstated it, or the device has no usable memory to be a share of.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeviceFill"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "floor": {
+          "description": "What has to stay available here whenever the plan's engine is started (spec F06,\nD-F06-113). Absent: the budget did not come from the memory the machine had available.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MemoryFloor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "headroom_bytes": {
+          "description": "The margin the knowledge base's thresholds keep free here.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "kv_bytes": {
+          "description": "Context cache, at the plan's context.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "planned_bytes": {
+          "description": "Weights, cache, state, buffers and working set together.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "pool": {
+          "description": "The kind of memory it is.",
+          "$ref": "#/$defs/MemoryPool"
+        },
+        "spare_bytes": {
+          "description": "What is left of the budget after the headroom and everything planned.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "state_bytes": {
+          "description": "Fixed per-sequence state of the layers that keep one.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "weights_bytes": {
+          "description": "Model weights.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "working_set_bytes": {
+          "description": "The model's working set planned on this device (spec F06, D-F06-67): on the best device,\nnought on any other. Absent: the slot holds none (`text`, `embeddings`, `rerank`), and\nthe plan is written as it was before there could be.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "device",
+        "pool",
+        "budget_bytes",
+        "headroom_bytes",
+        "weights_bytes",
+        "kv_bytes",
+        "state_bytes",
+        "planned_bytes",
+        "spare_bytes"
+      ]
+    },
+    "EvidenceLevel": {
+      "description": "Where an estimate's numbers come from.",
+      "oneOf": [
+        {
+          "description": "From the knowledge base's priors and the probe's measurements.",
+          "type": "string",
+          "const": "prior"
+        },
+        {
+          "description": "From a short calibration run on the installed engine.",
+          "type": "string",
+          "const": "calibrated"
+        },
+        {
+          "description": "From a benchmark of this exact model file on this machine or the same device.",
+          "type": "string",
+          "const": "measured"
+        }
+      ]
+    },
+    "FilteredCandidate": {
+      "description": "A candidate that was kept out.",
+      "type": "object",
+      "properties": {
+        "candidate": {
+          "description": "The candidate.",
+          "$ref": "#/$defs/Candidate"
+        },
+        "estimate": {
+          "description": "For a slot other than `text`: its estimate in the slot's own figure, when the estimator\ngot that far.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SlotEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "memory": {
+          "description": "Its memory plan, when the planner got that far.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MemoryPlan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasons": {
+          "description": "Every reason it was kept out. Never empty.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "speed": {
+          "description": "Its speed estimate, when the estimator got that far.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpeedEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "candidate",
+        "reasons"
+      ]
+    },
+    "Intent": {
+      "description": "What the user wants from the machine, from speed at one end to capability at the other.",
+      "oneOf": [
+        {
+          "description": "The quickest answers this machine can give.",
+          "type": "string",
+          "const": "fastest"
+        },
+        {
+          "description": "Leaning towards speed.",
+          "type": "string",
+          "const": "faster"
+        },
+        {
+          "description": "The middle.",
+          "type": "string",
+          "const": "balanced"
+        },
+        {
+          "description": "Leaning towards capability.",
+          "type": "string",
+          "const": "smarter"
+        },
+        {
+          "description": "The most capable models this machine can run.",
+          "type": "string",
+          "const": "smartest"
+        }
+      ]
+    },
+    "KbModelFormat": {
+      "description": "A weight-file format the knowledge base can pin.\n\nNot the probe's [`crate::ModelFormat`]: that one lists what a file found on disk can turn out\nto be, including the formats Fire refuses to open, and this one lists what a model entry may\noffer.",
+      "oneOf": [
+        {
+          "description": "A single file with a typed metadata block in its header.",
+          "type": "string",
+          "const": "gguf"
+        },
+        {
+          "description": "The older single-file tensor format.",
+          "type": "string",
+          "const": "ggml"
+        },
+        {
+          "description": "A tensor file with a JSON header.",
+          "type": "string",
+          "const": "safetensors"
+        },
+        {
+          "description": "A folder of arrays for the array framework of one vendor's unified-memory machines.",
+          "type": "string",
+          "const": "mlx"
+        },
+        {
+          "description": "An exchange-format graph.",
+          "type": "string",
+          "const": "onnx"
+        },
+        {
+          "description": "An intermediate representation of a pair of files.",
+          "type": "string",
+          "const": "openvino-ir"
+        },
+        {
+          "description": "A converted model for a translation-and-transcription runtime.",
+          "type": "string",
+          "const": "ctranslate2"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "MemoryFloor": {
+      "description": "What has to stay available beside a claim on memory the whole machine lives in (spec F10,\nD-F10-141): the larger of a fixed amount and a share of what is available, and what the\nthresholds keep on top. The knowledge base's margin, carried as it was stated, so that a start\nworks it out from the memory that is available then.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "At least this much, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "headroom_bytes": {
+          "description": "What is kept on top of the larger of the two, in bytes. Absent: nothing.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "share_per_10000": {
+          "description": "At least this share of what is available, in hundredths of a per cent: 1500 is 15 %.\nAbsent: the rule states no share.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "bytes"
+      ]
+    },
+    "MemoryPlan": {
+      "description": "Where a model's memory goes, and the context that results.\n\nThe context cache is planned at 16-bit precision. Context is an outcome of fit: `context` is\nthe largest the placement holds, never more than the model's native length.",
+      "type": "object",
+      "properties": {
+        "buffers": {
+          "description": "What the engine's buffers rest on: one entry per term the engine's article states, with\nits bytes for this model. Empty when the article states none, and the notes then say so.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BufferEvidence"
+          }
+        },
+        "context": {
+          "description": "The context length that would be served, in tokens. Absent for a slot whose model is\nserved without one (`stt`, `tts`, `image`, `video`; spec F06, D-F06-64, D-F06-67).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "context_native": {
+          "description": "The model's native context length. Absent where the entry states none, for a slot that\nis planned without one.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "devices": {
+          "description": "The memory planned on each device that holds any, the best device first.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DeviceMemory"
+          }
+        },
+        "layers": {
+          "description": "How many layers the model has. Absent where the entry states no architecture, for a slot\nthat is planned without one.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "layers_on_best_device": {
+          "description": "How many of them are on the best device. All of them for a full placement. Absent with\n`layers`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "notes": {
+          "description": "What a reader of the plan must know: a term the knowledge base gives no figure for, a\ncontext that memory cut short.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "placement": {
+          "description": "How the model is placed.",
+          "$ref": "#/$defs/PlacementKind"
+        },
+        "sequences": {
+          "description": "How many sequences the plan is computed for: the cache and the per-sequence state are\nplanned for this many, each with `context` tokens (spec F06, D-F06-26). Absent: the\nplan was written before a plan stated it. Absent is not stated, and is never one.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "total_bytes": {
+          "description": "Everything planned, summed over the devices.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "working_set": {
+          "description": "What the model's working set rests on, for a slot whose model holds one beyond its\nweights and its engine's buffers (`stt`, `tts`, `image`, `video`; spec F06, D-F06-67):\none entry per term of the entry's `serving.working_set`, with its bytes for this plan.\nEmpty: the slot holds none, and the plan is written as it was before there could be.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WorkingSetEvidence"
+          }
+        }
+      },
+      "required": [
+        "placement",
+        "devices",
+        "total_bytes"
+      ]
+    },
+    "MemoryPool": {
+      "description": "The memory a model's weights are held in and read from.",
+      "oneOf": [
+        {
+          "description": "A card's own memory.",
+          "type": "string",
+          "const": "vram"
+        },
+        {
+          "description": "Memory shared by the processor and the graphics processor, read by the graphics processor.",
+          "type": "string",
+          "const": "unified"
+        },
+        {
+          "description": "System memory read by the processor.",
+          "type": "string",
+          "const": "ram"
+        }
+      ]
+    },
+    "PlacementKind": {
+      "description": "How a model is placed across the machine's memory.",
+      "oneOf": [
+        {
+          "description": "Everything on the best device.",
+          "type": "string",
+          "const": "full"
+        },
+        {
+          "description": "Some layers on the best device and the rest in main memory.",
+          "type": "string",
+          "const": "partial_offload"
+        }
+      ]
+    },
+    "PriorBasis": {
+      "description": "What a prior's value rests on.",
+      "oneOf": [
+        {
+          "description": "The knowledge base's arithmetic over rows published by others.",
+          "type": "string",
+          "const": "derived"
+        },
+        {
+          "description": "No measurement stands behind it.",
+          "type": "string",
+          "const": "proposal"
+        },
+        {
+          "description": "The median of rows measured by this project and shared by people (spec F18, D-F18-20,\n`AR-F06-42`): read here before the knowledge base writes it.",
+          "type": "string",
+          "const": "measured"
+        }
+      ]
+    },
+    "PriorCoefficient": {
+      "description": "Which coefficient a prior row states.",
+      "oneOf": [
+        {
+          "description": "Bytes read per second during generation, in gigabytes per second.",
+          "type": "string",
+          "const": "achieved_gbps"
+        },
+        {
+          "description": "The same, as a fraction of the numeric fact the row names in `of`.",
+          "type": "string",
+          "const": "bandwidth_fraction"
+        },
+        {
+          "description": "A multiplier on achieved bandwidth for a mixture of experts whose bytes per token are\ntaken as the file times active over total parameters.",
+          "type": "string",
+          "const": "moe_factor"
+        },
+        {
+          "description": "Prompt-processing tokens per second, at no depth, of a dense model of\n`reference_params_b` billion parameters. Not read in this milestone.",
+          "type": "string",
+          "const": "pp_reference_tps"
+        },
+        {
+          "description": "The fractional increase in prompt-processing time per token, per token of depth. Not read\nin this milestone.",
+          "type": "string",
+          "const": "pp_depth_slope"
+        },
+        {
+          "description": "A multiplier on prompt-processing speed for a mixture of experts. Not read in this\nmilestone.",
+          "type": "string",
+          "const": "moe_pp_factor"
+        },
+        {
+          "description": "Seconds of work per second of audio transcribed, for a model of `reference_params_b`\n(spec F06, D-F06-68).",
+          "type": "string",
+          "const": "asr_rtf_reference"
+        },
+        {
+          "description": "Seconds of work per second of audio produced, for a model of `reference_params_b`.",
+          "type": "string",
+          "const": "tts_rtf_reference"
+        },
+        {
+          "description": "Milliseconds to the first audio of an answer, for a model of `reference_params_b`.",
+          "type": "string",
+          "const": "tts_ttfa_reference_ms"
+        },
+        {
+          "description": "Seconds per image, for a model of `reference_params_b` at `reference_pixels` and\n`reference_steps`.",
+          "type": "string",
+          "const": "img_s_reference"
+        },
+        {
+          "description": "Seconds per clip, for a model of `reference_params_b` at `reference_pixels`,\n`reference_steps` and `reference_frames`.",
+          "type": "string",
+          "const": "vid_s_reference"
+        },
+        {
+          "description": "The fixed cost of a token, in milliseconds, as a correction around the file size the\nbandwidth rows were derived at (`reference_gb`), capped by `max_share` (spec F06,\nD-F06-92; the knowledge base's D-K14-15).",
+          "type": "string",
+          "const": "token_overhead_ms"
+        }
+      ]
+    },
+    "PriorSource": {
+      "description": "One kind of data a prior row rests on (spec F06, D-F06-93): never an address.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "What the data is, as the row's neutral reference names it: `open-community-data`, which\nthe plan reads as \"derived from open community measurements\". A word this build has no\nphrase for adds none.",
+          "type": "string"
+        },
+        "prior": {
+          "description": "The row, by its id in the knowledge base's table.",
+          "type": "string"
+        },
+        "rows": {
+          "description": "How many rows the prior was pooled from.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "prior",
+        "kind",
+        "rows"
+      ]
+    },
+    "QualityBasis": {
+      "description": "Who measured a quality score (spec F06, D-F06-45): the intents policy says what factor each\nis taken at.",
+      "oneOf": [
+        {
+          "description": "The model's publisher, on its own card or paper.",
+          "type": "string",
+          "const": "publisher"
+        },
+        {
+          "description": "Anyone else: another publisher's card, an independent index.",
+          "type": "string",
+          "const": "third_party"
+        },
+        {
+          "description": "This project's own measurement.",
+          "type": "string",
+          "const": "measured"
+        }
+      ]
+    },
+    "QualityReading": {
+      "description": "A candidate's quality for the task, as it was read and adjusted (spec F06, D-F06-45):\n`value = score × factor × retention`, each factor that is not known taken as one.",
+      "type": "object",
+      "properties": {
+        "basis": {
+          "description": "Who measured it. Absent when the row does not say.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QualityBasis"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "factor": {
+          "description": "The factor the policy takes a score of that basis at. Absent when it states none.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "metric": {
+          "description": "The metric the score is on. Absent when the policy names none for the task and the row\nstates none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retention": {
+          "description": "The share of the score the candidate's build keeps. Absent when it is not known.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "score": {
+          "description": "The score as the knowledge base states it. Absent when the model has none for the task.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "task": {
+          "description": "The task.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The value the ranking compared. Absent when there is no score.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "required": [
+        "task"
+      ]
+    },
+    "RankedCandidate": {
+      "description": "A candidate that passed every filter.",
+      "type": "object",
+      "properties": {
+        "candidate": {
+          "description": "The candidate.",
+          "$ref": "#/$defs/Candidate"
+        },
+        "estimate": {
+          "description": "For a slot other than `text`: its estimate in the slot's own figure (spec F06, §16).\nAbsent for `text`, whose figure is `speed`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SlotEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intent_distance": {
+          "description": "How far the nearest intent the entry suggests is from the requested one, on the intents\npolicy's own `preference` axis: 0 when the entry suggests this intent. Absent when the\nentry suggests none, or the policy gives one of the two no position. The ranking orders by\nit first (spec F06, D-F06-24).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "memory": {
+          "description": "Where its memory goes.",
+          "$ref": "#/$defs/MemoryPlan"
+        },
+        "notes": {
+          "description": "What a reader must know about it: what was not judged, what needs the user's consent.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "quality": {
+          "description": "What was read of its quality for the task, under an intent that ranks by it (spec F06,\nD-F06-45). Absent under any other intent.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QualityReading"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rank": {
+          "description": "Its position, from 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "speed": {
+          "description": "How fast it is expected to generate: the figure of `text`. Absent for a slot other than\n`text`, whose figure is `estimate` (spec F06, D-F06-64; F01, D-F01-46).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpeedEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "suggested_for_intent": {
+          "description": "Whether the model's entry suggests it for the requested intent.",
+          "type": "boolean"
+        },
+        "utility": {
+          "description": "What it scored.",
+          "$ref": "#/$defs/Utility"
+        },
+        "why": {
+          "description": "Why it is where it is, in one sentence, for the user.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rank",
+        "candidate",
+        "memory",
+        "utility",
+        "suggested_for_intent",
+        "why"
+      ]
+    },
+    "Reason": {
+      "description": "A coded reason with its sentence.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "The reason, as a stable code.",
+          "$ref": "#/$defs/ReasonCode"
+        },
+        "detail": {
+          "description": "The reason, in a sentence, with the figures that decided it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "detail"
+      ]
+    },
+    "ReasonCode": {
+      "description": "Why a candidate was kept out, what a reader must know about one that was kept, or what stood\nin the way of a ranking.\n\nA code is added here and to the table of spec F06, §6 in the same pull request.",
+      "oneOf": [
+        {
+          "description": "The estimator does not plan this slot yet.",
+          "type": "string",
+          "const": "SLOT_NOT_PLANNED"
+        },
+        {
+          "description": "The model's status says it is no longer offered.",
+          "type": "string",
+          "const": "STATUS_NOT_OFFERED"
+        },
+        {
+          "description": "The model's `applies_to` does not hold on this machine, or reads a fact it does not\nreport.",
+          "type": "string",
+          "const": "NOT_APPLICABLE"
+        },
+        {
+          "description": "No engine that loads the file is usable on this machine.",
+          "type": "string",
+          "const": "ENGINE_NOT_USABLE"
+        },
+        {
+          "description": "The licence carries a restriction the user has not switched on.",
+          "type": "string",
+          "const": "LICENCE_NOT_ENABLED"
+        },
+        {
+          "description": "The licences policy has no class for the licence's restriction, or states one this Fire\ncannot read, so what it requires is not known.",
+          "type": "string",
+          "const": "LICENCE_CLASS_UNKNOWN"
+        },
+        {
+          "description": "A known issue of the model applies to this machine.",
+          "type": "string",
+          "const": "KNOWN_ISSUE"
+        },
+        {
+          "description": "The model names a known issue the release does not carry, so it cannot be judged.",
+          "type": "string",
+          "const": "KNOWN_ISSUE_UNRESOLVED"
+        },
+        {
+          "description": "The quantisation is below the intent's floor for the model's size class.",
+          "type": "string",
+          "const": "BELOW_QUANT_FLOOR"
+        },
+        {
+          "description": "The intent sets a floor and the catalog does not say enough to compare the file with it.",
+          "type": "string",
+          "const": "QUANT_FLOOR_UNRESOLVED"
+        },
+        {
+          "description": "The release has no pin for the file, so its size is not known.",
+          "type": "string",
+          "const": "SIZE_UNKNOWN"
+        },
+        {
+          "description": "The model entry lacks its context or its layers.",
+          "type": "string",
+          "const": "PLANNING_FIELDS_MISSING"
+        },
+        {
+          "description": "The entry does not say enough to size the context cache.",
+          "type": "string",
+          "const": "CONTEXT_CACHE_UNKNOWN"
+        },
+        {
+          "description": "The engine's article states buffers that cannot be sized for this model: a term needs the\nmodel's vocabulary and the entry states none, or a term is in a shape this Fire does not\nread.",
+          "type": "string",
+          "const": "BUFFERS_UNKNOWN"
+        },
+        {
+          "description": "The class rules gave no memory budget for this machine.",
+          "type": "string",
+          "const": "MEMORY_BUDGET_UNKNOWN"
+        },
+        {
+          "description": "The knowledge base states no headroom for the kind of memory involved.",
+          "type": "string",
+          "const": "HEADROOM_NOT_STATED"
+        },
+        {
+          "description": "The model's native context is shorter than the intent's working context.",
+          "type": "string",
+          "const": "NATIVE_CONTEXT_BELOW_INTENT_MINIMUM"
+        },
+        {
+          "description": "It does not fit at the intent's working context, in any placement.",
+          "type": "string",
+          "const": "DOES_NOT_FIT"
+        },
+        {
+          "description": "No prior row applies to a device that would hold weights.",
+          "type": "string",
+          "const": "NO_SPEED_PRIOR"
+        },
+        {
+          "description": "The prior that applies needs a bandwidth the probe did not report.",
+          "type": "string",
+          "const": "BANDWIDTH_UNKNOWN"
+        },
+        {
+          "description": "The predicted speed is below the intent's floor.",
+          "type": "string",
+          "const": "BELOW_SPEED_FLOOR"
+        },
+        {
+          "description": "The workload needs tool calling and the model's entry does not state it.",
+          "type": "string",
+          "const": "TOOLS_REQUIRED"
+        },
+        {
+          "description": "The model's native context is shorter than the workload's working context.",
+          "type": "string",
+          "const": "NATIVE_CONTEXT_BELOW_WORKLOAD_MINIMUM"
+        },
+        {
+          "description": "The model is marked experimental.",
+          "type": "string",
+          "const": "EXPERIMENTAL"
+        },
+        {
+          "description": "The engine's article states no buffers, so none is planned; the headroom is the only\nallowance.",
+          "type": "string",
+          "const": "BUFFERS_NOT_STATED"
+        },
+        {
+          "description": "Part of the buffers a plan sets aside is a proposal: no measurement stands behind it.",
+          "type": "string",
+          "const": "BUFFERS_ARE_A_PROPOSAL"
+        },
+        {
+          "description": "Memory holds less than the model's native context.",
+          "type": "string",
+          "const": "CONTEXT_BELOW_NATIVE"
+        },
+        {
+          "description": "The model's quality for the task is not known. It is ranked on what is known, and never\nlower for the missing score.",
+          "type": "string",
+          "const": "QUALITY_UNKNOWN"
+        },
+        {
+          "description": "A prior the speed rests on states no range, so the two ends of the estimate are one\nnumber and say nothing about confidence.",
+          "type": "string",
+          "const": "SPREAD_NOT_STATED"
+        },
+        {
+          "description": "A prior the speed rests on is a proposal: no measurement stands behind it.",
+          "type": "string",
+          "const": "PRIOR_IS_A_PROPOSAL"
+        },
+        {
+          "description": "The speed was calibrated: measured on this machine, for this engine on these devices,\nand the prior's figure taken that many times (spec F06, D-F06-37).",
+          "type": "string",
+          "const": "SPEED_CALIBRATED"
+        },
+        {
+          "description": "The low end of the predicted speed is below the intent's floor.",
+          "type": "string",
+          "const": "SPEED_FLOOR_WITHIN_RANGE"
+        },
+        {
+          "description": "The licence needs a notice or the user's acceptance before the download.",
+          "type": "string",
+          "const": "LICENCE_NEEDS_ACCEPTANCE"
+        },
+        {
+          "description": "The hub hands the file only to an account that accepted the publisher's terms.",
+          "type": "string",
+          "const": "GATED"
+        },
+        {
+          "description": "Under an intent that ranks by quality for the task, the model has no score for it: it is\nranked after every candidate that has one.",
+          "type": "string",
+          "const": "QUALITY_UNKNOWN_RANKED_LAST"
+        },
+        {
+          "description": "A candidate that keeps weights in system memory beside a card did not clear the intent's\nmargin over the best one that runs whole on the device, or the intent never puts one\nfirst.",
+          "type": "string",
+          "const": "OFFLOAD_DEFERRED"
+        },
+        {
+          "description": "The release's catalog has no model for the slot.",
+          "type": "string",
+          "const": "NO_CANDIDATES"
+        },
+        {
+          "description": "The release carries no intents policy.",
+          "type": "string",
+          "const": "INTENTS_POLICY_MISSING"
+        },
+        {
+          "description": "The intents policy defines nothing for the requested intent.",
+          "type": "string",
+          "const": "INTENT_NOT_IN_POLICY"
+        },
+        {
+          "description": "The release carries no thresholds policy.",
+          "type": "string",
+          "const": "THRESHOLDS_POLICY_MISSING"
+        },
+        {
+          "description": "The release carries no licences policy.",
+          "type": "string",
+          "const": "LICENCES_POLICY_MISSING"
+        },
+        {
+          "description": "A policy block, or a row of one, does not fit the schema this Fire reads. A row is left out\nand the rest of its policy is read.",
+          "type": "string",
+          "const": "POLICY_UNREADABLE"
+        },
+        {
+          "description": "The release carries no class rules, so no memory budget can be derived.",
+          "type": "string",
+          "const": "CLASS_RULES_MISSING"
+        },
+        {
+          "description": "The intents policy carries no order of quantisation labels, so no floor can be judged.",
+          "type": "string",
+          "const": "QUANT_LADDER_MISSING"
+        },
+        {
+          "description": "A prior row does not fit the shape this Fire reads, or its spread is unusable. It is\nleft out.",
+          "type": "string",
+          "const": "PRIOR_UNREADABLE"
+        },
+        {
+          "description": "The intents policy weighs a term the estimator does not compute yet.",
+          "type": "string",
+          "const": "TERM_NOT_COMPUTED"
+        },
+        {
+          "description": "The intents policy weighs a term that some ranked candidates have no value for, so it took\npart in no candidate's score.",
+          "type": "string",
+          "const": "TERM_NOT_COMPARED"
+        },
+        {
+          "description": "The request names a workload the release does not define.",
+          "type": "string",
+          "const": "WORKLOAD_NOT_IN_POLICY"
+        },
+        {
+          "description": "A model entry of the release does not fit the schema this Fire reads, so it is in no\nranking; said in the ranking of its slot, or of every slot where its slot is no word this\nFire reads (spec F03, D-F03-63).",
+          "type": "string",
+          "const": "ENTRY_UNREADABLE"
+        },
+        {
+          "description": "A build of a model of the slot does not fit the schema this Fire reads, so it is not\noffered; the model's other builds are ranked (spec F03, D-F03-63).",
+          "type": "string",
+          "const": "BUILD_UNREADABLE"
+        },
+        {
+          "description": "Kept out: the model's entry states no `serving` block, which its slot needs.",
+          "type": "string",
+          "const": "SERVING_NOT_STATED"
+        },
+        {
+          "description": "Kept out: a working-set term cannot be sized, or cannot be read.",
+          "type": "string",
+          "const": "WORKING_SET_UNKNOWN"
+        },
+        {
+          "description": "A reader must know: part of the working set the plan sets aside has no measurement\nbehind it.",
+          "type": "string",
+          "const": "WORKING_SET_IS_A_PROPOSAL"
+        },
+        {
+          "description": "A reader must know: the budget this candidate was planned against was reduced by what\nother slots of the plan hold.",
+          "type": "string",
+          "const": "RESERVED_BY_OTHER_SLOTS"
+        },
+        {
+          "description": "The ranking as a whole: the intents policy states no floor, cap or task for this slot.",
+          "type": "string",
+          "const": "SLOT_POLICY_NOT_STATED"
+        },
+        {
+          "description": "A reader must know: nobody here has run this file. What is known is the file, its size\nand its digest from the hub at a commit; that the engine loads it, its chat template,\ntool calling and its quality are not.",
+          "type": "string",
+          "const": "NOT_YET_TESTED"
+        },
+        {
+          "description": "A reader must know: the file states no layers, so the plan holds its weights and the\nengine's fixed buffers and not the cache of its context.",
+          "type": "string",
+          "const": "CONTEXT_CACHE_NOT_COUNTED"
+        },
+        {
+          "description": "A reader must know: the size class is that of the curated entry nearest in parameter\ncount, because the file states none.",
+          "type": "string",
+          "const": "SIZE_CLASS_ASSUMED"
+        },
+        {
+          "description": "A reader must know: the fixed cost per token of the row named was not laid on the\nestimate, because the row's `max_share` is not above nought and below one, or it states\nno reference size (D-F06-92).",
+          "type": "string",
+          "const": "OVERHEAD_ROW_UNUSABLE"
+        },
+        {
+          "description": "A reader must know: the engine's build for this machine runs on the processor, so the\nmodel is planned in main memory with the processor's margin and prior, although the\nmachine's best device is another (D-F06-95).",
+          "type": "string",
+          "const": "RUNS_ON_PROCESSOR"
+        }
+      ]
+    },
+    "ScaleOf": {
+      "description": "What a [`ScaleRatio`] compares.",
+      "oneOf": [
+        {
+          "description": "Active parameters, in billions.",
+          "type": "string",
+          "const": "active_params"
+        },
+        {
+          "description": "Pixels of one image or frame.",
+          "type": "string",
+          "const": "pixels"
+        },
+        {
+          "description": "Sampling steps.",
+          "type": "string",
+          "const": "steps"
+        },
+        {
+          "description": "Frames of one clip.",
+          "type": "string",
+          "const": "frames"
+        }
+      ]
+    },
+    "ScaleRatio": {
+      "description": "One ratio a slot's figure was scaled by: the plan's figure over the row's reference.",
+      "type": "object",
+      "properties": {
+        "of": {
+          "description": "What is compared.",
+          "$ref": "#/$defs/ScaleOf"
+        },
+        "plan": {
+          "description": "The plan's figure: the model's active parameters in billions, or its pixels, steps or\nframes.",
+          "type": "number",
+          "format": "double"
+        },
+        "reference": {
+          "description": "The row's reference figure of the same.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "of",
+        "plan",
+        "reference"
+      ]
+    },
+    "SizeClass": {
+      "description": "How large a model is, in the classes the intents policy keys its floors on.",
+      "oneOf": [
+        {
+          "description": "The smallest models.",
+          "type": "string",
+          "const": "tiny"
+        },
+        {
+          "description": "Small models.",
+          "type": "string",
+          "const": "small"
+        },
+        {
+          "description": "Mid-sized models.",
+          "type": "string",
+          "const": "medium"
+        },
+        {
+          "description": "Large dense models.",
+          "type": "string",
+          "const": "large"
+        },
+        {
+          "description": "A mixture of experts.",
+          "type": "string",
+          "const": "moe"
+        },
+        {
+          "description": "A very large mixture of experts.",
+          "type": "string",
+          "const": "xl-moe"
+        }
+      ]
+    },
+    "Slot": {
+      "description": "A modality slot a model or an engine serves.",
+      "oneOf": [
+        {
+          "description": "Text generation.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "stt"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "tts"
+        },
+        {
+          "description": "Images.",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "video"
+        },
+        {
+          "description": "Realtime audio.",
+          "type": "string",
+          "const": "realtime"
+        }
+      ]
+    },
+    "SlotBasis": {
+      "description": "What a slot's figure rests on, for the weights held on one device: the prior row that\napplied and each ratio it was scaled by (spec F06, D-F06-68).",
+      "type": "object",
+      "properties": {
+        "basis": {
+          "description": "What the prior rests on.",
+          "$ref": "#/$defs/PriorBasis"
+        },
+        "coefficient": {
+          "description": "The coefficient the row states.",
+          "$ref": "#/$defs/PriorCoefficient"
+        },
+        "device": {
+          "description": "The device.",
+          "type": "string"
+        },
+        "moe_prior": {
+          "description": "The prior row whose mixture-of-experts factor was applied, for a model that is one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pool": {
+          "description": "The kind of memory it is.",
+          "$ref": "#/$defs/MemoryPool"
+        },
+        "prior": {
+          "description": "The prior row that applied, by its id in the knowledge base's table.",
+          "type": "string"
+        },
+        "prior_rows": {
+          "description": "How many measured rows that prior was pooled from. Nought for a proposal.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "ratios": {
+          "description": "Each ratio the coefficient's definition names, in the order applied. Empty: it names\nnone.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScaleRatio"
+          }
+        },
+        "spread": {
+          "description": "What the prior's range is. Absent when it states none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpreadKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "device",
+        "pool",
+        "coefficient",
+        "prior",
+        "prior_rows",
+        "basis"
+      ]
+    },
+    "SlotEstimate": {
+      "description": "The estimate of a slot other than `text`, in the slot's own figure and unit (spec F06,\nD-F06-64, D-F06-66, D-F06-68): a range with its evidence level, as a speed is.",
+      "type": "object",
+      "properties": {
+        "basis": {
+          "description": "What the figure rests on, per device that holds weights.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SlotBasis"
+          }
+        },
+        "figure": {
+          "description": "The figure, in the metric's unit.",
+          "$ref": "#/$defs/SpeedRange"
+        },
+        "first_audio_ms": {
+          "description": "Beside `tts_rtf`: the milliseconds to the first audio of an answer. Absent: no prior\nstates it, or the slot is not `tts`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpeedRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "level": {
+          "description": "How much the figure can be trusted.",
+          "$ref": "#/$defs/EvidenceLevel"
+        },
+        "metric": {
+          "description": "The test kind whose figure this is: `emb_tps`, `asr_rtf`, `tts_rtf`, `img_s`, `vid_s`.\n[`TestKind::higher_is_better`] says which way is better.",
+          "$ref": "#/$defs/TestKind"
+        }
+      },
+      "required": [
+        "level",
+        "metric",
+        "figure",
+        "basis"
+      ]
+    },
+    "SpeedBasis": {
+      "description": "What a speed estimate rests on, for the weights held on one device.",
+      "type": "object",
+      "properties": {
+        "bandwidth_gbps": {
+          "description": "The value of that fact on this machine, in gigabytes per second.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "basis": {
+          "description": "What the prior rests on: figures derived from published rows, or a proposal with no\nmeasurement behind it. A plan must be able to say which.",
+          "$ref": "#/$defs/PriorBasis"
+        },
+        "bytes_per_token": {
+          "description": "The bytes one token reads from this device.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "device": {
+          "description": "The device.",
+          "type": "string"
+        },
+        "moe_prior": {
+          "description": "The prior row whose mixture-of-experts factor was applied, for a model that is one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "of": {
+          "description": "For a prior that is a fraction: the fact it is a fraction of.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overhead": {
+          "description": "The fixed cost per token laid on this figure (spec F06, D-F06-92). Absent: no row of it\napplied, the row could not be used, or the model is not held whole on this device.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenOverhead"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pool": {
+          "description": "The kind of memory it is.",
+          "$ref": "#/$defs/MemoryPool"
+        },
+        "pp_prior": {
+          "description": "The first `pp_reference_tps` row that applies to this device, found as the bandwidth row\nis: what a measured prompt speed is scaled by and named against when a benchmark states\nthe row's coefficients (spec F18, D-F18-45). Absent: none applies.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pp_reference_params_b": {
+          "description": "That row's `reference_params_b`. Absent with it.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "prior": {
+          "description": "The prior row that applied, by its id in the knowledge base's table.",
+          "type": "string"
+        },
+        "prior_rows": {
+          "description": "How many measured rows that prior was pooled from. Nought for a proposal.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "rests_on": {
+          "description": "What the rows this figure rests on rest on, named without an address (spec F06,\nD-F06-93): one entry for each kind of data each row names in its neutral references —\nthe bandwidth row, the mixture-of-experts row and the fixed-cost row — with that row's\ncount of rows. Empty: none of them names one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PriorSource"
+          }
+        },
+        "spread": {
+          "description": "What the prior's range is: percentiles, or the smallest and largest of a few rows.\nAbsent when the prior states no range, and then the estimate's two ends rest on one\nfigure.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpreadKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "device",
+        "pool",
+        "prior",
+        "prior_rows",
+        "basis",
+        "bytes_per_token"
+      ]
+    },
+    "SpeedEstimate": {
+      "description": "How fast a candidate is expected to generate, as a range with its evidence level.",
+      "type": "object",
+      "properties": {
+        "basis": {
+          "description": "What the figure rests on, per device that holds weights.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpeedBasis"
+          }
+        },
+        "depth": {
+          "description": "The context depth the figure is for, in tokens.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "level": {
+          "description": "How much the numbers can be trusted. `prior` until something has been measured on this\nmachine.",
+          "$ref": "#/$defs/EvidenceLevel"
+        },
+        "tg_tps": {
+          "description": "Generation speed in tokens per second.",
+          "$ref": "#/$defs/SpeedRange"
+        }
+      },
+      "required": [
+        "level",
+        "tg_tps",
+        "depth",
+        "basis"
+      ]
+    },
+    "SpeedRange": {
+      "description": "A speed as a range. Always all three: there is no way to carry the middle without the ends.",
+      "type": "object",
+      "properties": {
+        "high": {
+          "description": "The high end.",
+          "type": "number",
+          "format": "double"
+        },
+        "low": {
+          "description": "The low end.",
+          "type": "number",
+          "format": "double"
+        },
+        "mid": {
+          "description": "The middle: the prediction, where one number is wanted for a comparison.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "low",
+        "mid",
+        "high"
+      ]
+    },
+    "SpreadKind": {
+      "description": "What a prior's `low` and `high` are.",
+      "oneOf": [
+        {
+          "description": "The tenth and the ninetieth percentile of the rows.",
+          "type": "string",
+          "const": "p10-p90"
+        },
+        {
+          "description": "Their smallest and largest value, where the rows are too few for percentiles.",
+          "type": "string",
+          "const": "range"
+        }
+      ]
+    },
+    "TestKind": {
+      "description": "What a test of a benchmark measures.",
+      "oneOf": [
+        {
+          "description": "Prompt processing, in tokens per second.",
+          "type": "string",
+          "const": "pp"
+        },
+        {
+          "description": "Generation, in tokens per second.",
+          "type": "string",
+          "const": "tg"
+        },
+        {
+          "description": "The time to the first token of an answer, in milliseconds.",
+          "type": "string",
+          "const": "ttft"
+        },
+        {
+          "description": "From starting the engine to its being ready, in milliseconds.",
+          "type": "string",
+          "const": "load"
+        },
+        {
+          "description": "Speech recognition, as a real-time factor.",
+          "type": "string",
+          "const": "asr_rtf"
+        },
+        {
+          "description": "Speech synthesis, as a real-time factor.",
+          "type": "string",
+          "const": "tts_rtf"
+        },
+        {
+          "description": "Speech synthesis, the time to the first audio in milliseconds.",
+          "type": "string",
+          "const": "tts_ttfa_ms"
+        },
+        {
+          "description": "An image, in seconds.",
+          "type": "string",
+          "const": "img_s"
+        },
+        {
+          "description": "A video, in seconds.",
+          "type": "string",
+          "const": "vid_s"
+        },
+        {
+          "description": "Embeddings, in tokens per second.",
+          "type": "string",
+          "const": "emb_tps"
+        },
+        {
+          "description": "Generation with several streams at once, in tokens per second over all of them (the\nknowledge base's R-F06-8; spec F06, D-F06-112).",
+          "type": "string",
+          "const": "tg_streams"
+        }
+      ]
+    },
+    "TokenOverhead": {
+      "description": "The fixed cost per token as it was laid on a figure (spec F06, D-F06-92): which row gave it\nand what it was.",
+      "type": "object",
+      "properties": {
+        "capped": {
+          "description": "Whether the cap decided it: `max_share` of the reference file's own token time on this\ndevice was smaller than the row's value.",
+          "type": "boolean"
+        },
+        "ms": {
+          "description": "The fixed cost laid on the middle figure, in milliseconds: the row's value, or the cap\nwhere that is smaller.",
+          "type": "number",
+          "format": "double"
+        },
+        "prior": {
+          "description": "The `token_overhead_ms` row, by its id.",
+          "type": "string"
+        },
+        "reference_gb": {
+          "description": "The bytes one token reads at which the correction is nought, in gigabytes.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "prior",
+        "ms",
+        "capped",
+        "reference_gb"
+      ]
+    },
+    "Utility": {
+      "description": "What a candidate scored: a weighted geometric mean of the terms that every ranked candidate has.\n\nA term that some candidates lack takes part in **no** candidate's score, so that a model is\nnever ranked up or down for having been measured: every score of one ranking is over the same\nterms. The term's value is still shown on the candidates that have it.",
+      "type": "object",
+      "properties": {
+        "complete": {
+          "description": "Whether every term the policy weighs took part in the score. False while a term is not\ncomputed, or was left out because some candidate lacks it; the ranking's problems say\nwhich.",
+          "type": "boolean"
+        },
+        "fidelity": {
+          "description": "The fidelity term. Not computed in this milestone.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UtilityTerm"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quality": {
+          "description": "The quality term, when the model's quality for the task is known and the policy weighs it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UtilityTerm"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "score": {
+          "description": "The score. Comparable between the candidates of one ranking only. Absent when no weighted\nterm could be compared.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "speed": {
+          "description": "The speed term.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UtilityTerm"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "complete"
+      ]
+    },
+    "UtilityTerm": {
+      "description": "One term of the utility.",
+      "type": "object",
+      "properties": {
+        "compared": {
+          "description": "Whether the term took part in the score. False for a term some other candidate of the\nranking lacks.",
+          "type": "boolean"
+        },
+        "value": {
+          "description": "The term's value.",
+          "type": "number",
+          "format": "double"
+        },
+        "weight": {
+          "description": "Its weight, from the intents policy.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "value",
+        "weight",
+        "compared"
+      ]
+    },
+    "WorkingSetEvidence": {
+      "description": "One term of a model's working set as it was planned: how much, and where the figure came\nfrom (spec F06, D-F06-67). Kept apart, as an engine's buffer terms are.",
+      "type": "object",
+      "properties": {
+        "basis": {
+          "description": "What the term rests on.",
+          "$ref": "#/$defs/BufferBasis"
+        },
+        "bytes": {
+          "description": "The term for this plan, in bytes: its size, or its bytes per pixel times the plan's\npixels (and frames).",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "model": {
+          "description": "The model entry that states the term.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "note": {
+          "description": "What the knowledge base says of the term.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "term": {
+          "description": "The term's id in the entry.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "term",
+        "bytes",
+        "basis"
+      ]
+    }
+  }
+}

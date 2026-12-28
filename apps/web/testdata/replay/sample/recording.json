@@ -1,0 +1,13 @@
+{
+  "set": "sample",
+  "recorded_at": "2026-11-16T10:00:00.000Z",
+  "fire": null,
+  "kb": null,
+  "exchanges": [
+    { "name": "status-1", "file": "status-1.json", "to": "forwarder", "method": "GET", "path": "/fire/v1/status", "sent": { "host": "127.0.0.1:5173", "accept": "application/json" }, "status": 200, "content_type": "application/json" },
+    { "name": "sync", "file": "sync.json", "to": "forwarder", "method": "POST", "path": "/fire/v1/kb/sync", "sent": { "host": "127.0.0.1:5173", "accept": "application/json" }, "status": 202, "content_type": "application/json" },
+    { "name": "status-2", "file": "status-2.json", "to": "forwarder", "method": "GET", "path": "/fire/v1/status", "sent": { "host": "127.0.0.1:5173", "accept": "application/json" }, "status": 200, "content_type": "application/json" },
+    { "name": "runs", "file": "runs.json", "body_file": "runs.body.json", "to": "forwarder", "method": "POST", "path": "/fire/v1/runs", "sent": { "host": "127.0.0.1:5173", "accept": "application/json", "content-type": "application/json", "idempotency-key": "00000000000000000000000000000000" }, "status": 202, "content_type": "application/json" }
+  ],
+  "stream": { "file": "events.txt", "marks": [ { "offset": 75, "after": 0 }, { "offset": 211, "after": 1 } ] }
+}

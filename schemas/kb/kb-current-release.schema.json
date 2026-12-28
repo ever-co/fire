@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CurrentRelease",
+  "description": "`kb/current.json`: the release in use.",
+  "type": "object",
+  "properties": {
+    "accepted": {
+      "description": "When Fire accepted it.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "channel": {
+      "description": "The channel the release is from.",
+      "$ref": "#/$defs/Channel"
+    },
+    "created": {
+      "description": "When the release was compiled.",
+      "$ref": "#/$defs/KbTimestamp"
+    },
+    "expires": {
+      "description": "When it expires.",
+      "$ref": "#/$defs/KbTimestamp"
+    },
+    "keys_next": {
+      "description": "Which keys the next release may use. Shown, never trusted (spec F03, D-F03-3).",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/KeyIdHex"
+      }
+    },
+    "major": {
+      "description": "The knowledge base's schema major.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "manifest_sha256": {
+      "description": "The manifest's SHA-256, which keys the lexical cache.",
+      "type": "string"
+    },
+    "release": {
+      "description": "The release number.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "roles": {
+      "description": "Which roles signed it.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SignerRole"
+      }
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "source_commit": {
+      "description": "The commit it was compiled from.",
+      "type": "string"
+    },
+    "source_repo": {
+      "description": "The repository the release was compiled from.",
+      "type": "string"
+    },
+    "trust": {
+      "description": "How its signatures were trusted.",
+      "$ref": "#/$defs/TrustLevel"
+    }
+  },
+  "required": [
+    "channel",
+    "major",
+    "release",
+    "manifest_sha256",
+    "created",
+    "expires",
+    "trust",
+    "roles",
+    "source_repo",
+    "source_commit",
+    "accepted"
+  ],
+  "$defs": {
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    },
+    "KbTimestamp": {
+      "description": "UTC, RFC 3339, whole seconds, `Z` suffix, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "KeyIdHex": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{16}$"
+    },
+    "SignerRole": {
+      "description": "Who a signing key belongs to. The role comes from Fire's key configuration, never from a\nsignature (spec F03, D-F03-3).",
+      "oneOf": [
+        {
+          "description": "A development key. Accepted on `edge` only, explicitly, never as a fallback.",
+          "type": "string",
+          "const": "dev"
+        },
+        {
+          "description": "A maintainer's key.",
+          "type": "string",
+          "const": "maintainer"
+        },
+        {
+          "description": "The knowledge base's CI key.",
+          "type": "string",
+          "const": "ci"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "TrustLevel": {
+      "description": "How a release's signatures were trusted (spec F03, D-F03-13).",
+      "oneOf": [
+        {
+          "description": "Against the keys compiled into this build of Fire. The only level a real release reaches.",
+          "type": "string",
+          "const": "built_in"
+        },
+        {
+          "description": "Against keys a developer pointed Fire at for one local directory.",
+          "type": "string",
+          "const": "development"
+        }
+      ]
+    }
+  }
+}

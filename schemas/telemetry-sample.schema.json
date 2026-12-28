@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sample",
+  "description": "One tick of the sampler (D-F18-2): one line of `telemetry/samples/<yyyy-mm-dd>.jsonl`.",
+  "type": "object",
+  "properties": {
+    "at": {
+      "description": "When the tick was taken.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "cpu": {
+      "description": "The processor. Absent: nothing of it was read.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CpuReading"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "devices": {
+      "description": "Each graphics processor that gave a figure, by F02's stable id. Empty: none did.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DeviceReading"
+      }
+    },
+    "interval_ms": {
+      "description": "The sampler's period when it was taken, in milliseconds.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "memory": {
+      "description": "Main memory. Absent: nothing of it was read.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MemoryReading"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "replayed": {
+      "description": "`true`: the device figures were replayed from recorded readings, not read from a card\n(`fire serve --telemetry-replay`, D-F18-23). Absent: they were read.",
+      "type": "boolean"
+    },
+    "services": {
+      "description": "Each running instance, with its process's figures. Empty: none runs.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ServiceReading"
+      }
+    },
+    "storage": {
+      "description": "The volume the model store is on (D-F18-23). Absent: not read.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StorageReading"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "at",
+    "interval_ms"
+  ],
+  "$defs": {
+    "CpuReading": {
+      "description": "The processor's figures.",
+      "type": "object",
+      "properties": {
+        "busy_percent": {
+          "description": "The share of all logical processors' time that was not idle, 0 to 100. Absent: not read.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DeviceId": {
+      "description": "A stable identifier for one device of the machine (spec F02, D-F02-8).\n\nNever an enumeration index: the same device has different indices in different interfaces.",
+      "type": "string"
+    },
+    "DeviceReading": {
+      "description": "One graphics processor's figures.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "F02's id of the device.",
+          "$ref": "#/$defs/DeviceId"
+        },
+        "id_not_stable": {
+          "description": "`true`: the id is not stable across starts (`DEVICE_ID_NOT_STABLE`, D-F02-8), so no\nseries is keyed on it. Absent: it is stable.",
+          "type": "boolean"
+        },
+        "memory_total_bytes": {
+          "description": "Its own memory, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "memory_used_bytes": {
+          "description": "Its own memory in use, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "power_watts": {
+          "description": "What it drew, in watts. Absent: not read.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "temperature_celsius": {
+          "description": "Its temperature, in degrees Celsius. Absent: not read.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "utilization_percent": {
+          "description": "How busy it was, 0 to 100. Absent: not read.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "MemoryReading": {
+      "description": "Main memory's figures.",
+      "type": "object",
+      "properties": {
+        "available_bytes": {
+          "description": "What the system calls available, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "total_bytes": {
+          "description": "Installed, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "ServiceId": {
+      "type": "string",
+      "pattern": "^svc_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "ServiceReading": {
+      "description": "One running instance's figures.",
+      "type": "object",
+      "properties": {
+        "cpu_percent": {
+          "description": "Its process's share of one logical processor's time, per cent. Absent: not read.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "id": {
+          "description": "The instance.",
+          "$ref": "#/$defs/ServiceId"
+        },
+        "model": {
+          "description": "The id the model it serves is served under. Absent: not known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resident_bytes": {
+          "description": "Its process's resident memory, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "state": {
+          "description": "Its state.",
+          "$ref": "#/$defs/ServiceState"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "state"
+      ]
+    },
+    "ServiceState": {
+      "description": "The states of an instance. The list is closed, and so are the moves (spec F10, D-F10-18).",
+      "oneOf": [
+        {
+          "description": "The record exists; nothing has been started.",
+          "type": "string",
+          "const": "registered"
+        },
+        {
+          "description": "A process exists and is not ready.",
+          "type": "string",
+          "const": "starting"
+        },
+        {
+          "description": "Ready and proven; requests may be routed to it.",
+          "type": "string",
+          "const": "ready"
+        },
+        {
+          "description": "Fire is ending it.",
+          "type": "string",
+          "const": "stopping"
+        },
+        {
+          "description": "Ended because Fire was asked to.",
+          "type": "string",
+          "const": "stopped"
+        },
+        {
+          "description": "Ended by itself, or failed to start; the status carries the report.",
+          "type": "string",
+          "const": "exited"
+        },
+        {
+          "description": "Ended by itself more often than its limit allows; not started again until asked.",
+          "type": "string",
+          "const": "degraded"
+        }
+      ]
+    },
+    "StorageReading": {
+      "description": "The model store's volume.",
+      "type": "object",
+      "properties": {
+        "models_free_bytes": {
+          "description": "Its free space, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

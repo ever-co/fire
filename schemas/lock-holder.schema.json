@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LockHolder",
+  "description": "`lock.json`: who holds the single-writer lock.",
+  "type": "object",
+  "properties": {
+    "listening": {
+      "description": "The loopback port the holder serves the local API on, when it is a server: how a\ncommand that reads finds the one process that knows the engines' state (spec F15,\nD-F15-25). Absent: the holder serves nothing.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0
+    },
+    "pid": {
+      "description": "Process id of the holder.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "purpose": {
+      "description": "What the holder is doing, for example `serve`, `init` or `hold`.",
+      "type": "string"
+    },
+    "since": {
+      "description": "When the lock was taken.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "version": {
+      "description": "Version of Fire that holds the lock.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "pid",
+    "purpose",
+    "version",
+    "since"
+  ],
+  "$defs": {
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

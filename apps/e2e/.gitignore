@@ -1,0 +1,8 @@
+# The browser the suite drives, at the revision the pinned Playwright names (spec F20, D-F20-45):
+# fetched into this folder, never into a person's profile.
+/.browsers/
+# The machines the workers start: scratch state roots, fixtures, the stand-in's folders.
+/.state/
+# What a failed test leaves: its trace, its screenshot, the page's snapshot.
+/test-results/
+/playwright-report/

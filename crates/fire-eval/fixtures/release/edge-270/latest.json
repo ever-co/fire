@@ -1,0 +1,13 @@
+{
+  "bundle": "kb-1-edge-270.tar.zst",
+  "channel": "edge",
+  "created": "2026-12-16T05:27:31Z",
+  "expires": "2026-12-30T05:27:31Z",
+  "major": 1,
+  "manifest": "manifest.json",
+  "manifest_sha256": "2cf1b7552d3e63fbd521d951379a54f5dfc89c24a0ba7090929c7060ee47d67e",
+  "release": 270,
+  "schema": "ever-fire/latest@1",
+  "signature": "manifest.json.minisig",
+  "tag": "kb-1-edge-270"
+}

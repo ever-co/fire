@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NewKey",
+  "description": "The one document that holds a key: given once, when the key is made, and never again.\n\nIt can be written and cannot be read back: nothing in Fire parses a key out of a document.\nIts debug output does not show the key.",
+  "type": "object",
+  "properties": {
+    "key": {
+      "description": "The key's text. Shown once.",
+      "type": "string"
+    },
+    "key_id": {
+      "description": "The key's id.",
+      "$ref": "#/$defs/KeyId"
+    },
+    "name": {
+      "description": "The name the user gave it.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "key_id",
+    "name",
+    "key"
+  ],
+  "$defs": {
+    "KeyId": {
+      "type": "string",
+      "pattern": "^key_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    }
+  }
+}

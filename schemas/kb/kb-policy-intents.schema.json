@@ -1,0 +1,428 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IntentsPolicy",
+  "description": "`policy/intents.yaml`: what each of the five intents means, as numbers.",
+  "type": "object",
+  "properties": {
+    "intents": {
+      "description": "One entry per intent the knowledge base defines. An intent with no entry cannot be ranked\nfor, and the ranking says so.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/IntentPolicy"
+      }
+    },
+    "quality": {
+      "description": "How a quality score is compared and adjusted (D-F06-45). Absent in a release from before it.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QualityPolicy"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "quant_ladder": {
+      "description": "The quantisation labels in order, best first. `quant_floors` are read against it: a\nfile is at or above a floor when its label stands at or before the floor's. Empty in a\nrelease that carries no ladder, and then no floor can be judged.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reviewed": {
+      "description": "When the file was last reviewed.",
+      "$ref": "#/$defs/KbDate"
+    },
+    "sources": {
+      "description": "Where the numbers come from.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceRef"
+      }
+    },
+    "workloads": {
+      "description": "What a model can be for, each with the task its quality is judged on and the floor every\nplan for it keeps (spec F06, D-F06-44, D-F06-47). Empty in a release from before them.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/WorkloadPolicy"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "intents",
+    "sources",
+    "reviewed"
+  ],
+  "$defs": {
+    "Intent": {
+      "description": "What the user wants from the machine, from speed at one end to capability at the other.",
+      "oneOf": [
+        {
+          "description": "The quickest answers this machine can give.",
+          "type": "string",
+          "const": "fastest"
+        },
+        {
+          "description": "Leaning towards speed.",
+          "type": "string",
+          "const": "faster"
+        },
+        {
+          "description": "The middle.",
+          "type": "string",
+          "const": "balanced"
+        },
+        {
+          "description": "Leaning towards capability.",
+          "type": "string",
+          "const": "smarter"
+        },
+        {
+          "description": "The most capable models this machine can run.",
+          "type": "string",
+          "const": "smartest"
+        }
+      ]
+    },
+    "IntentPolicy": {
+      "description": "What one intent means.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The intent.",
+          "$ref": "#/$defs/Intent"
+        },
+        "min_context": {
+          "description": "The working context the planner reserves before it considers shrinking anything else.\n`null` or absent: none is reserved.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "default": null,
+          "minimum": 0
+        },
+        "offload_margin": {
+          "description": "The quality points a candidate that keeps weights in system memory beside a card must lead\nthe best whole-on-device one by, to stand before it (D-F06-48).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "offload_never_first": {
+          "description": "Whether a candidate that keeps weights in system memory beside a card never stands before\nthe best whole-on-device one (D-F06-48).",
+          "type": "boolean"
+        },
+        "preference": {
+          "description": "The position on the one axis the user moves: 0 is speed above all, 1 is quality above all.",
+          "type": "number",
+          "format": "double"
+        },
+        "quality_by_task": {
+          "description": "Whether the intent ranks by quality for the workload's task (spec F06, D-F06-44,\nD-F06-46). Absent: it does not, and D-F06-24 orders it.",
+          "type": "boolean"
+        },
+        "quant_floors": {
+          "description": "The lowest quantisation allowed per size class, by the quantisation's name. A size class\nwith no entry has no floor.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "slots": {
+          "description": "Floors, caps and a task for each slot other than `text`, each figure in the slot's own\nunit and direction (spec F06, D-F06-70; the knowledge base's D-K07-25). A slot with no\nentry has none, and its ranking says `SLOT_POLICY_NOT_STATED`. `text` keeps the intent's\nown members.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SlotPolicy"
+          }
+        },
+        "speed_cap_tps": {
+          "description": "The predicted generation speed at which the speed term is full: a faster candidate's term\nis this (D-F06-45a). Absent: the term is the predicted speed, uncapped.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "speed_floor_tps": {
+          "description": "The predicted generation speed below which a candidate is not offered. `null` or absent:\nno floor.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "weights": {
+          "description": "How much each term of the utility weighs. A term with no weight takes no part.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IntentWeights"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "preference"
+      ]
+    },
+    "IntentWeights": {
+      "description": "How much each term of the utility weighs for one intent.",
+      "type": "object",
+      "properties": {
+        "fidelity": {
+          "description": "How little the quantisation costs.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "quality": {
+          "description": "How good the model is at the task.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "speed": {
+          "description": "How fast it generates.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      }
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "MetricKind": {
+      "description": "How a metric's published figure becomes a score that is higher when better (D-K07-26).",
+      "oneOf": [
+        {
+          "description": "The published figure is the score.",
+          "type": "string",
+          "const": "higher"
+        },
+        {
+          "description": "The published figure is an error rate in per cent, kept in the row's `value`; the score\nis 100 less it.",
+          "type": "string",
+          "const": "complement_of_100"
+        }
+      ]
+    },
+    "QualityPolicy": {
+      "description": "How a quality score is compared and adjusted (spec F06, D-F06-45).",
+      "type": "object",
+      "properties": {
+        "basis_factors": {
+          "description": "Per basis of a score, the factor it is taken at. A basis with none is taken at its score.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "metric_kinds": {
+          "description": "Per metric of `metrics`, how its published figure becomes a score that is higher when\nbetter (spec F06, D-F06-70; the knowledge base's D-K07-26). Empty in a release from\nbefore it, whose metrics are all `higher`.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/MetricKind"
+          }
+        },
+        "metrics": {
+          "description": "Per task, the one metric its scores are compared on. A task with none compares the first\nrow of each model.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "retention_metrics": {
+          "description": "The build-row metrics whose `value` is the share of the model's score its build keeps.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "Slot": {
+      "description": "A modality slot a model or an engine serves.",
+      "oneOf": [
+        {
+          "description": "Text generation.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "stt"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "tts"
+        },
+        {
+          "description": "Images.",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "video"
+        },
+        {
+          "description": "Realtime audio.",
+          "type": "string",
+          "const": "realtime"
+        }
+      ]
+    },
+    "SlotPolicy": {
+      "description": "What an intent asks of a slot other than `text` (spec F06, D-F06-70).",
+      "type": "object",
+      "properties": {
+        "speed_cap": {
+          "description": "The figure at which the speed term is full, in the slot's unit and direction. Absent: no\ncap.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "speed_floor": {
+          "description": "The figure below which a candidate is not offered, in the slot's unit. For a figure where\nless is better, the largest figure accepted. Absent: no floor.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "task": {
+          "description": "The task quality is judged on for the slot, as the model entries name their tasks.\nAbsent: quality is judged for none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "SourceRef": {
+      "description": "Where a fact in an article came from, and when it was read.",
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "The date the fact was checked.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "url": {
+          "description": "The source's address.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "read"
+      ]
+    },
+    "WorkloadPolicy": {
+      "description": "What a model is for, as the intents policy defines it (spec F06, D-F06-44, D-F06-47).\n\nEvery floor is optional: a workload that states none keeps the intent's.",
+      "type": "object",
+      "properties": {
+        "default": {
+          "description": "Whether this is the workload a request that names none is ranked for. Exactly one is.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "The workload's name, a slug (`chat`, `coding`, `agent`).",
+          "type": "string"
+        },
+        "min_context": {
+          "description": "The working context every plan for it reserves; the larger of this and the intent's applies.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "requires_tools": {
+          "description": "Whether a model must state that it calls tools.",
+          "type": "boolean"
+        },
+        "sequences": {
+          "description": "How many sequences every plan for it serves at once, on one shared cache.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "slot": {
+          "description": "The slot it is a workload of (spec F09, D-F09-94; the knowledge base's D-K07-27).\nAbsent: `text`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "summary": {
+          "description": "One plain sentence for a person on what it is for, with no figure: a view shows the\nfigures of the fields above beside it (`KR-63`, D-K05-9). Absent in a release from before\nit.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "task": {
+          "description": "The task its quality is judged on, as the model entries name their tasks.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "What a person reads to choose it, in a few plain words (the knowledge base's `KR-63`,\nits D-K05-9; spec F13, D-F13-38). Absent in a release from before it: a view then names\nthe workload by its id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "id"
+      ]
+    }
+  }
+}

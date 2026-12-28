@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Ever Fire
+Exec="/opt/Ever Fire/ever-fire-desktop" --background
+Terminal=false
+X-GNOME-Autostart-enabled=true

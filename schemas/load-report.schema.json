@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LoadReport",
+  "description": "One start of an instance, measured.",
+  "type": "object",
+  "properties": {
+    "available_after_bytes": {
+      "description": "The machine's available memory straight after the proof, in bytes. Absent: the system\ndid not give it.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "available_before_bytes": {
+      "description": "The machine's available memory just before the process was created, in bytes. Absent:\nthe system did not give it.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "before": {
+      "description": "The window just before the process was created, when the engine used nothing: its\n`cpu_busy_percent` is all other programs.",
+      "$ref": "#/$defs/LoadSample"
+    },
+    "beside": {
+      "description": "The instances that were running while this one loaded (spec F10, D-F10-77): their idle\nwork is in `before.cpu_busy_percent` as other programs'. Empty: it loaded alone.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ServiceId"
+      }
+    },
+    "cards_before": {
+      "description": "The free memory of each card the claim names, read just before the process was created\n(spec F10, D-F10-76), in the claim's order. Empty: the claim names no card.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DeviceFree"
+      }
+    },
+    "during": {
+      "description": "The window that brackets the load, naming the instance.",
+      "$ref": "#/$defs/LoadSample"
+    },
+    "load_ms": {
+      "description": "From the creation of the process to the moment the last `ready` probe held, in\nmilliseconds on the monotonic clock. The proof is not in it.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "process": {
+      "description": "The process, sampled straight after the proof, or after `ready` when there is none.",
+      "$ref": "#/$defs/ProcessSample"
+    },
+    "proof_ms": {
+      "description": "How long the proof took, in milliseconds. Absent: the definition has no proof, so none\nwas made. Absent is never \"it took no time\".",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "ready_at": {
+      "description": "When the last `ready` probe held.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "service_id": {
+      "description": "The instance that was started.",
+      "$ref": "#/$defs/ServiceId"
+    },
+    "spawned": {
+      "description": "When the process was created.",
+      "$ref": "#/$defs/Timestamp"
+    }
+  },
+  "required": [
+    "service_id",
+    "spawned",
+    "ready_at",
+    "load_ms",
+    "before",
+    "during",
+    "process"
+  ],
+  "$defs": {
+    "DeviceFree": {
+      "description": "One card's free memory at one moment.",
+      "type": "object",
+      "properties": {
+        "device": {
+          "description": "The card's stable id.",
+          "type": "string"
+        },
+        "free_bytes": {
+          "description": "What it had free, in bytes. Absent: the probe could not read it — the driver gave no\nfigure, or the reading timed out — and the start went on with the view unknown.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "device"
+      ]
+    },
+    "LoadSample": {
+      "description": "What the machine was doing over a stated window.\n\nThere is no field that says \"busy\": whether twenty per cent is busy is a threshold, and\nthresholds are knowledge-base data. These are the `load.*` facts a benchmark profile's\n`require` reads.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When the window ended.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "cpu_busy_percent": {
+          "description": "The share of all logical processors' time that was not idle, by every program on the\nmachine, the engine included: per cent, 0 to 100. Absent: the counter could not be\nread, or the window was too short to mean anything.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "cpu_other_percent": {
+          "description": "The same, less the share the named instance's own processes used in that window: per\ncent, 0 to 100, never below nought. Absent: no instance was named, its processor time\ncould not be read, or `cpu_busy_percent` is absent.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "logical_processors": {
+          "description": "How many logical processors the percentages are of.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "memory_available_bytes": {
+          "description": "What the system says a new program could take without pushing others out, in bytes: the\nprobe's own reading. Absent: the system did not give it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "memory_total_bytes": {
+          "description": "System memory installed, in bytes: the probe's own reading. Absent: the system did not\ngive it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "window_ms": {
+          "description": "The length of time the sample covers, in milliseconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "at",
+        "window_ms",
+        "logical_processors"
+      ]
+    },
+    "ProcessSample": {
+      "description": "What a process holds at one moment, with the counter each figure came from.\n\nA model's weights are usually mapped from their file, so they are in `resident_bytes` and\nnot in `private_bytes`; `private_bytes` is therefore close to what an engine holds beyond\nits weights.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When the sample was taken.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "cpu_ms": {
+          "description": "Processor time the process has used since it started, all threads together, in\nmilliseconds. Absent: the system does not offer the counter, or refused it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "private_bytes": {
+          "description": "Memory only this process holds — not backed by a file and not shared — in bytes.\nAbsent: the system does not offer the counter, or refused it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "resident_bytes": {
+          "description": "Memory of the process that is in physical memory now, pages backed by a file included,\nin bytes. Absent: the system does not offer the counter, or refused it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "resident_peak_bytes": {
+          "description": "The highest value of `resident_bytes` the system recorded since the process started, in\nbytes. Absent: the system does not offer the counter, or refused it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "scope": {
+          "description": "What it covers.",
+          "$ref": "#/$defs/SampleScope"
+        },
+        "source": {
+          "description": "Where each figure that is present came from.",
+          "$ref": "#/$defs/ProcessSources",
+          "default": {}
+        }
+      },
+      "required": [
+        "at",
+        "scope"
+      ]
+    },
+    "ProcessSources": {
+      "description": "Per field of a [`ProcessSample`], the name of the system counter it was read from.\n\nThe systems do not count alike — one counts private memory that was written to disk,\nanother only what is resident — so two samples are comparable only where their sources\nagree. A field of the sample that is present has its source here; a field that is absent\nhas none.",
+      "type": "object",
+      "properties": {
+        "cpu_ms": {
+          "description": "The counter `cpu_ms` was read from.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "private_bytes": {
+          "description": "The counter `private_bytes` was read from.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resident_bytes": {
+          "description": "The counter `resident_bytes` was read from.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resident_peak_bytes": {
+          "description": "The counter `resident_peak_bytes` was read from.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "SampleScope": {
+      "description": "What a [`ProcessSample`] covers. Stated because the systems differ in which they can report.",
+      "oneOf": [
+        {
+          "description": "The engine's own process.",
+          "type": "string",
+          "const": "process"
+        },
+        {
+          "description": "The engine's process and everything it started.",
+          "type": "string",
+          "const": "tree"
+        },
+        {
+          "description": "A container's processes, which are the runtime's and not Fire's children: no counter is\nread, and every figure of the sample is absent (spec F10, D-F10-81).",
+          "type": "string",
+          "const": "container"
+        },
+        {
+          "description": "The server of an install Fire did not make, whose process Fire neither started nor\nknows: no counter is read, and every figure of the sample is absent (spec F10,\nD-F10-130).",
+          "type": "string",
+          "const": "external"
+        }
+      ]
+    },
+    "ServiceId": {
+      "type": "string",
+      "pattern": "^svc_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

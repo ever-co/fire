@@ -1,0 +1,664 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FamilyEntry",
+  "description": "A model family, as `models/<family>/family.md` states it in its frontmatter.",
+  "type": "object",
+  "properties": {
+    "aliases": {
+      "description": "Other names people use for the family.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "applies_to": {
+      "description": "The condition under which the family is offered at all.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Predicate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "architecture": {
+      "description": "How the family's layers attend, in one word, for a reader. The planner reads each member's\nown layer groups instead.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FamilyArchitecture"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "brief": {
+      "description": "What a brain and a user read first.",
+      "type": "string"
+    },
+    "capabilities": {
+      "description": "What the family can do.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Capabilities"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "engine_support": {
+      "description": "Since which build each engine loads the family.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EngineSupport"
+      }
+    },
+    "id": {
+      "description": "`family.<slug>`; permanent.",
+      "type": "string"
+    },
+    "licence_class": {
+      "description": "The licence class of the family as a whole.",
+      "$ref": "#/$defs/LicenceClass"
+    },
+    "reviewed": {
+      "description": "When the article was last reviewed.",
+      "$ref": "#/$defs/KbDate"
+    },
+    "sizes": {
+      "description": "The family's members, `model.<slug>` each.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "slots": {
+      "description": "Which slots its members serve.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Slot"
+      }
+    },
+    "sources": {
+      "description": "Where the article's facts come from.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceRef"
+      }
+    },
+    "status": {
+      "description": "Whether the family is still offered.",
+      "$ref": "#/$defs/ArticleStatus",
+      "default": "active"
+    },
+    "superseded_by": {
+      "description": "The family that replaced this one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "title": {
+      "description": "The family's plain name.",
+      "type": "string"
+    },
+    "type": {
+      "description": "Always `family`.",
+      "$ref": "#/$defs/ArticleType"
+    },
+    "vendor": {
+      "description": "Who publishes the family.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "id",
+    "type",
+    "title",
+    "brief",
+    "sources",
+    "reviewed",
+    "vendor",
+    "licence_class",
+    "sizes"
+  ],
+  "$defs": {
+    "ArticleStatus": {
+      "description": "Whether an article still describes something Fire should offer.",
+      "oneOf": [
+        {
+          "description": "Offered.",
+          "type": "string",
+          "const": "active"
+        },
+        {
+          "description": "Offered, but marked as not yet proven.",
+          "type": "string",
+          "const": "experimental"
+        },
+        {
+          "description": "Still resolvable, no longer offered.",
+          "type": "string",
+          "const": "deprecated"
+        },
+        {
+          "description": "Replaced by the article named in `superseded_by`.",
+          "type": "string",
+          "const": "superseded"
+        }
+      ]
+    },
+    "ArticleType": {
+      "description": "What an article is about.",
+      "oneOf": [
+        {
+          "description": "An inference engine.",
+          "type": "string",
+          "const": "engine"
+        },
+        {
+          "description": "A shared prerequisite several engines need.",
+          "type": "string",
+          "const": "runtime"
+        },
+        {
+          "description": "A GPU driver on one operating system.",
+          "type": "string",
+          "const": "driver"
+        },
+        {
+          "description": "A hardware class family.",
+          "type": "string",
+          "const": "class"
+        },
+        {
+          "description": "A family of models.",
+          "type": "string",
+          "const": "family"
+        },
+        {
+          "description": "One model entry.",
+          "type": "string",
+          "const": "model"
+        },
+        {
+          "description": "A decision guide.",
+          "type": "string",
+          "const": "guide"
+        },
+        {
+          "description": "A tuning guide.",
+          "type": "string",
+          "const": "tuning"
+        },
+        {
+          "description": "A troubleshooting article.",
+          "type": "string",
+          "const": "fix"
+        },
+        {
+          "description": "A generated summary of measured results.",
+          "type": "string",
+          "const": "result"
+        },
+        {
+          "description": "A setup brain.",
+          "type": "string",
+          "const": "brain"
+        },
+        {
+          "description": "A cloud provider.",
+          "type": "string",
+          "const": "provider"
+        }
+      ]
+    },
+    "Capabilities": {
+      "description": "What a model or a family can do beyond producing text.",
+      "type": "object",
+      "properties": {
+        "audio": {
+          "description": "Whether it reads sound.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "reasoning": {
+          "description": "Whether it reasons before it answers, and whether that can be switched.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reasoning"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "structured_output": {
+          "description": "Whether it can be held to a schema.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "tools": {
+          "description": "Whether it calls tools.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "vision": {
+          "description": "Whether it reads images.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "Computed": {
+      "description": "A named value the evaluator computes from its context instead of a literal.",
+      "type": "object",
+      "properties": {
+        "artifacts_total": {
+          "description": "The candidate variant's total download size times this factor.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "artifacts_total"
+      ]
+    },
+    "EngineSupport": {
+      "description": "Since which build an engine loads a family.",
+      "type": "object",
+      "properties": {
+        "engine": {
+          "description": "The engine, `engine.<slug>`.",
+          "type": "string"
+        },
+        "since": {
+          "description": "The first build or version that loads the family.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "engine",
+        "since"
+      ]
+    },
+    "FactPath": {
+      "description": "A path into the machine profile, the plan or what is installed.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(os|cpu|memory|power|network|summary|plan|installed|load|found|gpus\\[(best|candidate|any|all)\\]|storage\\[(model_store|state_root)\\])(\\.[a-z0-9_]+)*$"
+    },
+    "FamilyArchitecture": {
+      "description": "How a family's layers attend, for a reader.",
+      "type": "object",
+      "properties": {
+        "attention": {
+          "description": "The family's attention, in one word.",
+          "$ref": "#/$defs/FamilyAttention"
+        },
+        "note": {
+          "description": "A sentence about it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "attention"
+      ]
+    },
+    "FamilyAttention": {
+      "description": "A family's attention, in one word.",
+      "oneOf": [
+        {
+          "description": "Every layer attends over the whole context.",
+          "type": "string",
+          "const": "full"
+        },
+        {
+          "description": "Layers of two kinds are interleaved.",
+          "type": "string",
+          "const": "hybrid"
+        },
+        {
+          "description": "Every layer keeps a fixed state.",
+          "type": "string",
+          "const": "linear"
+        },
+        {
+          "description": "Every layer attends over a window.",
+          "type": "string",
+          "const": "sliding"
+        },
+        {
+          "description": "The members differ.",
+          "type": "string",
+          "const": "mixed"
+        }
+      ]
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "LicenceClass": {
+      "description": "The licence class of a family, as the licences policy names its classes.",
+      "oneOf": [
+        {
+          "description": "Commercial use without conditions that affect a local install.",
+          "type": "string",
+          "const": "permissive"
+        },
+        {
+          "description": "Commercial use below a stated threshold.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "The family's members differ, so each member's own licence decides.",
+          "type": "string",
+          "const": "mixed"
+        },
+        {
+          "description": "Any use, and duties for whoever passes the model on or changes it. Never shown as\npermissive.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use except for what the publisher's use policy names, which passes on with the model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use except by a named kind of business, which needs a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only, which is narrower than non-commercial.",
+          "type": "string",
+          "const": "research-only"
+        }
+      ]
+    },
+    "NumberOrComputed": {
+      "description": "A number or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal number.",
+          "type": "number",
+          "format": "double"
+        }
+      ]
+    },
+    "Predicate": {
+      "description": "The one closed condition form of the knowledge base: combinators all / any / not, or one fact term with exactly one operator. Data evaluated by Fire; there is no expression language.",
+      "type": "object",
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "any": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          },
+          "minItems": 1
+        },
+        "eq": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "fact": {
+          "$ref": "#/$defs/FactPath"
+        },
+        "gt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "gte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "has": {
+          "$ref": "#/$defs/Scalar"
+        },
+        "has_all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "has_any": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "in": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "lt": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "lte": {
+          "$ref": "#/$defs/NumberOrComputed"
+        },
+        "matches": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^\\^"
+        },
+        "ne": {
+          "$ref": "#/$defs/ScalarOrComputed"
+        },
+        "not": {
+          "$ref": "#"
+        },
+        "ver_gte": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ver_lt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "maxProperties": 1,
+          "required": [
+            "all"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "any"
+          ]
+        },
+        {
+          "maxProperties": 1,
+          "required": [
+            "not"
+          ]
+        },
+        {
+          "maxProperties": 2,
+          "minProperties": 2,
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "all"
+                ]
+              },
+              {
+                "required": [
+                  "any"
+                ]
+              },
+              {
+                "required": [
+                  "not"
+                ]
+              }
+            ]
+          },
+          "required": [
+            "fact"
+          ]
+        }
+      ]
+    },
+    "Reasoning": {
+      "description": "Whether a model reasons before it answers.",
+      "oneOf": [
+        {
+          "description": "It does not.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "It always does.",
+          "type": "string",
+          "const": "always"
+        },
+        {
+          "description": "It can be switched per request.",
+          "type": "string",
+          "const": "toggle"
+        }
+      ]
+    },
+    "Scalar": {
+      "description": "A literal a term compares against.",
+      "anyOf": [
+        {
+          "description": "A string, usually an enumeration value.",
+          "type": "string"
+        },
+        {
+          "description": "A number.",
+          "type": "number",
+          "format": "double"
+        },
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        }
+      ]
+    },
+    "ScalarOrComputed": {
+      "description": "A literal or a computed value.",
+      "anyOf": [
+        {
+          "description": "A computed value. Listed first: it is an object, and a scalar never is.",
+          "$ref": "#/$defs/Computed"
+        },
+        {
+          "description": "A literal.",
+          "$ref": "#/$defs/Scalar"
+        }
+      ]
+    },
+    "Slot": {
+      "description": "A modality slot a model or an engine serves.",
+      "oneOf": [
+        {
+          "description": "Text generation.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "stt"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "tts"
+        },
+        {
+          "description": "Images.",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "video"
+        },
+        {
+          "description": "Realtime audio.",
+          "type": "string",
+          "const": "realtime"
+        }
+      ]
+    },
+    "SourceRef": {
+      "description": "Where a fact in an article came from, and when it was read.",
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "The date the fact was checked.",
+          "$ref": "#/$defs/KbDate"
+        },
+        "url": {
+          "description": "The source's address.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "read"
+      ]
+    }
+  }
+}

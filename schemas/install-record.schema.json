@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InstallRecord",
+  "description": "`fire.json`: what this state root is. Written once, when the root is initialised.",
+  "type": "object",
+  "properties": {
+    "channel": {
+      "description": "Release channel Fire follows.",
+      "$ref": "#/$defs/Channel"
+    },
+    "created": {
+      "description": "When the root was created.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "engine_account": {
+      "description": "The account engines run as at system scope, and whether Fire's install made it (spec\nF19, D-F19-73): `fire uninstall` removes only one it made. Absent: no system install has\nlooked for it, or it was removed.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EngineAccountRecord"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "layout_version": {
+      "description": "Version of the folder layout under the state root.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "machine_id": {
+      "description": "The id of this machine. Every other object names it.",
+      "$ref": "#/$defs/MachineId"
+    },
+    "machine_key": {
+      "description": "The public half of the machine key (spec F19, D-F19-23, `AR-F01-F19-3`): the key the\nextra listener's certificate is made from. Absent until it is first needed (D-F19-39).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MachineKey"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "scope": {
+      "description": "Install scope.",
+      "$ref": "#/$defs/InstallScope"
+    },
+    "version": {
+      "description": "Version of Fire that created the root.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "layout_version",
+    "scope",
+    "version",
+    "channel",
+    "machine_id",
+    "created"
+  ],
+  "$defs": {
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    },
+    "EngineAccountRecord": {
+      "description": "The engines' account as a system install left it (spec F19, D-F19-73).",
+      "type": "object",
+      "properties": {
+        "made": {
+          "description": "Whether an install of this root made it. `false`: it was there before, and is the\nmachine's to keep.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Its name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "made"
+      ]
+    },
+    "InstallScope": {
+      "description": "Where Fire is installed and whom it runs as.",
+      "oneOf": [
+        {
+          "description": "For the signed-in user, without administrator rights. The default.",
+          "type": "string",
+          "const": "user"
+        },
+        {
+          "description": "For the whole machine, as a service account. Managed nodes and servers.",
+          "type": "string",
+          "const": "system"
+        }
+      ]
+    },
+    "MachineId": {
+      "type": "string",
+      "pattern": "^mch_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "MachineKey": {
+      "description": "The public half of the machine key; the private half is in the secret store.",
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "description": "The algorithm.",
+          "$ref": "#/$defs/MachineKeyAlgorithm"
+        },
+        "public": {
+          "description": "The public key, base64 (standard alphabet, padded).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithm",
+        "public"
+      ]
+    },
+    "MachineKeyAlgorithm": {
+      "description": "The algorithm of the machine key.",
+      "oneOf": [
+        {
+          "description": "Ed25519.",
+          "type": "string",
+          "const": "ed25519"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

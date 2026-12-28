@@ -1,0 +1,43 @@
+event: hello
+data: {"api_version":"v1","heartbeat_s":15,"lifetime_s":900}
+
+id: 1
+event: operation
+data: {"op_id":"op_01M8DGPJSKPJW787F7BJ3W22J2","kind":"kb_sync","state":"running","started":"2026-11-27T03:27:34.707Z"}
+
+id: 2
+event: setup
+data: {"offers":[],"writer":"self"}
+
+id: 3
+event: operation
+data: {"op_id":"op_01M8DGPJSKPJW787F7BJ3W22J2","kind":"kb_sync","state":"succeeded","started":"2026-11-27T03:27:34.707Z","finished":"2026-11-27T03:27:34.825Z"}
+
+id: 4
+event: setup
+data: {"offers":["plan"],"writer":"self"}
+
+id: 5
+event: setup
+data: {"offers":["plan"],"writer":"self"}
+
+id: 6
+event: status
+data: {"api_features":["active","alerts","attachment","benchmarks","brain","brain_select","calibration","capabilities","catalog","catalog_models","catalog_untested","events","health","kb","kb_candidates","kb_sync","keys","launch_tokens","machine","machine_class","metrics","models","openapi","profile_save","ready","residency","run_bench","run_tuning","runs","runs_write","service_logs","services","services_write","sessions","settings","settings_write","sharing","shutdown","sign_in","status","status_events","telemetry","telemetry_series","undo","update","usage","web","workloads"],"api_version":"v1","attachment":{"attached":false,"policy":{"licences":{"source":"settings","value":{"accept":false,"restrictions":[]}},"reboot":{"source":"settings","value":"ask"},"risky_steps":{"source":"settings","value":"ask"},"share_results":{"source":"settings","value":true},"updates":{"source":"settings","value":"ask"}}},"channel":"edge","commit":"135d3dcb2388","endpoint":{"base_url":"http://127.0.0.1:51889/v1","models":[]},"layout_version":1,"machine_id":"mch_01M8DGPFKQYYBEVQ2VH42WQ3EM","operation":{"finished":"2026-11-27T03:27:34.825Z","kind":"kb_sync","op_id":"op_01M8DGPJSKPJW787F7BJ3W22J2","started":"2026-11-27T03:27:34.707Z","state":"succeeded"},"profile":"debug","read_only":false,"schema_version":1,"scope":"user","server_id":"srv_01M8DGPFQ2M8313RP2SZYZ5MKE","setup":{"offers":["plan"],"writer":"self"},"state":"new","target":"x86_64-pc-windows-msvc","version":"0.2.0-dev"}
+
+id: 7
+event: operation
+data: {"op_id":"op_01M8DGPKYZ0WGX9V2PSAD3J20C","kind":"profile_save","state":"running","started":"2026-11-27T03:27:35.903Z"}
+
+id: 8
+event: operation
+data: {"op_id":"op_01M8DGPKYZ0WGX9V2PSAD3J20C","kind":"profile_save","state":"succeeded","started":"2026-11-27T03:27:35.903Z","finished":"2026-11-27T03:27:35.921Z"}
+
+id: 9
+event: setup
+data: {"offers":[],"writer":"self"}
+
+id: 10
+event: setup
+data: {"offers":["plan"],"writer":"self"}
+

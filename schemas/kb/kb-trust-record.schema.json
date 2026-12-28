@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TrustRecord",
+  "description": "`kb/trust.json`: the anti-rollback floor per channel.",
+  "type": "object",
+  "properties": {
+    "channels": {
+      "description": "The floor per channel, by the channel's written name.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/ChannelTrust"
+      },
+      "default": {}
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "ChannelTrust": {
+      "description": "What Fire has accepted on one channel.",
+      "type": "object",
+      "properties": {
+        "accepted": {
+          "description": "When that happened.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "release": {
+          "description": "The highest release accepted with keys compiled into Fire.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "release",
+        "accepted"
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

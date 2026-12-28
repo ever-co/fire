@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JobRecord",
+  "description": "`jobs/<job_id>/job.json`: a job Fire keeps for a model that answers later. Written whole at\neach change of its state, readable by its owner only. **No field of the request is in it**:\nnot its prompt, not a member of its body, not a header.",
+  "type": "object",
+  "properties": {
+    "created": {
+      "description": "When it was made.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "error": {
+      "description": "Why it failed. Present exactly when `state` is `failed` or `cancelled`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/JobError"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "finished": {
+      "description": "When it ended. Absent: it has not.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "job_id": {
+      "description": "The job.",
+      "$ref": "#/$defs/JobId"
+    },
+    "key_id": {
+      "description": "The stored key that made it: the only key it is shown to. Absent: the run's own key made\nit, which is never stored, and the job is removed when the run ends.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KeyId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "model": {
+      "description": "The model it was made for.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "output": {
+      "description": "Its output, kept in `jobs/<job_id>/output`. Absent: nothing was fetched.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/JobOutput"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "route": {
+      "description": "The route it was made on.",
+      "$ref": "#/$defs/Route"
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "slot": {
+      "description": "The model's slot.",
+      "type": "string"
+    },
+    "state": {
+      "description": "Where it stands.",
+      "$ref": "#/$defs/JobState"
+    },
+    "updated": {
+      "description": "When this record was last written.",
+      "$ref": "#/$defs/Timestamp"
+    }
+  },
+  "required": [
+    "job_id",
+    "route",
+    "model",
+    "slot",
+    "state",
+    "created",
+    "updated"
+  ],
+  "$defs": {
+    "JobError": {
+      "description": "Why a job ended without its output. The list is closed.",
+      "oneOf": [
+        {
+          "description": "The engine said the job failed, or refused it.",
+          "type": "string",
+          "const": "ENGINE_FAILED"
+        },
+        {
+          "description": "The server ended while the job was queued or running, and its engine with it.",
+          "type": "string",
+          "const": "ENGINE_RESTARTED"
+        },
+        {
+          "description": "The engine had not finished when the job's deadline passed.",
+          "type": "string",
+          "const": "JOB_TIMEOUT"
+        },
+        {
+          "description": "The output was larger than a job may keep; what was written of it is removed.",
+          "type": "string",
+          "const": "OUTPUT_TOO_LARGE"
+        },
+        {
+          "description": "The engine's answer was not what its adapter says it is.",
+          "type": "string",
+          "const": "UPSTREAM_INVALID"
+        },
+        {
+          "description": "It was deleted while it ran.",
+          "type": "string",
+          "const": "CANCELLED"
+        }
+      ]
+    },
+    "JobId": {
+      "type": "string",
+      "pattern": "^job_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "JobOutput": {
+      "description": "A job's output as it was fetched and kept.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "Its length, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "content_type": {
+          "description": "The content type the engine gave it.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "The SHA-256 of its bytes, taken while they were written.",
+          "$ref": "#/$defs/Sha256Hex"
+        }
+      },
+      "required": [
+        "bytes",
+        "content_type",
+        "sha256"
+      ]
+    },
+    "JobState": {
+      "description": "Where a job stands.",
+      "oneOf": [
+        {
+          "description": "Made; the engine has not taken it yet.",
+          "type": "string",
+          "const": "queued"
+        },
+        {
+          "description": "The engine took it; it is polled.",
+          "type": "string",
+          "const": "running"
+        },
+        {
+          "description": "Its output was fetched whole.",
+          "type": "string",
+          "const": "done"
+        },
+        {
+          "description": "It ended without an output; its `error` says why.",
+          "type": "string",
+          "const": "failed"
+        },
+        {
+          "description": "It was deleted while it ran.",
+          "type": "string",
+          "const": "cancelled"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "KeyId": {
+      "type": "string",
+      "pattern": "^key_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "Route": {
+      "description": "A route of the model endpoint, as the knowledge base names it.",
+      "oneOf": [
+        {
+          "description": "Chat completions.",
+          "type": "string",
+          "const": "chat"
+        },
+        {
+          "description": "Text completions.",
+          "type": "string",
+          "const": "completions"
+        },
+        {
+          "description": "Responses.",
+          "type": "string",
+          "const": "responses"
+        },
+        {
+          "description": "Messages.",
+          "type": "string",
+          "const": "messages"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "audio_transcriptions"
+        },
+        {
+          "description": "Speech to translated text.",
+          "type": "string",
+          "const": "audio_translations"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "audio_speech"
+        },
+        {
+          "description": "Images from text.",
+          "type": "string",
+          "const": "images_generations"
+        },
+        {
+          "description": "Images edited.",
+          "type": "string",
+          "const": "images_edits"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "videos"
+        },
+        {
+          "description": "A realtime session.",
+          "type": "string",
+          "const": "realtime"
+        },
+        {
+          "description": "The list of models.",
+          "type": "string",
+          "const": "models"
+        }
+      ]
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

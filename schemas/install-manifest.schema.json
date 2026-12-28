@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InstallManifest",
+  "description": "`install.json`: how the program files of this install were placed (spec F17, D-F17-29).\n\nNot the state root's install record (`fire.json`, [`crate::InstallRecord`]): this one\ndescribes the program files, and is always called the install manifest.",
+  "type": "object",
+  "properties": {
+    "channel": {
+      "description": "The channel the release came from.",
+      "$ref": "#/$defs/Channel"
+    },
+    "dir": {
+      "description": "The folder the programs are in, absolute.",
+      "type": "string"
+    },
+    "files": {
+      "description": "The programs placed, relative to `dir`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/InstalledFile"
+      }
+    },
+    "helper": {
+      "description": "The helper, when one was placed.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/InstalledHelper"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "installed_at": {
+      "description": "When it was installed, or last updated.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "method": {
+      "description": "How the install was made.",
+      "$ref": "#/$defs/InstallMethod"
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "scope": {
+      "description": "For one person, or for the machine.",
+      "$ref": "#/$defs/InstallScope"
+    },
+    "sequence": {
+      "description": "The release's sequence.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "service": {
+      "description": "The per-user service, when one was registered.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/InstalledService"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "trust": {
+      "description": "How the release's documents were trusted when it was installed.",
+      "$ref": "#/$defs/ReleaseTrust"
+    },
+    "version": {
+      "description": "The version installed.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "method",
+    "scope",
+    "channel",
+    "version",
+    "sequence",
+    "trust",
+    "installed_at",
+    "dir",
+    "files"
+  ],
+  "$defs": {
+    "ArtifactKind": {
+      "description": "What a release file is.",
+      "oneOf": [
+        {
+          "description": "The `fire` binary.",
+          "type": "string",
+          "const": "cli"
+        },
+        {
+          "description": "The elevated helper binary.",
+          "type": "string",
+          "const": "helper"
+        },
+        {
+          "description": "The desktop program (spec F16).",
+          "type": "string",
+          "const": "desktop"
+        },
+        {
+          "description": "The Windows launcher the per-user service starts, `fire-launch.exe` (spec F17,\nD-F17-34).",
+          "type": "string",
+          "const": "launcher"
+        }
+      ]
+    },
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    },
+    "InstallMethod": {
+      "description": "How an install was made (D-F17-29).",
+      "oneOf": [
+        {
+          "description": "The one-line installers, or the installer inside a package.",
+          "type": "string",
+          "const": "script"
+        },
+        {
+          "description": "A desktop bundle: the Windows installer, the `.app`, the `AppImage`.",
+          "type": "string",
+          "const": "desktop"
+        },
+        {
+          "description": "A `.deb` or `.rpm`: the package manager owns the files.",
+          "type": "string",
+          "const": "package"
+        },
+        {
+          "description": "Anything else: a program copied by hand, a build from source.",
+          "type": "string",
+          "const": "unmanaged"
+        }
+      ]
+    },
+    "InstallScope": {
+      "description": "Where Fire is installed and whom it runs as.",
+      "oneOf": [
+        {
+          "description": "For the signed-in user, without administrator rights. The default.",
+          "type": "string",
+          "const": "user"
+        },
+        {
+          "description": "For the whole machine, as a service account. Managed nodes and servers.",
+          "type": "string",
+          "const": "system"
+        }
+      ]
+    },
+    "InstalledFile": {
+      "description": "One program of an install.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "Which program.",
+          "$ref": "#/$defs/ArtifactKind"
+        },
+        "path": {
+          "description": "Its path, relative to the install's folder.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "Its SHA-256, 64 lower-case hexadecimal characters.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "path",
+        "sha256"
+      ]
+    },
+    "InstalledHelper": {
+      "description": "The helper, where it was placed.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "Its absolute path.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "Its SHA-256.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ]
+    },
+    "InstalledService": {
+      "description": "The per-user service, as it was registered.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "Which service manager.",
+          "$ref": "#/$defs/ServiceKind"
+        },
+        "name": {
+          "description": "Its name there.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ]
+    },
+    "ReleaseTrust": {
+      "description": "How a release's documents were trusted (D-F17-26).",
+      "oneOf": [
+        {
+          "description": "Signed by a key compiled into this build and trusted for the channel.",
+          "type": "string",
+          "const": "verified"
+        },
+        {
+          "description": "Signed by a key given with `--update-keys`.",
+          "type": "string",
+          "const": "development"
+        },
+        {
+          "description": "Accepted without a valid signature, with `--unsigned`.",
+          "type": "string",
+          "const": "unsigned"
+        }
+      ]
+    },
+    "ServiceKind": {
+      "description": "The service manager a service is registered with: the per-user service (D-F17-34), or the\nsystem service of system scope (D-F17-67, D-F17-68).",
+      "oneOf": [
+        {
+          "description": "A systemd user unit (Linux).",
+          "type": "string",
+          "const": "systemd_user"
+        },
+        {
+          "description": "A launchd agent (macOS).",
+          "type": "string",
+          "const": "launchd_agent"
+        },
+        {
+          "description": "A scheduled task at the person's sign-in (Windows).",
+          "type": "string",
+          "const": "scheduled_task"
+        },
+        {
+          "description": "A systemd system unit, run as root from boot (Linux, system scope).",
+          "type": "string",
+          "const": "systemd_system"
+        },
+        {
+          "description": "A launchd daemon, run as root from boot (macOS, system scope).",
+          "type": "string",
+          "const": "launchd_daemon"
+        },
+        {
+          "description": "A Windows service, run as `LocalSystem` from boot (Windows, system scope).",
+          "type": "string",
+          "const": "windows_service"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

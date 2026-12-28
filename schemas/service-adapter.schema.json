@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AdapterDefinition",
+  "description": "An engine's adapter as `adapter.schema.json` defines it: the object under `adapter` in the\nknowledge base's file, which is what `index/adapters.json` carries per engine. It is the one\nstatement of an engine's routes Fire reads; a service's `api` repeats it, and where both are\nthere and differ the model is not served (spec F11, D-F11-13).",
+  "type": "object",
+  "properties": {
+    "accepted_fields": {
+      "description": "Per route, the top-level request members the engine accepts: what\n`strip_unknown_fields` keeps (spec F11, D-F11-44, `R-F-M6-2`). Absent: no list, and an\nadapter that asks to strip is not used.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "jobs": {
+      "description": "How the engine's own jobs are submitted, followed and fetched (spec F11, D-F11-47,\n`R-F-M6-4`). Absent: the engine states none, and `submit_poll_fetch` cannot be used.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AdapterJobs"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kind": {
+      "description": "The protocol shape.",
+      "$ref": "#/$defs/AdapterKind"
+    },
+    "max_sessions": {
+      "description": "How many sessions the engine holds at once. Absent: not stated, which is not \"one\" and\nnot \"any number\".",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "media_parts": {
+      "description": "Per route and media helper, the form part the helper converts (spec F11, D-F11-46,\n`R-F-M6-3`). Absent: the public shape's own part.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "one_model_per_process": {
+      "description": "Whether one process serves exactly one model. Absent: not stated.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "path_prefix": {
+      "description": "What stands before Fire's own path when the engine is asked. Absent: nothing does.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "request_map": {
+      "description": "For `rewrite`: request fields, Fire's name to the engine's. Absent: none is mapped.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "request_pre": {
+      "description": "Changes made to a request first. Empty: none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RequestPre"
+      }
+    },
+    "response_fill": {
+      "description": "Parts of an answer Fire fills in. Empty: none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ResponseFill"
+      }
+    },
+    "response_map": {
+      "description": "For `rewrite`: answer fields, the engine's name to Fire's. Absent: none is mapped.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "routes": {
+      "description": "The routes the engine serves, at least one.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Route"
+      }
+    },
+    "why": {
+      "description": "What the engine lacks that makes this adapter more than a `passthrough` with no helper,\nin one sentence (spec F11, `R-F-M6-1`). Absent: it is not more.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "workflow": {
+      "description": "For `submit_poll_fetch`: the workflow, a file of the release. Absent: there is none.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "routes"
+  ],
+  "$defs": {
+    "AdapterJobs": {
+      "description": "How an engine's own jobs are submitted, followed and fetched (spec F11, D-F11-47). Each path\nis the engine's, from its root, and may hold `{id}` — the engine's id of the job — once.",
+      "type": "object",
+      "properties": {
+        "cancel": {
+          "description": "Where it is cancelled. Absent: the engine has no way to, and a job deleted while it runs\nis dropped by Fire.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "done_when": {
+          "description": "When the status answer says the job is done.",
+          "$ref": "#/$defs/JobCondition"
+        },
+        "failed_when": {
+          "description": "When the status answer says the job failed.",
+          "$ref": "#/$defs/JobCondition"
+        },
+        "id_at": {
+          "description": "Where the engine's id of the job is in the submit's answer, a dotted path.",
+          "type": "string"
+        },
+        "result": {
+          "description": "Where its result is fetched.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Where its status is asked.",
+          "type": "string"
+        },
+        "submit": {
+          "description": "Where a job is submitted, with the client's body.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "submit",
+        "status",
+        "result",
+        "id_at",
+        "done_when",
+        "failed_when"
+      ]
+    },
+    "AdapterKind": {
+      "description": "Which of Fire's protocol shapes an engine uses.",
+      "oneOf": [
+        {
+          "description": "The engine is asked at its prefix followed by Fire's own path; nothing is rewritten.",
+          "type": "string",
+          "const": "passthrough"
+        },
+        {
+          "description": "Requests and answers are mapped field by field.",
+          "type": "string",
+          "const": "rewrite"
+        },
+        {
+          "description": "A job is submitted, polled and fetched.",
+          "type": "string",
+          "const": "submit_poll_fetch"
+        },
+        {
+          "description": "A socket is relayed.",
+          "type": "string",
+          "const": "ws_proxy"
+        }
+      ]
+    },
+    "JobCondition": {
+      "description": "A condition on a status answer: the value at a dotted path equals a stated value.",
+      "type": "object",
+      "properties": {
+        "eq": {
+          "description": "The value it must equal.",
+          "$ref": "#/$defs/JobValue"
+        },
+        "path": {
+          "description": "The dotted path, `status` or `data[0].state`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "eq"
+      ]
+    },
+    "JobValue": {
+      "description": "A value a job's condition compares with: a string, a number with every digit it was written\nwith, or a boolean.",
+      "anyOf": [
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        },
+        {
+          "description": "A number.",
+          "type": "number"
+        },
+        {
+          "description": "A string.",
+          "type": "string"
+        }
+      ]
+    },
+    "RequestPre": {
+      "description": "A change made to a request before it is sent to an engine.",
+      "oneOf": [
+        {
+          "description": "Audio is converted to 16 kHz WAV.",
+          "type": "string",
+          "const": "audio_to_wav_16k"
+        },
+        {
+          "description": "An image is converted to PNG.",
+          "type": "string",
+          "const": "image_to_png"
+        },
+        {
+          "description": "Fields the engine does not know are removed.",
+          "type": "string",
+          "const": "strip_unknown_fields"
+        }
+      ]
+    },
+    "ResponseFill": {
+      "description": "A part of an answer Fire fills in when the engine does not give it.",
+      "oneOf": [
+        {
+          "description": "Subtitles in the SRT form.",
+          "type": "string",
+          "const": "srt"
+        },
+        {
+          "description": "Subtitles in the VTT form.",
+          "type": "string",
+          "const": "vtt"
+        },
+        {
+          "description": "Plain text.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "The verbose JSON form.",
+          "type": "string",
+          "const": "verbose_json"
+        },
+        {
+          "description": "An image as base-64 inside JSON.",
+          "type": "string",
+          "const": "b64_json"
+        },
+        {
+          "description": "The usage counts.",
+          "type": "string",
+          "const": "usage"
+        }
+      ]
+    },
+    "Route": {
+      "description": "A route of the model endpoint, as the knowledge base names it.",
+      "oneOf": [
+        {
+          "description": "Chat completions.",
+          "type": "string",
+          "const": "chat"
+        },
+        {
+          "description": "Text completions.",
+          "type": "string",
+          "const": "completions"
+        },
+        {
+          "description": "Responses.",
+          "type": "string",
+          "const": "responses"
+        },
+        {
+          "description": "Messages.",
+          "type": "string",
+          "const": "messages"
+        },
+        {
+          "description": "Embeddings.",
+          "type": "string",
+          "const": "embeddings"
+        },
+        {
+          "description": "Reranking.",
+          "type": "string",
+          "const": "rerank"
+        },
+        {
+          "description": "Speech to text.",
+          "type": "string",
+          "const": "audio_transcriptions"
+        },
+        {
+          "description": "Speech to translated text.",
+          "type": "string",
+          "const": "audio_translations"
+        },
+        {
+          "description": "Text to speech.",
+          "type": "string",
+          "const": "audio_speech"
+        },
+        {
+          "description": "Images from text.",
+          "type": "string",
+          "const": "images_generations"
+        },
+        {
+          "description": "Images edited.",
+          "type": "string",
+          "const": "images_edits"
+        },
+        {
+          "description": "Video.",
+          "type": "string",
+          "const": "videos"
+        },
+        {
+          "description": "A realtime session.",
+          "type": "string",
+          "const": "realtime"
+        },
+        {
+          "description": "The list of models.",
+          "type": "string",
+          "const": "models"
+        }
+      ]
+    }
+  }
+}

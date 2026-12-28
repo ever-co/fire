@@ -1,0 +1,1 @@
+{"error":{"code":"kb_not_synced","exit_code":20,"message":"no knowledge-base release has been accepted yet: no knowledge base has been synced yet: run `fire kb sync`; run `fire kb sync` first, or pass --kb-source <dir> to read a compiled one"}}

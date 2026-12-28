@@ -1,0 +1,546 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RunRecord",
+  "description": "`run.json`: one run and where it stands. Rewritten atomically on every state change.",
+  "type": "object",
+  "properties": {
+    "brain": {
+      "description": "The brain that runs this run. Owned by spec F07.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": true
+    },
+    "constraints": {
+      "description": "Constraints the user set (disk budget, no driver changes, …). Owned by spec F09.",
+      "type": "object",
+      "additionalProperties": true,
+      "default": {}
+    },
+    "created": {
+      "description": "When the run was created.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "finished": {
+      "description": "When the run reached a final state.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "idempotency_key": {
+      "description": "A caller's key: creating a run twice with the same key returns the first run.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "intent": {
+      "description": "The intent of the run, once chosen.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Intent"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kind": {
+      "description": "Why the run exists.",
+      "$ref": "#/$defs/RunKind"
+    },
+    "machine_id": {
+      "description": "The machine the run belongs to.",
+      "$ref": "#/$defs/MachineId"
+    },
+    "plan_revision": {
+      "description": "How many times the plan was replaced; `0` while there is no plan.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 0,
+      "minimum": 0
+    },
+    "policy": {
+      "description": "The policy in force for this run.",
+      "$ref": "#/$defs/RunPolicy",
+      "default": {
+        "reboot": "ask",
+        "risky_steps": "ask"
+      }
+    },
+    "request_sha256": {
+      "description": "The SHA-256 of the canonical JSON of the request that created the run, kept beside its\n`idempotency_key` (spec F12, D-F12-61; spec F01, D-F01-41): a second request with the same\nkey is answered with this run only when its digest is this one. Absent for a run no request\nwith a key created.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Sha256Hex"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "run_id": {
+      "description": "The run's id; also the name of its folder.",
+      "$ref": "#/$defs/RunId"
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "slots": {
+      "description": "The slots the run sets up (text, embeddings, …), as the knowledge base names them.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "started": {
+      "description": "When work started.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state": {
+      "description": "The state of the state machine.",
+      "$ref": "#/$defs/RunState"
+    },
+    "status": {
+      "description": "The status as the local API shows it.",
+      "$ref": "#/$defs/RunStatus"
+    },
+    "updated": {
+      "description": "When the record was last written.",
+      "$ref": "#/$defs/Timestamp"
+    }
+  },
+  "required": [
+    "run_id",
+    "machine_id",
+    "kind",
+    "state",
+    "status",
+    "created",
+    "updated"
+  ],
+  "$defs": {
+    "AttachmentId": {
+      "type": "string",
+      "pattern": "^att_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "Intent": {
+      "description": "What the user wants from the machine, from speed at one end to capability at the other.",
+      "oneOf": [
+        {
+          "description": "The quickest answers this machine can give.",
+          "type": "string",
+          "const": "fastest"
+        },
+        {
+          "description": "Leaning towards speed.",
+          "type": "string",
+          "const": "faster"
+        },
+        {
+          "description": "The middle.",
+          "type": "string",
+          "const": "balanced"
+        },
+        {
+          "description": "Leaning towards capability.",
+          "type": "string",
+          "const": "smarter"
+        },
+        {
+          "description": "The most capable models this machine can run.",
+          "type": "string",
+          "const": "smartest"
+        }
+      ]
+    },
+    "LicencePolicy": {
+      "description": "Licences in the policy (D-F19-13).",
+      "type": "object",
+      "properties": {
+        "accept": {
+          "description": "Plain licences are accepted on the operator's behalf: the consent `licence` is the\npolicy's to give.",
+          "type": "boolean"
+        },
+        "restrictions": {
+          "description": "The restrictions a model's licence may carry and still be planned, and for which the\nconsent `restricted_licence` is the policy's to give. Never `none`.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Restriction"
+          }
+        }
+      },
+      "required": [
+        "accept"
+      ]
+    },
+    "MachineId": {
+      "type": "string",
+      "pattern": "^mch_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "RebootPolicy": {
+      "description": "What happens when a reboot is needed.",
+      "oneOf": [
+        {
+          "description": "Ask the user: now or later.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Fire reboots the machine itself.",
+          "type": "string",
+          "const": "self"
+        },
+        {
+          "description": "Report that a reboot is needed and let a controller do it.",
+          "type": "string",
+          "const": "delegate"
+        }
+      ]
+    },
+    "Restriction": {
+      "description": "What a licence restricts.",
+      "oneOf": [
+        {
+          "description": "Nothing that affects a local install.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "No commercial use.",
+          "type": "string",
+          "const": "non-commercial"
+        },
+        {
+          "description": "Commercial use below a revenue or user threshold only.",
+          "type": "string",
+          "const": "revenue-capped"
+        },
+        {
+          "description": "Use excluded in named places: people or companies of a named place get no rights.",
+          "type": "string",
+          "const": "territorial"
+        },
+        {
+          "description": "Nothing for whoever installs and runs it; duties for whoever passes it on or changes it.",
+          "type": "string",
+          "const": "copyleft"
+        },
+        {
+          "description": "Use for what the publisher's use policy names is excluded, and the policy passes on with\nthe model.",
+          "type": "string",
+          "const": "use-policy"
+        },
+        {
+          "description": "Use by a named kind of business is excluded without a licence of its own.",
+          "type": "string",
+          "const": "business-restricted"
+        },
+        {
+          "description": "Research or evaluation only.",
+          "type": "string",
+          "const": "research-only"
+        },
+        {
+          "description": "A restriction this Fire has no word for. Fire's own word, which no knowledge base writes:\na model's entry that states its restriction in a word of a newer knowledge base is read\nwith this in its place, so that the model is kept out by name and for that reason (spec\nF03, D-F03-53). No class of a licences policy is ever the class of it.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "RiskySteps": {
+      "description": "What happens when a step needs elevation or disrupts the machine.",
+      "oneOf": [
+        {
+          "description": "One click per step group, at the moment it runs.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Runs without a click. Still reviewed recipes only.",
+          "type": "string",
+          "const": "auto"
+        }
+      ]
+    },
+    "RunId": {
+      "type": "string",
+      "pattern": "^run_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "RunKind": {
+      "description": "Why a run exists; each kind enters the state machine at its own point.",
+      "oneOf": [
+        {
+          "description": "A first setup, through every state.",
+          "type": "string",
+          "const": "setup"
+        },
+        {
+          "description": "The machine changed, or the user asked again.",
+          "type": "string",
+          "const": "resetup"
+        },
+        {
+          "description": "The user picked another engine or model.",
+          "type": "string",
+          "const": "change"
+        },
+        {
+          "description": "Benchmark and tune what is installed.",
+          "type": "string",
+          "const": "tune"
+        },
+        {
+          "description": "Apply a newer pinned engine, driver or model.",
+          "type": "string",
+          "const": "update"
+        },
+        {
+          "description": "Replay another run's undo records.",
+          "type": "string",
+          "const": "undo"
+        },
+        {
+          "description": "Remove everything Fire created.",
+          "type": "string",
+          "const": "uninstall"
+        }
+      ]
+    },
+    "RunPolicy": {
+      "description": "The policy a run was started with.",
+      "type": "object",
+      "properties": {
+        "attachment_id": {
+          "description": "The attachment whose policy the run was started under (spec F19, D-F19-4). Absent: the\nperson's settings alone.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttachmentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "licences": {
+          "description": "The licences the policy accepted for this run (D-F19-13). Absent: none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LicencePolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reboot": {
+          "description": "Reboots.",
+          "$ref": "#/$defs/RebootPolicy",
+          "default": "ask"
+        },
+        "revision": {
+          "description": "That attachment's revision when the run started: a later change applies to the next run.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "risky_steps": {
+          "description": "Steps of class S3 and S4.",
+          "$ref": "#/$defs/RiskySteps",
+          "default": "ask"
+        }
+      }
+    },
+    "RunState": {
+      "description": "The state of the run's state machine. Written to disk before it takes effect.",
+      "oneOf": [
+        {
+          "description": "First run only: what Fire will do and what leaves the machine.",
+          "type": "string",
+          "const": "WELCOME"
+        },
+        {
+          "description": "Fetch and verify the knowledge base.",
+          "type": "string",
+          "const": "KB_SYNC"
+        },
+        {
+          "description": "The user chooses the brain.",
+          "type": "string",
+          "const": "BRAIN_SELECT"
+        },
+        {
+          "description": "The chosen brain answers one constrained test call.",
+          "type": "string",
+          "const": "BRAIN_CHECK"
+        },
+        {
+          "description": "The full probe of the machine.",
+          "type": "string",
+          "const": "PROBE"
+        },
+        {
+          "description": "Candidates per slot, with fit and estimates.",
+          "type": "string",
+          "const": "FILTER"
+        },
+        {
+          "description": "The user chooses the intent, the slots and the constraints.",
+          "type": "string",
+          "const": "INTENT"
+        },
+        {
+          "description": "One choice per slot.",
+          "type": "string",
+          "const": "PLAN"
+        },
+        {
+          "description": "Hard constraints are checked.",
+          "type": "string",
+          "const": "VALIDATE"
+        },
+        {
+          "description": "The user, or a policy, reviews the plan.",
+          "type": "string",
+          "const": "REVIEW"
+        },
+        {
+          "description": "The steps run in order.",
+          "type": "string",
+          "const": "EXECUTE"
+        },
+        {
+          "description": "The benchmark of what was installed.",
+          "type": "string",
+          "const": "BENCH"
+        },
+        {
+          "description": "The time-boxed tuning search.",
+          "type": "string",
+          "const": "TUNE"
+        },
+        {
+          "description": "The readiness proof per slot.",
+          "type": "string",
+          "const": "VERIFY"
+        },
+        {
+          "description": "The active configuration is written.",
+          "type": "string",
+          "const": "PUBLISH"
+        },
+        {
+          "description": "The run finished.",
+          "type": "string",
+          "const": "DONE"
+        },
+        {
+          "description": "Waiting for a click on a system or disruptive step.",
+          "type": "string",
+          "const": "WAITING_APPROVAL"
+        },
+        {
+          "description": "Waiting for the machine to reboot.",
+          "type": "string",
+          "const": "WAITING_REBOOT"
+        },
+        {
+          "description": "The brain is rate-limited or unreachable.",
+          "type": "string",
+          "const": "PAUSED_BRAIN"
+        },
+        {
+          "description": "Undo records are being replayed.",
+          "type": "string",
+          "const": "ROLLING_BACK"
+        },
+        {
+          "description": "The run failed.",
+          "type": "string",
+          "const": "FAILED"
+        },
+        {
+          "description": "The run was cancelled.",
+          "type": "string",
+          "const": "CANCELLED"
+        }
+      ]
+    },
+    "RunStatus": {
+      "description": "The run's status as the local API shows it.",
+      "oneOf": [
+        {
+          "description": "Created, nothing done yet.",
+          "type": "string",
+          "const": "not_started"
+        },
+        {
+          "description": "Working.",
+          "type": "string",
+          "const": "in_progress"
+        },
+        {
+          "description": "Waiting for an approval.",
+          "type": "string",
+          "const": "waiting_approval"
+        },
+        {
+          "description": "Waiting for a reboot.",
+          "type": "string",
+          "const": "waiting_reboot"
+        },
+        {
+          "description": "Paused, for example while the brain is unreachable.",
+          "type": "string",
+          "const": "paused"
+        },
+        {
+          "description": "Finished well.",
+          "type": "string",
+          "const": "succeeded"
+        },
+        {
+          "description": "Finished with a failure.",
+          "type": "string",
+          "const": "failed"
+        },
+        {
+          "description": "Cancelled by the user or a controller.",
+          "type": "string",
+          "const": "cancelled"
+        }
+      ]
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

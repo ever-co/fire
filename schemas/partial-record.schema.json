@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PartialRecord",
+  "description": "`downloads/<sha256>.json`: what an unfinished download is of, and what to resume it\nagainst. Written before the first byte of `downloads/<sha256>.part`.\n\nHow much arrived is not here: it is the length of the partial file itself. The address is\nnot here either, because the address a redirect names may carry a signature.",
+  "type": "object",
+  "properties": {
+    "artifact": {
+      "description": "The artifact whose fetch began the download, by the id of its pin.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "bytes": {
+      "description": "The pin's size, in bytes: how long the finished file must be.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "sha256": {
+      "description": "The pin's SHA-256: what the finished file must have.",
+      "$ref": "#/$defs/Sha256Hex"
+    },
+    "source": {
+      "description": "Where the bytes are coming from.",
+      "$ref": "#/$defs/ArtifactSource"
+    },
+    "validator": {
+      "description": "What the server gave to resume against, exactly as it gave it: a strong entity tag, or\na modification date. Absent: it gave neither, and the download then starts again from\nits first byte instead of being resumed. It is never an empty string.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "artifact",
+    "sha256",
+    "bytes",
+    "source"
+  ],
+  "$defs": {
+    "ArtifactSource": {
+      "description": "Where the bytes of an artifact came from.",
+      "oneOf": [
+        {
+          "description": "From a host the release's policy allows.",
+          "type": "string",
+          "const": "network"
+        },
+        {
+          "description": "From a folder a developer named, for a release trusted as `development`. The size and\nthe digest were checked against the pin all the same; a run made this way says so.",
+          "type": "string",
+          "const": "development"
+        },
+        {
+          "description": "From a file found on this machine, in another program's store or a model hub's cache,\nwhose bytes are the pin's. Nothing was downloaded, and the found file was neither moved\nnor changed.",
+          "type": "string",
+          "const": "found"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

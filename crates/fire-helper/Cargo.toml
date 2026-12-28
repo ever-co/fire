@@ -1,0 +1,60 @@
+[package]
+name = "fire-helper"
+description = "Ever Fire's elevated helper: one verified action per invocation, behind the system's own prompt (spec F04, section 11)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# The only code of Fire that runs as an administrator (spec F04, D-F04-72). It links what it
+# needs to verify a release and resolve one step — the knowledge-base client without its
+# network, and the model half of the recipe engine — and nothing that fetches, listens,
+# supervises or runs a brain. `tests/discipline.rs` reads this table and the resolved graph and
+# fails on any crate D-F04-72 forbids.
+[dependencies]
+fire-kb = { path = "../fire-kb", default-features = false }
+fire-recipe = { workspace = true }
+# The access guard of a system state root (spec F01, D-F01-32).
+fire-state = { workspace = true }
+fire-types = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+# The elevation prompt is the shell's `runas` verb, called in `sys::windows` alone; and the
+# firewall's rules, through its own interface (spec F10, D-F10-68).
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+  "Win32_NetworkManagement_WindowsFirewall",
+  # The engines' account at system scope: the user, its rights, its password from the system's
+  # generator, and its identifier (spec F19, D-F19-66).
+  "Win32_NetworkManagement_NetManagement",
+  "Win32_Security",
+  "Win32_Security_Authentication_Identity",
+  "Win32_Security_Authorization",
+  "Win32_Security_Cryptography",
+  "Win32_System_Com",
+  # Where the helper's libraries are looked for (spec F17, D-F17-87).
+  "Win32_System_LibraryLoader",
+  "Win32_System_Ole",
+] }
+
+# The walk of the held way on Linux and macOS: each part `openat` its parent with `O_NOFOLLOW`
+# (spec F04, D-F04-169).
+[target.'cfg(unix)'.dependencies]
+rustix = { workspace = true }
+
+[dev-dependencies]
+# The bundle builder, for a release signed inside a test.
+fire-kb = { path = "../fire-kb", default-features = false, features = ["test-support"] }
+tempfile = { workspace = true }
+
+[[bin]]
+name = "fire-helper"
+path = "src/main.rs"

@@ -1,0 +1,43 @@
+[package]
+name = "fire-agent"
+description = "The run state machine: from the start of a run to a plan a person can review, asking a brain one narrow question at a time and validating every answer (spec F09)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# What is *not* here is part of the design (spec F09, D-F09-4): no probe, no HTTP client, no
+# sign-in and no command line. `tests/discipline.rs` reads this file and fails when one appears.
+[dependencies]
+fire-brain = { workspace = true }
+fire-estimate = { workspace = true }
+# The knowledge-base client, for reading a verified release: its indices, its filter, its
+# retrieval and its predicate evaluator. Named by path rather than through the workspace table so
+# that its network feature stays off: this crate must not link the TLS stack.
+fire-kb = { path = "../fire-kb", default-features = false }
+# The recipe engine's model half: a recipe read, selected and resolved into the actions a plan
+# lists. Its executor is a feature this crate never turns on: a plan carries nothing out.
+fire-recipe = { workspace = true }
+fire-state = { workspace = true }
+fire-store = { workspace = true }
+fire-types = { workspace = true }
+# The review is served by the local API, whose OpenAPI document is generated from the types that
+# serve the responses (spec F12, D-F12-23): the review describes itself, and nothing is added.
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+# The bundle builder: a release made of the compiled indices this repository holds, and a release
+# signed inside a test, for actions of every class (tests/grants.rs).
+fire-kb = { path = "../fire-kb", default-features = false, features = ["test-support"] }
+# A ranking's bytes are compared by their digest (spec F09, A-F09-40).
+sha2 = { workspace = true }
+tempfile = { workspace = true }

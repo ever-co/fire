@@ -1,0 +1,517 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JournalRecord",
+  "description": "One line of a run's journal. Append-only; `seq` rises by one per record.",
+  "type": "object",
+  "properties": {
+    "at": {
+      "description": "When the record was written.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "brain": {
+      "description": "For a brain call: the brain, a hash of the prompt, the output, the validation result.\nOwned by spec F07.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": true
+    },
+    "duration_ms": {
+      "description": "How long it took, in milliseconds.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "kind": {
+      "description": "What the record is about.",
+      "$ref": "#/$defs/JournalKind"
+    },
+    "message": {
+      "description": "A short note for a person reading the journal.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "outputs": {
+      "description": "Named outputs of the step. Paths inside the state root are relative to it.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "result": {
+      "description": "How it ended.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StepResult"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "run_id": {
+      "description": "The run.",
+      "$ref": "#/$defs/RunId"
+    },
+    "safety": {
+      "description": "The safety class of the step.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SafetyClass"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "seq": {
+      "description": "Position in the journal, from 1. Assigned when the record is appended.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "state": {
+      "description": "The run's state when the record was written.",
+      "$ref": "#/$defs/RunState"
+    },
+    "step": {
+      "description": "For a step, a result or an undo: which step.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StepRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "transition": {
+      "description": "For a transition: from which state to which.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Transition"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "undo_ref": {
+      "description": "The undo record of this effect, or the undo record this line reports as undone.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "seq",
+    "at",
+    "run_id",
+    "state",
+    "kind"
+  ],
+  "$defs": {
+    "JournalKind": {
+      "description": "What a journal record is about.",
+      "oneOf": [
+        {
+          "description": "The run moved from one state to another.",
+          "type": "string",
+          "const": "transition"
+        },
+        {
+          "description": "A call to the brain.",
+          "type": "string",
+          "const": "brain"
+        },
+        {
+          "description": "A step started.",
+          "type": "string",
+          "const": "step"
+        },
+        {
+          "description": "A step ended.",
+          "type": "string",
+          "const": "result"
+        },
+        {
+          "description": "An undo record was replayed.",
+          "type": "string",
+          "const": "undo"
+        },
+        {
+          "description": "A note.",
+          "type": "string",
+          "const": "note"
+        }
+      ]
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "RunId": {
+      "type": "string",
+      "pattern": "^run_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "RunState": {
+      "description": "The state of the run's state machine. Written to disk before it takes effect.",
+      "oneOf": [
+        {
+          "description": "First run only: what Fire will do and what leaves the machine.",
+          "type": "string",
+          "const": "WELCOME"
+        },
+        {
+          "description": "Fetch and verify the knowledge base.",
+          "type": "string",
+          "const": "KB_SYNC"
+        },
+        {
+          "description": "The user chooses the brain.",
+          "type": "string",
+          "const": "BRAIN_SELECT"
+        },
+        {
+          "description": "The chosen brain answers one constrained test call.",
+          "type": "string",
+          "const": "BRAIN_CHECK"
+        },
+        {
+          "description": "The full probe of the machine.",
+          "type": "string",
+          "const": "PROBE"
+        },
+        {
+          "description": "Candidates per slot, with fit and estimates.",
+          "type": "string",
+          "const": "FILTER"
+        },
+        {
+          "description": "The user chooses the intent, the slots and the constraints.",
+          "type": "string",
+          "const": "INTENT"
+        },
+        {
+          "description": "One choice per slot.",
+          "type": "string",
+          "const": "PLAN"
+        },
+        {
+          "description": "Hard constraints are checked.",
+          "type": "string",
+          "const": "VALIDATE"
+        },
+        {
+          "description": "The user, or a policy, reviews the plan.",
+          "type": "string",
+          "const": "REVIEW"
+        },
+        {
+          "description": "The steps run in order.",
+          "type": "string",
+          "const": "EXECUTE"
+        },
+        {
+          "description": "The benchmark of what was installed.",
+          "type": "string",
+          "const": "BENCH"
+        },
+        {
+          "description": "The time-boxed tuning search.",
+          "type": "string",
+          "const": "TUNE"
+        },
+        {
+          "description": "The readiness proof per slot.",
+          "type": "string",
+          "const": "VERIFY"
+        },
+        {
+          "description": "The active configuration is written.",
+          "type": "string",
+          "const": "PUBLISH"
+        },
+        {
+          "description": "The run finished.",
+          "type": "string",
+          "const": "DONE"
+        },
+        {
+          "description": "Waiting for a click on a system or disruptive step.",
+          "type": "string",
+          "const": "WAITING_APPROVAL"
+        },
+        {
+          "description": "Waiting for the machine to reboot.",
+          "type": "string",
+          "const": "WAITING_REBOOT"
+        },
+        {
+          "description": "The brain is rate-limited or unreachable.",
+          "type": "string",
+          "const": "PAUSED_BRAIN"
+        },
+        {
+          "description": "Undo records are being replayed.",
+          "type": "string",
+          "const": "ROLLING_BACK"
+        },
+        {
+          "description": "The run failed.",
+          "type": "string",
+          "const": "FAILED"
+        },
+        {
+          "description": "The run was cancelled.",
+          "type": "string",
+          "const": "CANCELLED"
+        }
+      ]
+    },
+    "SafetyClass": {
+      "description": "How risky a step is. A later class is riskier; the classes are ordered.",
+      "oneOf": [
+        {
+          "description": "Reads only.",
+          "type": "string",
+          "const": "S0"
+        },
+        {
+          "description": "Writes only inside Fire's state root and model store.",
+          "type": "string",
+          "const": "S1"
+        },
+        {
+          "description": "A reversible change outside Fire's root but inside the user's profile.",
+          "type": "string",
+          "const": "S2"
+        },
+        {
+          "description": "Needs elevation: drivers, system packages, system services, system settings.",
+          "type": "string",
+          "const": "S3"
+        },
+        {
+          "description": "Disruptive: a reboot, a sign-out, stopping software Fire did not start.",
+          "type": "string",
+          "const": "S4"
+        }
+      ]
+    },
+    "StepKind": {
+      "description": "The closed vocabulary of what a recipe step may be. What each kind does is spec F04.",
+      "oneOf": [
+        {
+          "description": "Download one pinned artifact into the store and verify it.",
+          "type": "string",
+          "const": "fetch"
+        },
+        {
+          "description": "Unpack an artifact into a folder under Fire's root.",
+          "type": "string",
+          "const": "unpack"
+        },
+        {
+          "description": "Reference a model file found on the machine, without moving it.",
+          "type": "string",
+          "const": "link"
+        },
+        {
+          "description": "Create a Python environment from a hash-locked list.",
+          "type": "string",
+          "const": "py_env"
+        },
+        {
+          "description": "Run a pinned container image where a runtime already exists.",
+          "type": "string",
+          "const": "container"
+        },
+        {
+          "description": "Run an installed binary with an argument list. Never a shell.",
+          "type": "string",
+          "const": "run"
+        },
+        {
+          "description": "Write a file from a knowledge-base template.",
+          "type": "string",
+          "const": "write_file"
+        },
+        {
+          "description": "Change one typed operating-system setting.",
+          "type": "string",
+          "const": "os_setting"
+        },
+        {
+          "description": "Install pinned packages with the system's package manager.",
+          "type": "string",
+          "const": "pkg"
+        },
+        {
+          "description": "Run a pinned vendor installer.",
+          "type": "string",
+          "const": "installer"
+        },
+        {
+          "description": "Register, start, stop, restart or unregister a service.",
+          "type": "string",
+          "const": "service"
+        },
+        {
+          "description": "Read one fact about the machine and check it.",
+          "type": "string",
+          "const": "probe"
+        },
+        {
+          "description": "Ask a supervised local service over HTTP and check the answer.",
+          "type": "string",
+          "const": "http_check"
+        },
+        {
+          "description": "Run a benchmark profile.",
+          "type": "string",
+          "const": "benchmark"
+        },
+        {
+          "description": "Ask the user a prepared question.",
+          "type": "string",
+          "const": "ask"
+        },
+        {
+          "description": "Wait until a condition holds.",
+          "type": "string",
+          "const": "wait"
+        },
+        {
+          "description": "Reboot the machine.",
+          "type": "string",
+          "const": "reboot"
+        }
+      ]
+    },
+    "StepPhase": {
+      "description": "The list of a recipe variant a step is in.",
+      "oneOf": [
+        {
+          "description": "The variant's `steps`: what the recipe does.",
+          "type": "string",
+          "const": "steps"
+        },
+        {
+          "description": "The variant's `verify`: what proves it worked, run at the end of the same plan step.",
+          "type": "string",
+          "const": "verify"
+        },
+        {
+          "description": "The variant's explicit `rollback` steps.",
+          "type": "string",
+          "const": "rollback"
+        }
+      ]
+    },
+    "StepRef": {
+      "description": "Which step of which recipe, or which built-in action of Fire.\n\nA line written before M3 holds `recipe`, `variant`, `n` and `kind` and nothing else, and\nstill reads: what it does not state is absent here, never a guess (spec F01, D-F01-24).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The step's id in its recipe: what `on_failure` and the knowledge base's run log are keyed\nby. Absent on a line written before M3, and for a built-in action, which is no step of a\nrecipe. Absent means \"not recorded\"; it is never an empty string.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "What kind of step it is. A built-in action states the kind it is carried out as.",
+          "$ref": "#/$defs/StepKind"
+        },
+        "n": {
+          "description": "Position of the step in its list, from 1. The list is the one `phase` names. On a line\nthat states no phase it is the position its writer counted, which before M3 was the\nposition in the recipe.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "phase": {
+          "description": "Which list of the variant the step is in. Absent on a line written before M3 and for a\nbuilt-in action. Absent means \"not recorded\": a reader must not take it for `steps`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StepPhase"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recipe": {
+          "description": "The recipe, as the knowledge base names it (`<subject>/<verb>`), or one of Fire's own\nbuilt-in actions, named `<area>/<action>` (see [`crate::BuiltinAction`]). The two cannot be\nconfused: a recipe id begins with an article id, and an article id has a dot in it.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "variant": {
+          "description": "The recipe variant the step belongs to. Absent for a built-in action, which has no\nvariant. Never an empty string.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "recipe",
+        "n",
+        "kind"
+      ]
+    },
+    "StepResult": {
+      "description": "How a step, or an undo, ended.",
+      "oneOf": [
+        {
+          "description": "It worked.",
+          "type": "string",
+          "const": "ok"
+        },
+        {
+          "description": "It failed.",
+          "type": "string",
+          "const": "failed"
+        },
+        {
+          "description": "It was not attempted, or — for a step — its effect was already in place. For an undo:\nthe record is irreversible, or it was kept (see [`JournalRecord::is_kept_undo`]).",
+          "type": "string",
+          "const": "skipped"
+        },
+        {
+          "description": "It was cancelled.",
+          "type": "string",
+          "const": "cancelled"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "Transition": {
+      "description": "A move of the state machine.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "The state left.",
+          "$ref": "#/$defs/RunState"
+        },
+        "to": {
+          "description": "The state entered.",
+          "$ref": "#/$defs/RunState"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    }
+  }
+}

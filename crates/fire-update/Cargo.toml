@@ -1,0 +1,30 @@
+[package]
+name = "fire-update"
+description = "Ever Fire's own releases: verify, install, update and roll back; the per-user service (spec F17)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+base64 = { workspace = true }
+ed25519-dalek = { workspace = true }
+fire-net = { workspace = true }
+fire-state = { workspace = true }
+# An update that ended is one event of local telemetry (spec F18, D-F18-5).
+fire-telemetry = { workspace = true }
+fire-types = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

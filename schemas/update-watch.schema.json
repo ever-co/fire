@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WatchState",
+  "description": "`update/watch.json`: what the watchdog of a probation needs (D-F17-41).",
+  "type": "object",
+  "properties": {
+    "channel": {
+      "description": "The channel it came from.",
+      "$ref": "#/$defs/Channel"
+    },
+    "deadline": {
+      "description": "When the probation ends: not healthy by then is a rollback.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "from": {
+      "description": "The version that ran before.",
+      "type": "string"
+    },
+    "ready": {
+      "description": "The services that were `ready` before the swap, each of which must be again.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ServiceId"
+      }
+    },
+    "root_kept": {
+      "description": "Whether the root's top-level documents were copied for a rollback (D-F17-42).",
+      "type": "boolean",
+      "default": false
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "sequence": {
+      "description": "The sequence on probation.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "started": {
+      "description": "When the swap was done.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "to": {
+      "description": "The version on probation.",
+      "type": "string"
+    },
+    "trust": {
+      "description": "How its documents were trusted.",
+      "$ref": "#/$defs/ReleaseTrust"
+    }
+  },
+  "required": [
+    "sequence",
+    "channel",
+    "from",
+    "to",
+    "trust",
+    "started",
+    "deadline"
+  ],
+  "$defs": {
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    },
+    "ReleaseTrust": {
+      "description": "How a release's documents were trusted (D-F17-26).",
+      "oneOf": [
+        {
+          "description": "Signed by a key compiled into this build and trusted for the channel.",
+          "type": "string",
+          "const": "verified"
+        },
+        {
+          "description": "Signed by a key given with `--update-keys`.",
+          "type": "string",
+          "const": "development"
+        },
+        {
+          "description": "Accepted without a valid signature, with `--unsigned`.",
+          "type": "string",
+          "const": "unsigned"
+        }
+      ]
+    },
+    "ServiceId": {
+      "type": "string",
+      "pattern": "^svc_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

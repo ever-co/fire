@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UpdateHistoryLine",
+  "description": "One line of `update/history.jsonl`: one attempt (D-F17-45).",
+  "type": "object",
+  "properties": {
+    "at": {
+      "description": "When it ended.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "channel": {
+      "description": "The channel.",
+      "$ref": "#/$defs/Channel"
+    },
+    "from": {
+      "description": "The version running before.",
+      "type": "string"
+    },
+    "method": {
+      "description": "How the install was made.",
+      "$ref": "#/$defs/InstallMethod"
+    },
+    "outcome": {
+      "description": "How it ended.",
+      "$ref": "#/$defs/UpdateOutcome"
+    },
+    "reason": {
+      "description": "Why, when it did not commit: a reason code.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sequence": {
+      "description": "The release's sequence.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "to": {
+      "description": "The version tried.",
+      "type": "string"
+    },
+    "trust": {
+      "description": "How its documents were trusted.",
+      "$ref": "#/$defs/ReleaseTrust"
+    }
+  },
+  "required": [
+    "at",
+    "from",
+    "to",
+    "sequence",
+    "channel",
+    "trust",
+    "method",
+    "outcome"
+  ],
+  "$defs": {
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    },
+    "InstallMethod": {
+      "description": "How an install was made (D-F17-29).",
+      "oneOf": [
+        {
+          "description": "The one-line installers, or the installer inside a package.",
+          "type": "string",
+          "const": "script"
+        },
+        {
+          "description": "A desktop bundle: the Windows installer, the `.app`, the `AppImage`.",
+          "type": "string",
+          "const": "desktop"
+        },
+        {
+          "description": "A `.deb` or `.rpm`: the package manager owns the files.",
+          "type": "string",
+          "const": "package"
+        },
+        {
+          "description": "Anything else: a program copied by hand, a build from source.",
+          "type": "string",
+          "const": "unmanaged"
+        }
+      ]
+    },
+    "ReleaseTrust": {
+      "description": "How a release's documents were trusted (D-F17-26).",
+      "oneOf": [
+        {
+          "description": "Signed by a key compiled into this build and trusted for the channel.",
+          "type": "string",
+          "const": "verified"
+        },
+        {
+          "description": "Signed by a key given with `--update-keys`.",
+          "type": "string",
+          "const": "development"
+        },
+        {
+          "description": "Accepted without a valid signature, with `--unsigned`.",
+          "type": "string",
+          "const": "unsigned"
+        }
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "UpdateOutcome": {
+      "description": "How an update attempt ended.",
+      "oneOf": [
+        {
+          "description": "The new release serves and is kept.",
+          "type": "string",
+          "const": "committed"
+        },
+        {
+          "description": "The new release failed its health check and the one before serves again.",
+          "type": "string",
+          "const": "rolled_back"
+        },
+        {
+          "description": "The new release failed and so did the one before.",
+          "type": "string",
+          "const": "rollback_failed"
+        },
+        {
+          "description": "The release was refused before anything changed.",
+          "type": "string",
+          "const": "refused"
+        },
+        {
+          "description": "The staged program failed its preflight; nothing changed.",
+          "type": "string",
+          "const": "preflight_failed"
+        },
+        {
+          "description": "The attempt was cancelled before the swap.",
+          "type": "string",
+          "const": "cancelled"
+        }
+      ]
+    }
+  }
+}

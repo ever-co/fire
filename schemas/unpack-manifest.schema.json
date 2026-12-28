@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UnpackManifest",
+  "description": "`.fire-manifest.json` inside an unpacked folder: every file the unpack wrote. The folder\nand this account of it appear together and are removed together.",
+  "type": "object",
+  "properties": {
+    "also_into": {
+      "description": "The folder of the unpack, relative to it, that each further archive's one folder was\nunpacked into (spec F04, D-F04-120). Absent: every archive was unpacked as it is, and the\nmanifest is written as it was before there could be.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "also_sha256": {
+      "description": "The SHA-256 of each further archive unpacked into the same folder, in the order they\nwere (spec F04, D-F04-106). Empty: the folder holds one archive, and the manifest is\nwritten as it was before there could be more.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Sha256Hex"
+      }
+    },
+    "artifact": {
+      "description": "The archive that was unpacked, by its pin's id.",
+      "$ref": "#/$defs/KbRef"
+    },
+    "artifact_sha256": {
+      "description": "The archive's SHA-256: what proves the folder holds this artifact and not another.",
+      "$ref": "#/$defs/Sha256Hex"
+    },
+    "drop_top_folder": {
+      "description": "Whether the first archive's one top folder was dropped (spec F04, D-F04-171). `false` is\nnot written, so a manifest of an archive unpacked as it is keeps its bytes.",
+      "type": "boolean"
+    },
+    "files": {
+      "description": "Every file, sorted by path.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/UnpackedFile"
+      }
+    },
+    "links": {
+      "description": "Every symbolic link, sorted by path (spec F04, D-F04-185): on Linux and macOS, where\na link of the archive is made as one. Empty: the folder holds none — on Windows a link\nof the archive is made as a hard link, which is a file and is listed among `files` —\nand the manifest is written as it was before links were listed apart.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/UnpackedLink"
+      }
+    },
+    "over_sha256": {
+      "description": "The SHA-256 of each archive laid over what the others unpacked, in the order they were\n(spec F04, D-F04-170). Empty: none was, and the manifest is written as it was before\none could be.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Sha256Hex"
+      }
+    }
+  },
+  "required": [
+    "artifact",
+    "artifact_sha256",
+    "files"
+  ],
+  "$defs": {
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "UnpackedFile": {
+      "description": "One file an `unpack` wrote.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "Its size, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "executable": {
+          "description": "Whether the archive marks it as a program that may be run. `false` is stated: only a\nfile marked `true` may be the program of a `run` step or of a service.",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "The file's path relative to the unpacked folder, with forward slashes.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "Its SHA-256.",
+          "$ref": "#/$defs/Sha256Hex"
+        }
+      },
+      "required": [
+        "path",
+        "bytes",
+        "sha256",
+        "executable"
+      ]
+    },
+    "UnpackedLink": {
+      "description": "One symbolic link an `unpack` made (spec F04, D-F04-98, D-F04-185): its own path, and the\nplain name of the file beside it that it names, exactly as the link holds it. A program\ncheck accepts the link only as that text, ending at a file the same manifest lists.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The link's path relative to the unpacked folder, with forward slashes.",
+          "type": "string"
+        },
+        "target": {
+          "description": "What the link holds: one plain name, of an entry in the same folder as the link.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "target"
+      ]
+    }
+  }
+}

@@ -1,0 +1,98 @@
+# Licence and supply-chain policy of the desktop shell's own workspace (spec F20, D-F20-39,
+# D-F20-40; AGENTS.md rule 9).
+#
+# The shell (`ever-fire-desktop`, shipped as the `desktop` program) is a Cargo workspace of its
+# own, so the root `deny.toml` never sees its graph. This file is the root's policy — the same
+# allowed licences, bans, sources and advisories — plus two lists of its own, one entry each with
+# its reason. Run it from this folder, so that this workspace and this file are the ones read:
+#
+#   cd apps/desktop && cargo deny check licenses bans sources advisories
+
+[graph]
+all-features = true
+
+[licenses]
+# The root's allow-list, unchanged: anything else stops the line.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    # Public-domain-equivalent dedication.
+    "Unlicense",
+]
+confidence-threshold = 0.9
+
+# The shell's own crates and Fire's two it links are Apache-2.0 and carry `publish = false`.
+private = { ignore = true }
+
+# ── Listed, not decided (RC-P6, D-F20-40) ──────────────────────────────────────────────────────
+#
+# MPL-2.0 is a file-level copyleft licence: these crates are used unmodified and their source is
+# public, but whether that is acceptable in a program Fire ships is a licence decision, and those
+# are the maintainers' (D-F20-9). Each is an exception of its own so that it passes the pipeline
+# while the question is open — and so that a new MPL-2.0 crate still fails until it is listed the
+# same way. The webview's HTML and CSS parsing brings the first four; the per-user folder lookup
+# brings the last.
+[[licenses.exceptions]]
+name = "cssparser"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+name = "cssparser-macros"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+name = "dtoa-short"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+name = "selectors"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+name = "option-ext"
+allow = ["MPL-2.0"]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+# The root's bans: one TLS stack, and nothing that reaches for a library or a certificate store of
+# the machine (spec F17, D-F17-4). The shell links Fire's loopback client alone, without TLS.
+deny = [
+    { name = "openssl", reason = "no system TLS library to vendor or cross-link" },
+    { name = "openssl-sys", reason = "see openssl" },
+    { name = "native-tls", reason = "would take the platform's TLS, which needs a vendor kit on two targets" },
+    { name = "schannel", reason = "Windows' own TLS: needs the Microsoft kit" },
+    { name = "security-framework", reason = "macOS' own TLS and certificate store: needs the Apple kit" },
+    { name = "rustls-platform-verifier", reason = "reads the machine's certificate store" },
+]
+
+[advisories]
+version = 2
+yanked = "deny"
+# ── Advisories the shell's framework brings and cannot drop (D-F20-40) ─────────────────────────
+#
+# Each names ONE advisory: the crate, why it is accepted, and what ends it. Every one is in the
+# graph only through the window framework's own dependencies (`tauri` 2 and its webview, tray and
+# notification crates), whose versions the framework pins; none is called by the shell's code.
+# What ends each: the framework moving to a release that drops the crate, then this line goes.
+#
+# Only what the check reports is listed. The database also names glib 0.18 (RUSTSEC-2024-0429)
+# and chrono (RUSTSEC-2026-0543), which the lock holds, but the check does not report them for
+# this graph; an entry for an advisory it does not meet would only hide a later one.
+ignore = [
+    # proc-macro-error: unmaintained; a build-time macro helper of the GTK 3 bindings' macros.
+    { id = "RUSTSEC-2024-0370", reason = "build-time only, beneath the Linux GTK 3 bindings' macros" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

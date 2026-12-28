@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Receipt",
+  "description": "One exchange with the ingest, kept on the machine (D-F18-14): one line of\n`telemetry/shared/receipts.jsonl`.",
+  "type": "object",
+  "properties": {
+    "answer": {
+      "description": "The answer to a `200`. Absent: the envelope was refused.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShareAnswer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "at": {
+      "description": "When the exchange ended.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "body": {
+      "description": "The body, as the string that was sent.",
+      "type": "string"
+    },
+    "body_sha256": {
+      "description": "The SHA-256 of `body`'s bytes.",
+      "type": "string"
+    },
+    "endpoint": {
+      "description": "The address posted to.",
+      "type": "string"
+    },
+    "receipt_id": {
+      "description": "The receipt's id: `rct_` and the first 16 hexadecimal characters of `body_sha256`.",
+      "type": "string"
+    },
+    "records": {
+      "description": "The records it carried, in row order.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "refused": {
+      "description": "Why the whole envelope was refused. Absent: it was not.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EnvelopeRefusal"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "description": "The HTTP status of the answer.",
+      "type": "integer",
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "receipt_id",
+    "at",
+    "endpoint",
+    "body",
+    "body_sha256",
+    "records",
+    "status"
+  ],
+  "$defs": {
+    "EnvelopeRefusal": {
+      "description": "Why the ingest refused a whole envelope (D-F18-22).",
+      "oneOf": [
+        {
+          "description": "Not JSON, not the envelope's shape, or too many rows.",
+          "type": "string",
+          "const": "ENVELOPE_INVALID"
+        },
+        {
+          "description": "A `schema` the ingest does not read.",
+          "type": "string",
+          "const": "SCHEMA_UNKNOWN"
+        },
+        {
+          "description": "A release the ingest does not hold.",
+          "type": "string",
+          "const": "KB_RELEASE_UNKNOWN"
+        },
+        {
+          "description": "More than the ingest takes.",
+          "type": "string",
+          "const": "BODY_TOO_LARGE"
+        },
+        {
+          "description": "Too many rows from one sender this hour.",
+          "type": "string",
+          "const": "RATE_LIMITED"
+        },
+        {
+          "description": "The ingest cannot take rows now.",
+          "type": "string",
+          "const": "UNAVAILABLE"
+        }
+      ]
+    },
+    "RowRefusal": {
+      "description": "Why the ingest refused one row: for good (D-F18-14, D-F18-22).",
+      "oneOf": [
+        {
+          "description": "The completed row fails the knowledge base's row schema: a bug on one side.",
+          "type": "string",
+          "const": "ROW_SCHEMA"
+        },
+        {
+          "description": "A field is unknown, outside its pattern, or a flag the release does not declare.",
+          "type": "string",
+          "const": "FIELD_REFUSED"
+        },
+        {
+          "description": "The engine or its build is not in the release.",
+          "type": "string",
+          "const": "ENGINE_UNKNOWN"
+        },
+        {
+          "description": "The model's file is not a pin of the release, or its digest differs.",
+          "type": "string",
+          "const": "ARTIFACT_UNKNOWN"
+        },
+        {
+          "description": "On battery, throttled, or the profile's requirement did not hold.",
+          "type": "string",
+          "const": "CONDITIONS_NOT_HELD"
+        },
+        {
+          "description": "The same row was received before.",
+          "type": "string",
+          "const": "DUPLICATE"
+        }
+      ]
+    },
+    "ShareAccepted": {
+      "description": "One row the ingest accepted.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "description": "Its place in the envelope, from 0.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "row_id": {
+          "description": "The id the ingest gave it.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "row_id"
+      ]
+    },
+    "ShareAnswer": {
+      "description": "The ingest's `200` answer (D-F18-13).",
+      "type": "object",
+      "properties": {
+        "accepted": {
+          "description": "The rows it kept.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShareAccepted"
+          }
+        },
+        "rejected": {
+          "description": "The rows it refused.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShareRejected"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "accepted",
+        "rejected"
+      ]
+    },
+    "ShareRejected": {
+      "description": "One row the ingest refused.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "Why.",
+          "$ref": "#/$defs/RowRefusal"
+        },
+        "index": {
+          "description": "Its place in the envelope, from 0.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "code"
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,1878 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BenchRecord",
+  "description": "One benchmark of one instance, as it was measured.",
+  "type": "object",
+  "properties": {
+    "at": {
+      "description": "When the benchmark ended.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "drafting": {
+      "description": "How the engine was started to draft tokens while this was measured (spec F06,\nD-F06-114). Absent: the knowledge base does not say, or the record was written before it\ncould be; it is never read as \"nothing was drafted\".",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Drafting"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kb": {
+      "description": "The knowledge-base release the benchmark was made under, and how it was trusted (spec\nF18, D-F18-11, `AR-F06-41`): what decides whether its row may be shared. Absent: a\nrecord written before M7, which is never shared.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RecordKb"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "load": {
+      "description": "What the machine was doing over the benchmark's own window, whole.",
+      "$ref": "#/$defs/LoadSample"
+    },
+    "no_row": {
+      "description": "Why no row is stated. Absent when one is.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NoRow"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "profile": {
+      "description": "The benchmark profile of the release, by its id.",
+      "type": "string"
+    },
+    "record_id": {
+      "description": "The record's own id: `rec_` and a fresh identifier. A calibration names the records it\nrests on by it.",
+      "type": "string"
+    },
+    "require": {
+      "description": "Whether what the profile requires of the machine held while this was measured.",
+      "$ref": "#/$defs/Requirement"
+    },
+    "row": {
+      "description": "The row of the knowledge base's signed shape. Absent: none can be stated, and\n`no_row` says why.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ResultRow"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "run_id": {
+      "description": "The run it was measured in. Absent: it was not measured inside a run.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RunId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schema_version": {
+      "description": "Schema major of this record.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "service_id": {
+      "description": "The instance that was measured.",
+      "$ref": "#/$defs/ServiceId"
+    },
+    "tests": {
+      "description": "Every test of the profile, in the profile's order: what was asked, and what the\nclient measured, the engine counted and the server timed for each repetition.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TestRecord"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "record_id",
+    "at",
+    "service_id",
+    "profile",
+    "require",
+    "load",
+    "tests"
+  ],
+  "$defs": {
+    "Absent": {
+      "description": "Why a test has no figure.",
+      "oneOf": [
+        {
+          "description": "The engine's answer stated no token count, so there is nothing to divide. Fire\ncounts no token itself.",
+          "type": "string",
+          "const": "NO_USAGE"
+        },
+        {
+          "description": "A request did not come back as an answer of the endpoint.",
+          "type": "string",
+          "const": "REQUEST_FAILED"
+        },
+        {
+          "description": "The answer was not a stream of events: it came in one piece, so there is no time\nbetween its first byte and its last to divide by.",
+          "type": "string",
+          "const": "NO_STREAM"
+        },
+        {
+          "description": "The answer was a stream of events, but its first byte and its last reached the client\nwithin one millisecond, the unit it is timed in: a short answer from a fast engine, or\na client kept waiting until the whole of it had arrived. There is a stream, too short\nto measure, and no speed is made from it (D-F06-50).",
+          "type": "string",
+          "const": "TOO_SHORT"
+        },
+        {
+          "description": "The test is not a request: its figure comes from the start of the instance.",
+          "type": "string",
+          "const": "NOT_A_REQUEST"
+        },
+        {
+          "description": "A request was still going when the benchmark's own bound on a request's time ended\nit: the sample is kept, marked cut, and no figure is made from it.",
+          "type": "string",
+          "const": "CUT"
+        },
+        {
+          "description": "This build has no client for the test.",
+          "type": "string",
+          "const": "TEST_NOT_BUILT"
+        },
+        {
+          "description": "The figure is a time over a length of audio, and the length is not known: the release\nstates no length for the clip, or the answer is not audio whose length can be read\nfrom its own header (spec F06, D-F06-71).",
+          "type": "string",
+          "const": "NO_DURATION"
+        },
+        {
+          "description": "The test needs an input the release does not give: a recording for a transcription, a\nprompt for a test of text. Nothing was sent (spec F06, D-F06-85, D-F06-87).",
+          "type": "string",
+          "const": "NO_INPUT"
+        }
+      ]
+    },
+    "Backend": {
+      "description": "A way of running a model on a device, as the knowledge base names them.",
+      "oneOf": [
+        {
+          "description": "The processor.",
+          "type": "string",
+          "const": "cpu"
+        },
+        {
+          "description": "One vendor's compute toolkit, major 12.",
+          "type": "string",
+          "const": "cuda12"
+        },
+        {
+          "description": "The same toolkit, major 13.",
+          "type": "string",
+          "const": "cuda13"
+        },
+        {
+          "description": "That toolkit as one engine bundles it.",
+          "type": "string",
+          "const": "ollama-cuda"
+        },
+        {
+          "description": "Another vendor's compute stack.",
+          "type": "string",
+          "const": "rocm"
+        },
+        {
+          "description": "The cross-vendor graphics and compute interface.",
+          "type": "string",
+          "const": "vulkan"
+        },
+        {
+          "description": "A cross-vendor compute language.",
+          "type": "string",
+          "const": "sycl"
+        },
+        {
+          "description": "One vendor's graphics and compute interface for its own machines.",
+          "type": "string",
+          "const": "metal"
+        },
+        {
+          "description": "The compute layer of one operating system's graphics interface.",
+          "type": "string",
+          "const": "directml"
+        },
+        {
+          "description": "One vendor's inference toolkit.",
+          "type": "string",
+          "const": "openvino"
+        }
+      ]
+    },
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    },
+    "Drafter": {
+      "description": "The file that drafts for a model, as a pin of the release.",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The file, by its pin's id.",
+          "$ref": "#/$defs/KbRef"
+        },
+        "sha256": {
+          "description": "The file's SHA-256.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "artifact",
+        "sha256"
+      ]
+    },
+    "Drafting": {
+      "description": "How an engine drafts tokens ahead and checks them, in place of making each in turn (spec F06,\nD-F06-114). How much that gains depends on the text, so a speed measured with it is compared\nwith no speed measured without.",
+      "type": "object",
+      "properties": {
+        "drafter": {
+          "description": "The file that drafts. Absent: nothing is drafted, or the model drafts by itself.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Drafter"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "description": "The method, in the knowledge base's word for it: `none` where nothing is drafted, and\n`unstated` where it is not known.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "method"
+      ]
+    },
+    "EstimateLevel": {
+      "description": "The evidence a plan's figure rested on, in the knowledge base's words.",
+      "oneOf": [
+        {
+          "description": "The priors of a hardware class.",
+          "type": "string",
+          "const": "prior"
+        },
+        {
+          "description": "Rows of the same hardware class.",
+          "type": "string",
+          "const": "class"
+        },
+        {
+          "description": "Rows of the same hardware.",
+          "type": "string",
+          "const": "exact"
+        },
+        {
+          "description": "A calibration of this machine.",
+          "type": "string",
+          "const": "calibrated"
+        }
+      ]
+    },
+    "GpuVendor": {
+      "description": "Who made a graphics processor.",
+      "oneOf": [
+        {
+          "description": "NVIDIA.",
+          "type": "string",
+          "const": "nvidia"
+        },
+        {
+          "description": "AMD.",
+          "type": "string",
+          "const": "amd"
+        },
+        {
+          "description": "Intel.",
+          "type": "string",
+          "const": "intel"
+        },
+        {
+          "description": "Apple.",
+          "type": "string",
+          "const": "apple"
+        },
+        {
+          "description": "Qualcomm.",
+          "type": "string",
+          "const": "qualcomm"
+        },
+        {
+          "description": "A compute vendor the probe does not recognise.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "Held": {
+      "description": "The answer to a profile's requirement.",
+      "oneOf": [
+        {
+          "description": "It held: the figures count.",
+          "type": "string",
+          "const": "held"
+        },
+        {
+          "description": "It did not: the figures were taken under conditions the profile does not accept.\nThey are kept, and they replace no prior and win no tuning.",
+          "type": "string",
+          "const": "not_met"
+        },
+        {
+          "description": "A fact it reads was not there, so it could not be judged. Unknown is not \"held\".",
+          "type": "string",
+          "const": "unknown"
+        },
+        {
+          "description": "The profile requires nothing of the machine.",
+          "type": "string",
+          "const": "not_required"
+        }
+      ]
+    },
+    "KbDate": {
+      "description": "A calendar date, as the knowledge base writes it.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "KbRef": {
+      "description": "A slug owned by the knowledge base: an engine, a model, a recipe, an artifact.\n\nOpaque here. The knowledge-base client (spec F03) is what gives it meaning.",
+      "type": "string"
+    },
+    "LoadSample": {
+      "description": "What the machine was doing over a stated window.\n\nThere is no field that says \"busy\": whether twenty per cent is busy is a threshold, and\nthresholds are knowledge-base data. These are the `load.*` facts a benchmark profile's\n`require` reads.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When the window ended.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "cpu_busy_percent": {
+          "description": "The share of all logical processors' time that was not idle, by every program on the\nmachine, the engine included: per cent, 0 to 100. Absent: the counter could not be\nread, or the window was too short to mean anything.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "cpu_other_percent": {
+          "description": "The same, less the share the named instance's own processes used in that window: per\ncent, 0 to 100, never below nought. Absent: no instance was named, its processor time\ncould not be read, or `cpu_busy_percent` is absent.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "logical_processors": {
+          "description": "How many logical processors the percentages are of.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "memory_available_bytes": {
+          "description": "What the system says a new program could take without pushing others out, in bytes: the\nprobe's own reading. Absent: the system did not give it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "memory_total_bytes": {
+          "description": "System memory installed, in bytes: the probe's own reading. Absent: the system did not\ngive it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "window_ms": {
+          "description": "The length of time the sample covers, in milliseconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "at",
+        "window_ms",
+        "logical_processors"
+      ]
+    },
+    "MemoryPool": {
+      "description": "The memory a model's weights are held in and read from.",
+      "oneOf": [
+        {
+          "description": "A card's own memory.",
+          "type": "string",
+          "const": "vram"
+        },
+        {
+          "description": "Memory shared by the processor and the graphics processor, read by the graphics processor.",
+          "type": "string",
+          "const": "unified"
+        },
+        {
+          "description": "System memory read by the processor.",
+          "type": "string",
+          "const": "ram"
+        }
+      ]
+    },
+    "NoRow": {
+      "description": "Why a record states no row.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "The reason.",
+          "$ref": "#/$defs/NoRowCode"
+        },
+        "fact": {
+          "description": "The fact that was not known, with `CONDITION_UNKNOWN`, `HARDWARE_UNKNOWN` and\n`HARDWARE_NOT_STATED`. Absent otherwise.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ]
+    },
+    "NoRowCode": {
+      "description": "The reasons no row can be stated.",
+      "oneOf": [
+        {
+          "description": "The row requires a condition the machine could not give, and unknown is never\nwritten as `false`.",
+          "type": "string",
+          "const": "CONDITION_UNKNOWN"
+        },
+        {
+          "description": "The caller did not state the machine the row would be of, or not its hardware\nclass.",
+          "type": "string",
+          "const": "HARDWARE_NOT_STATED"
+        },
+        {
+          "description": "A fact of the machine the row requires was not known; `fact` names it.",
+          "type": "string",
+          "const": "HARDWARE_UNKNOWN"
+        },
+        {
+          "description": "No test of the profile gave a figure.",
+          "type": "string",
+          "const": "NOTHING_MEASURED"
+        }
+      ]
+    },
+    "OsFamily": {
+      "description": "An operating system family.",
+      "oneOf": [
+        {
+          "description": "Windows.",
+          "type": "string",
+          "const": "windows"
+        },
+        {
+          "description": "Linux.",
+          "type": "string",
+          "const": "linux"
+        },
+        {
+          "description": "macOS.",
+          "type": "string",
+          "const": "macos"
+        }
+      ]
+    },
+    "PromptSizing": {
+      "description": "How the length of a prompt that was sent was chosen.",
+      "oneOf": [
+        {
+          "description": "With the release's own estimator of tokens: the length is an estimate.",
+          "type": "string",
+          "const": "estimate"
+        },
+        {
+          "description": "From the engine's own count.",
+          "type": "string",
+          "const": "engine"
+        }
+      ]
+    },
+    "RecordKb": {
+      "description": "The knowledge-base release a record was made under.",
+      "type": "object",
+      "properties": {
+        "channel": {
+          "description": "The release's channel.",
+          "$ref": "#/$defs/Channel"
+        },
+        "release": {
+          "description": "The release number.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "trust": {
+          "description": "How the release's signatures were trusted when it was accepted.",
+          "$ref": "#/$defs/TrustLevel"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "release",
+        "trust"
+      ]
+    },
+    "RequestSample": {
+      "description": "One repetition of a test: what the client saw, what the engine counted, and Fire's own\nshare of the request.",
+      "type": "object",
+      "properties": {
+        "answer_us": {
+          "description": "**Measured at the client:** from the request having been written to the last byte of the\nanswer, in microseconds — for a job, from its submit to the first reading that says it is\ndone (spec F06, D-F06-85, D-F06-86). Absent: no whole answer came, or the sample was taken\nbefore M6.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "audio_us": {
+          "description": "**Read from the answer:** the length of the audio it holds, in microseconds, from its own\nWAV header — sample frames over the rate. Absent: the answer is not audio this build\nreads, or holds no sample.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "completion_tokens": {
+          "description": "**Counted by the engine:** the tokens generated. Absent: the engine stated none.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "cut": {
+          "description": "Whether the benchmark's own bound on a request's time ended it before the answer did.\nAbsent: it did not. `true` is never followed by a figure made from the sample.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "first_byte_ms": {
+          "description": "**Measured at the client:** from the request having been written to the first byte\nof the answer's body, in milliseconds on the monotonic clock. Absent: no body came.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "prompt_tokens": {
+          "description": "**Counted by the engine:** the tokens of the prompt, from the answer's own `usage`\nas the endpoint read it. Absent: the engine stated none.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "server": {
+          "description": "**Timed by the server:** Fire's share of the request. Absent: the endpoint's timing\nof this request was not found.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ServerShare"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "description": "The status of the answer. Absent: the request did not come back at all.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "stream_ms": {
+          "description": "**Measured at the client:** from the first byte of the answer's body to its last, in\nmilliseconds. `0` is a measurement: it came at once, or within one millisecond. Absent:\nno body came.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Requirement": {
+      "description": "Whether a profile's requirement of the machine held.",
+      "type": "object",
+      "properties": {
+        "held": {
+          "description": "The answer.",
+          "$ref": "#/$defs/Held"
+        },
+        "unknown": {
+          "description": "The facts the requirement reads that were not there. Empty unless `held` is\n`unknown`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "held"
+      ]
+    },
+    "ResultRow": {
+      "description": "One row of results: one model on one engine on one machine, under stated conditions.",
+      "type": "object",
+      "properties": {
+        "coefficients": {
+          "description": "What the row implies for the estimator's prior table, and which of its rows (spec F18,\nD-F18-45; F06, D-F06-91). Absent: nothing could be stated.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RowCoefficients"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conditions": {
+          "description": "What the machine was doing.",
+          "$ref": "#/$defs/RowConditions"
+        },
+        "engine": {
+          "description": "The engine, as it was started.",
+          "$ref": "#/$defs/RowEngine"
+        },
+        "estimate_at_time": {
+          "description": "What the plan showed for the figures the row measures. Absent: the plan showed none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RowEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hardware": {
+          "description": "The machine.",
+          "$ref": "#/$defs/RowHardware"
+        },
+        "licence": {
+          "description": "The licence the row is given under.",
+          "type": "string"
+        },
+        "measurements": {
+          "description": "What was measured. At least one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RowMeasurement"
+          }
+        },
+        "model": {
+          "description": "The model.",
+          "$ref": "#/$defs/RowModel"
+        },
+        "placement": {
+          "description": "Where the model's memory was. Absent: the row does not state it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RowPlacement"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "process": {
+          "description": "What the engine's process held once the model was loaded and proven. Absent: it was\nnot sampled.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RowProcess"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profile": {
+          "description": "The benchmark profile the row was measured with.",
+          "type": "string"
+        },
+        "row_id": {
+          "description": "The row's id.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Always [`RESULT_SCHEMA`].",
+          "type": "string"
+        },
+        "source": {
+          "description": "Who measured it.",
+          "$ref": "#/$defs/RowSource"
+        },
+        "source_url": {
+          "description": "Where a published row was read. Absent or null: it was not read anywhere.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "submitted": {
+          "description": "The day the row was made.",
+          "$ref": "#/$defs/KbDate"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "row_id",
+        "submitted",
+        "source",
+        "licence",
+        "hardware",
+        "engine",
+        "model",
+        "measurements",
+        "conditions",
+        "profile"
+      ]
+    },
+    "RowCoefficientPriors": {
+      "description": "The rows of the prior table a row's coefficients are of, by coefficient.",
+      "type": "object",
+      "properties": {
+        "achieved_gbps": {
+          "description": "The row `achieved_gbps` is of.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bandwidth_fraction": {
+          "description": "The row `bandwidth_fraction` is of.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pp_reference_tps": {
+          "description": "The row `pp_reference_tps` is of.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "RowCoefficients": {
+      "description": "What one row implies for the estimator's prior table: the estimator's arithmetic run\nbackwards on the machine that measured it (spec F18, D-F18-45; the knowledge base's\nD-K09-1). A coefficient that cannot be stated is absent — never nought.",
+      "type": "object",
+      "properties": {
+        "achieved_gbps": {
+          "description": "Gigabytes read per second during generation. Absent: not stated.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "bandwidth_fraction": {
+          "description": "The same as a fraction of the fact the applying fraction row names in `of`. Absent: not\nstated.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "estimator_version": {
+          "description": "The version of the estimator whose arithmetic made the figures.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "pool": {
+          "description": "The memory pool the model's weights were read from.",
+          "$ref": "#/$defs/MemoryPool"
+        },
+        "pp_reference_tps": {
+          "description": "Prompt tokens per second at no depth, scaled to the applying row's reference size.\nAbsent: not stated.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "priors": {
+          "description": "For each coefficient stated that a row of the prior table applied to, that row's id.",
+          "$ref": "#/$defs/RowCoefficientPriors"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "estimator_version",
+        "pool"
+      ]
+    },
+    "RowConditions": {
+      "description": "What the machine was doing while a row was measured.",
+      "type": "object",
+      "properties": {
+        "cpu_busy_percent": {
+          "description": "The share of all logical processors' time that every program used, the measured\nengine included, per cent. Absent: it could not be read.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "cpu_other_percent": {
+          "description": "The share of all logical processors' time that everything but the measured engine\nused while the row was measured, per cent. Absent: it could not be read; it is never\nnought for that reason.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "engines_beside": {
+          "description": "How many other engines were loaded while the row was measured (the knowledge base's\nK07, D-K07-30; spec F06 §16). Absent: not stated, never nought.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "knobs": {
+          "description": "Every tuning knob that was not at its base value while the row was measured, by the\nknob's id and its value as the tuning article writes it (spec F06, D-F06-111; the\nknowledge base's R-K11-14). A row with a knob here measured the engine as no plan\nstarts it, and is never read as a plain row. Absent: every knob was at its base.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "load_window_ms": {
+          "description": "The length of the window the load was sampled over, in milliseconds. Absent: not\nstated.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "logical_processors": {
+          "description": "How many logical processors the percentages are of. Absent: not stated.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "memory_available_gib": {
+          "description": "The memory the system called available when the measurement began, in gibibytes.\nAbsent: it could not be read.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "on_ac": {
+          "description": "Whether the machine was on mains power. Always written; `null`: the machine could\nnot say — which is never written as `false`.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "other_gpu_load_percent": {
+          "description": "The share of the graphics processors other programs used, per cent. Absent: not read.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "require_held": {
+          "description": "Whether what the profile requires of the machine held. `false` is stated: the row\nwas taken under conditions the profile does not accept. Absent: the profile requires\nnothing, or it could not be judged.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "thermal_throttle": {
+          "description": "Whether the processor was being slowed for heat. Always written; `null`: not known.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "on_ac",
+        "thermal_throttle"
+      ]
+    },
+    "RowCpu": {
+      "description": "The processor of a row's machine.",
+      "type": "object",
+      "properties": {
+        "cores_efficiency": {
+          "description": "Efficiency cores. `0` is a count: it has none.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "cores_performance": {
+          "description": "Performance cores.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "isa": {
+          "description": "The instruction-set extensions, by the machine profile's names. Empty: not stated.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "model": {
+          "description": "The model's name.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "cores_performance",
+        "cores_efficiency"
+      ]
+    },
+    "RowEngine": {
+      "description": "The engine of a row, as it was started.",
+      "type": "object",
+      "properties": {
+        "backend": {
+          "description": "The backend.",
+          "$ref": "#/$defs/Backend"
+        },
+        "build": {
+          "description": "The build that was run.",
+          "type": "string"
+        },
+        "context": {
+          "description": "The context one sequence was served with, in tokens. Absent: the row does not state\nit; it is never nought.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "flags": {
+          "description": "The options it was started with, by name. Absent: none is stated.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "id": {
+          "description": "The engine's id.",
+          "type": "string"
+        },
+        "sequences": {
+          "description": "How many sequences were served at once. Absent: the row does not state it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "build",
+        "backend"
+      ]
+    },
+    "RowEstimate": {
+      "description": "What the plan showed for the figures a row measures.",
+      "type": "object",
+      "properties": {
+        "estimator_version": {
+          "description": "The version of the estimator. Absent: not stated.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "level": {
+          "description": "What the figures rested on. Absent: not stated.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EstimateLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "load_ms": {
+          "description": "The time to load, in milliseconds. Absent: the plan showed none.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "pp_d0": {
+          "description": "Prompt processing from an empty context, in tokens per second. Absent: the plan\nshowed none.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "tg_d0": {
+          "description": "Generation from an empty context, in tokens per second. Absent: the plan showed none.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "ttft_ms": {
+          "description": "The time to the first token, in milliseconds. Absent: the plan showed none.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RowGpu": {
+      "description": "One graphics processor of a row's machine.",
+      "type": "object",
+      "properties": {
+        "driver": {
+          "description": "The driver's version.",
+          "type": "string"
+        },
+        "model": {
+          "description": "The model's name.",
+          "type": "string"
+        },
+        "pcie": {
+          "description": "The link it is on, as `<generation> x<lanes>`. Absent or null: not read.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vendor": {
+          "description": "The vendor.",
+          "$ref": "#/$defs/GpuVendor"
+        },
+        "vram_gib": {
+          "description": "Its own memory, in gibibytes.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "vendor",
+        "model",
+        "vram_gib",
+        "driver"
+      ]
+    },
+    "RowHardware": {
+      "description": "The machine of a row.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "The hardware class, as the knowledge base's rules name it.",
+          "type": "string"
+        },
+        "cpu": {
+          "description": "The processor.",
+          "$ref": "#/$defs/RowCpu"
+        },
+        "fingerprint": {
+          "description": "The machine's hardware fingerprint: lower-case hexadecimal.",
+          "type": "string"
+        },
+        "gpus": {
+          "description": "The graphics processors. Empty: the machine has none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RowGpu"
+          }
+        },
+        "memory": {
+          "description": "Main memory.",
+          "$ref": "#/$defs/RowMemory"
+        },
+        "os": {
+          "description": "The operating system.",
+          "$ref": "#/$defs/RowOs"
+        },
+        "storage": {
+          "description": "The volume the model was read from. Absent: the row does not state it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RowStorage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unified_memory": {
+          "description": "Whether graphics and main memory are one pool. Absent or null: not known.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "fingerprint",
+        "class",
+        "os",
+        "cpu",
+        "memory",
+        "gpus"
+      ]
+    },
+    "RowHub": {
+      "description": "Where a tier candidate's file is on the model hub: the four things a pin is written from (the\nknowledge base's D-K13-12), as the taken line states them.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The file's path in the repository.",
+          "type": "string"
+        },
+        "repo": {
+          "description": "The repository, `owner/name`.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "The commit its files were read at.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "The SHA-256 the hub's large-file record publishes.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "repo",
+        "revision",
+        "file",
+        "sha256"
+      ]
+    },
+    "RowMeasurement": {
+      "description": "One measurement of a row. Which of the figures a test has is the test's: a speed has\n`tps`, a time has `ms`, and one that could not be worked out is absent — never nought.",
+      "type": "object",
+      "properties": {
+        "depth": {
+          "description": "How many tokens the context already held. Absent: not stated.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "engine_completion_tokens": {
+          "description": "The tokens generated, as the engine itself counted them. Absent: it reported none.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "engine_prompt_tokens": {
+          "description": "The tokens of the prompt, **as the engine itself counted them**. Absent: the engine\nreported no count. It stands beside what the profile asked and corrects nothing.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "in_flight": {
+          "description": "How many requests the instance was serving when the measured ones arrived. `0` is a\ncount. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "ms": {
+          "description": "Milliseconds: the middle value of the repetitions. Absent: the test is not a time.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "prompt_sizing": {
+          "description": "How the length of the prompt that was sent was chosen. Absent: not stated.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromptSizing"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prompt_tokens": {
+          "description": "The length of the prompt, in tokens, as the profile asked it. Absent: it asked none.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "queued_ms": {
+          "description": "How long the measured requests waited before they reached the engine, in\nmilliseconds. `0` is a measurement. Absent: not read.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "std": {
+          "description": "The spread of the repetitions: their standard deviation, in the figure's own unit.\nAbsent: there was one repetition, or no figure.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "streams": {
+          "description": "With `tg_streams` only, and required there: how many streams were generating at once;\n`tps` is then all of them together, not one stream's.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "test": {
+          "description": "What was measured.",
+          "$ref": "#/$defs/TestKind"
+        },
+        "tokens": {
+          "description": "The size of the test, in tokens, **as the profile asked it**. Absent: the test has\nno such size.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "tps": {
+          "description": "Tokens per second: the middle value of the repetitions. Absent: the engine reported\nno count to divide.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "value": {
+          "description": "A figure in the test's own unit, for the tests that are neither. Absent: not such a\ntest.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "test"
+      ]
+    },
+    "RowMemory": {
+      "description": "The main memory of a row's machine.",
+      "type": "object",
+      "properties": {
+        "configured_mts": {
+          "description": "The configured speed, in megatransfers per second. Absent or null: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "measured_bandwidth_gbps": {
+          "description": "The probe's measured bandwidth, in gigabytes per second. Absent or null: not measured.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "total_gib": {
+          "description": "Installed, in gibibytes.",
+          "type": "number",
+          "format": "double"
+        },
+        "type": {
+          "description": "What the modules are, in the knowledge base's words.",
+          "$ref": "#/$defs/RowMemoryType"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "total_gib",
+        "type"
+      ]
+    },
+    "RowMemoryType": {
+      "description": "What memory modules are, as the knowledge base names them (`machine-profile.schema.json`,\n`memory_type`). Fire's own list is longer; a kind this one has no word for is `unknown`.",
+      "oneOf": [
+        {
+          "description": "DDR4.",
+          "type": "string",
+          "const": "ddr4"
+        },
+        {
+          "description": "DDR5.",
+          "type": "string",
+          "const": "ddr5"
+        },
+        {
+          "description": "LPDDR4X.",
+          "type": "string",
+          "const": "lpddr4x"
+        },
+        {
+          "description": "LPDDR5.",
+          "type": "string",
+          "const": "lpddr5"
+        },
+        {
+          "description": "LPDDR5X.",
+          "type": "string",
+          "const": "lpddr5x"
+        },
+        {
+          "description": "GDDR6.",
+          "type": "string",
+          "const": "gddr6"
+        },
+        {
+          "description": "High-bandwidth memory, of any generation.",
+          "type": "string",
+          "const": "hbm"
+        },
+        {
+          "description": "One pool with the graphics processor's.",
+          "type": "string",
+          "const": "unified"
+        },
+        {
+          "description": "Not known, or a kind this list has no word for.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "RowModel": {
+      "description": "The model of a row: the file that was measured, in one of two forms (the knowledge base's\n`KR-FCAND-3`; spec F18, D-F18-54). A curated model's row names it by `id` and `artifact`; a\nrow of a tier candidate, which is no model of the knowledge base and has no id anybody else\nknows, names it by `hub` instead. Never both, and `sha256` in either.",
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "description": "The file, by its pin's id. Absent exactly when `hub` is stated.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hub": {
+          "description": "A tier candidate's file on the model hub. Its `sha256` is the row's own.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RowHub"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "description": "The model's id. Absent exactly when `hub` is stated.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "description": "The file's SHA-256.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ]
+    },
+    "RowOs": {
+      "description": "The operating system of a row's machine.",
+      "type": "object",
+      "properties": {
+        "family": {
+          "description": "The family.",
+          "$ref": "#/$defs/OsFamily"
+        },
+        "version": {
+          "description": "The version.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "version"
+      ]
+    },
+    "RowPlacement": {
+      "description": "Where a row's model was held.",
+      "type": "object",
+      "properties": {
+        "cpu_bytes": {
+          "description": "In main memory, in bytes. Absent: not stated.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "gpu_bytes": {
+          "description": "On graphics processors, in bytes. Absent: not stated.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "kv_bytes": {
+          "description": "The context cache, in bytes. Absent: not stated.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "RowProcess": {
+      "description": "What the engine's process held, in a row.",
+      "type": "object",
+      "properties": {
+        "private_bytes": {
+          "description": "Private memory, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "resident_bytes": {
+          "description": "Resident memory, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "resident_peak_bytes": {
+          "description": "The peak of it, in bytes. Absent: not read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "scope": {
+          "description": "What the figures cover.",
+          "$ref": "#/$defs/SampleScope"
+        },
+        "source": {
+          "description": "The system counter each figure that is present was read from, by the figure's name.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "source"
+      ]
+    },
+    "RowSource": {
+      "description": "Who measured a row.",
+      "oneOf": [
+        {
+          "description": "This project.",
+          "type": "string",
+          "const": "ours"
+        },
+        {
+          "description": "A user, who chose to share it.",
+          "type": "string",
+          "const": "user-shared"
+        },
+        {
+          "description": "A published table.",
+          "type": "string",
+          "const": "public"
+        }
+      ]
+    },
+    "RowStorage": {
+      "description": "The volume a row's model was read from.",
+      "type": "object",
+      "properties": {
+        "bus": {
+          "description": "The bus, in the knowledge base's words.",
+          "$ref": "#/$defs/RowStorageBus"
+        },
+        "seq_read_mbps": {
+          "description": "The probe's measured sequential read, in megabytes per second. Absent or null: not\nmeasured.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bus"
+      ]
+    },
+    "RowStorageBus": {
+      "description": "A volume's bus, as the knowledge base names it (`machine-profile.schema.json`,\n`storage_bus`).",
+      "oneOf": [
+        {
+          "description": "An NVM Express drive.",
+          "type": "string",
+          "const": "nvme"
+        },
+        {
+          "description": "SATA.",
+          "type": "string",
+          "const": "sata"
+        },
+        {
+          "description": "USB.",
+          "type": "string",
+          "const": "usb"
+        },
+        {
+          "description": "A network share.",
+          "type": "string",
+          "const": "network"
+        },
+        {
+          "description": "eMMC.",
+          "type": "string",
+          "const": "emmc"
+        },
+        {
+          "description": "Not known, or a bus this list has no word for.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "RunId": {
+      "type": "string",
+      "pattern": "^run_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "SampleScope": {
+      "description": "What a [`ProcessSample`] covers. Stated because the systems differ in which they can report.",
+      "oneOf": [
+        {
+          "description": "The engine's own process.",
+          "type": "string",
+          "const": "process"
+        },
+        {
+          "description": "The engine's process and everything it started.",
+          "type": "string",
+          "const": "tree"
+        },
+        {
+          "description": "A container's processes, which are the runtime's and not Fire's children: no counter is\nread, and every figure of the sample is absent (spec F10, D-F10-81).",
+          "type": "string",
+          "const": "container"
+        },
+        {
+          "description": "The server of an install Fire did not make, whose process Fire neither started nor\nknows: no counter is read, and every figure of the sample is absent (spec F10,\nD-F10-130).",
+          "type": "string",
+          "const": "external"
+        }
+      ]
+    },
+    "ServerShare": {
+      "description": "Fire's own timing of one request, from the endpoint (spec F11, D-F11-23).",
+      "type": "object",
+      "properties": {
+        "in_flight": {
+          "description": "How many requests the instance was serving when this one arrived. `0` is a count.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "queued_ms": {
+          "description": "How long the request waited before it was let through to the engine, in\nmilliseconds. `0` is a measurement: it did not wait.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "total_ms": {
+          "description": "From the request's body having been read to the last byte written to the client, in\nmilliseconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "upstream_first_byte_ms": {
+          "description": "From sending the request to the engine to the first byte of its answer, in\nmilliseconds. Absent: the request never reached an engine.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "in_flight",
+        "queued_ms",
+        "total_ms"
+      ]
+    },
+    "ServiceId": {
+      "type": "string",
+      "pattern": "^svc_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "TestKind": {
+      "description": "What a test of a benchmark measures.",
+      "oneOf": [
+        {
+          "description": "Prompt processing, in tokens per second.",
+          "type": "string",
+          "const": "pp"
+        },
+        {
+          "description": "Generation, in tokens per second.",
+          "type": "string",
+          "const": "tg"
+        },
+        {
+          "description": "The time to the first token of an answer, in milliseconds.",
+          "type": "string",
+          "const": "ttft"
+        },
+        {
+          "description": "From starting the engine to its being ready, in milliseconds.",
+          "type": "string",
+          "const": "load"
+        },
+        {
+          "description": "Speech recognition, as a real-time factor.",
+          "type": "string",
+          "const": "asr_rtf"
+        },
+        {
+          "description": "Speech synthesis, as a real-time factor.",
+          "type": "string",
+          "const": "tts_rtf"
+        },
+        {
+          "description": "Speech synthesis, the time to the first audio in milliseconds.",
+          "type": "string",
+          "const": "tts_ttfa_ms"
+        },
+        {
+          "description": "An image, in seconds.",
+          "type": "string",
+          "const": "img_s"
+        },
+        {
+          "description": "A video, in seconds.",
+          "type": "string",
+          "const": "vid_s"
+        },
+        {
+          "description": "Embeddings, in tokens per second.",
+          "type": "string",
+          "const": "emb_tps"
+        },
+        {
+          "description": "Generation with several streams at once, in tokens per second over all of them (the\nknowledge base's R-F06-8; spec F06, D-F06-112).",
+          "type": "string",
+          "const": "tg_streams"
+        }
+      ]
+    },
+    "TestRecord": {
+      "description": "One test of a profile, as it was run.",
+      "type": "object",
+      "properties": {
+        "absent": {
+          "description": "Why the test has no figure. Absent when it has one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Absent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "asked_tokens": {
+          "description": "The length the profile asks for, in tokens: of the prompt for a test of the prompt,\nof the answer for a test of generation. Absent: the profile states none.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "clip_ms": {
+          "description": "The length of the recording the test sent, in milliseconds, as the release's pin of it\nstates (spec F06, D-F06-85). Absent: the test sends no recording, or the pin states no\nlength.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "samples": {
+          "description": "One entry per measured repetition, in order. Empty: the test sends no request.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RequestSample"
+          }
+        },
+        "sent_is_estimate": {
+          "description": "Whether how much of the prompt file was sent was chosen with the release's own\nestimator of tokens. `true`: the length sent is an estimate, and what the engine\ncounted is in the samples. `false`: nothing was estimated.",
+          "type": "boolean"
+        },
+        "test": {
+          "description": "The test.",
+          "$ref": "#/$defs/TestKind"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "test",
+        "sent_is_estimate"
+      ]
+    },
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "TrustLevel": {
+      "description": "How a release's signatures were trusted (spec F03, D-F03-13).",
+      "oneOf": [
+        {
+          "description": "Against the keys compiled into this build of Fire. The only level a real release reaches.",
+          "type": "string",
+          "const": "built_in"
+        },
+        {
+          "description": "Against keys a developer pointed Fire at for one local directory.",
+          "type": "string",
+          "const": "development"
+        }
+      ]
+    }
+  }
+}

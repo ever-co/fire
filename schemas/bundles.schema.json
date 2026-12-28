@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BundlesManifest",
+  "description": "`bundles.json`: the packages and bundles of one release (spec F17, D-F17-22).\n\nEach of them carries the release's `release.json`, so `release.json` cannot list them; this\nsecond document does, and names the `release.json` they carry by its SHA-256.",
+  "type": "object",
+  "properties": {
+    "bundles": {
+      "description": "The packages and bundles.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/BundleArtifact"
+      }
+    },
+    "channel": {
+      "description": "The channel, the release's.",
+      "$ref": "#/$defs/Channel"
+    },
+    "product": {
+      "description": "Always `ever-fire`.",
+      "type": "string"
+    },
+    "release_sha256": {
+      "description": "The SHA-256 of the `release.json` every package and bundle listed here carries.",
+      "type": "string"
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "sequence": {
+      "description": "The sequence, the release's.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "signatures": {
+      "description": "Signatures over the document without this field.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ReleaseSignature"
+      }
+    },
+    "signed": {
+      "description": "Whether `signatures` carries a signature.",
+      "type": "boolean"
+    },
+    "version": {
+      "description": "The version of Fire, the release's.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "product",
+    "version",
+    "channel",
+    "sequence",
+    "release_sha256",
+    "signed",
+    "bundles"
+  ],
+  "$defs": {
+    "BundleArtifact": {
+      "description": "One package or bundle of a release.",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "description": "`x86_64` or `aarch64`.",
+          "type": "string"
+        },
+        "bytes": {
+          "description": "Its size in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "file": {
+          "description": "The file name.",
+          "type": "string"
+        },
+        "format": {
+          "description": "The file's format.",
+          "$ref": "#/$defs/BundleFormat"
+        },
+        "kind": {
+          "description": "A package of the programs, or a bundle with the desktop program.",
+          "$ref": "#/$defs/BundleKind"
+        },
+        "os": {
+          "description": "`windows`, `linux` or `macos`.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "SHA-256 of the file, 64 lower-case hexadecimal characters.",
+          "type": "string"
+        },
+        "target": {
+          "description": "The Rust target triple it is for.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "format",
+        "target",
+        "os",
+        "arch",
+        "file",
+        "bytes",
+        "sha256"
+      ]
+    },
+    "BundleFormat": {
+      "description": "The format of a package or a bundle.",
+      "oneOf": [
+        {
+          "description": "A package for Linux and macOS.",
+          "type": "string",
+          "const": "tar_gz"
+        },
+        {
+          "description": "A package for Windows.",
+          "type": "string",
+          "const": "zip"
+        },
+        {
+          "description": "The Windows installer.",
+          "type": "string",
+          "const": "nsis"
+        },
+        {
+          "description": "The macOS application, zipped.",
+          "type": "string",
+          "const": "app_zip"
+        },
+        {
+          "description": "The macOS disk image.",
+          "type": "string",
+          "const": "dmg"
+        },
+        {
+          "description": "The Linux application image.",
+          "type": "string",
+          "const": "appimage"
+        },
+        {
+          "description": "The Debian package.",
+          "type": "string",
+          "const": "deb"
+        },
+        {
+          "description": "The RPM package.",
+          "type": "string",
+          "const": "rpm"
+        }
+      ]
+    },
+    "BundleKind": {
+      "description": "Whether a file of `bundles.json` is a package or a bundle.",
+      "oneOf": [
+        {
+          "description": "The programs and the installers of one target (D-F17-12).",
+          "type": "string",
+          "const": "package"
+        },
+        {
+          "description": "An installer or an application bundle (D-F17-32).",
+          "type": "string",
+          "const": "bundle"
+        }
+      ]
+    },
+    "Channel": {
+      "description": "A release channel of Fire itself and of the knowledge base.",
+      "oneOf": [
+        {
+          "description": "Built from `main`.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Built from `stage`.",
+          "type": "string",
+          "const": "beta"
+        },
+        {
+          "description": "Built from `develop`.",
+          "type": "string",
+          "const": "edge"
+        }
+      ]
+    },
+    "ReleaseSignature": {
+      "description": "One signature over a manifest.",
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "description": "The signature algorithm, `ed25519`.",
+          "type": "string"
+        },
+        "key_id": {
+          "description": "Which key signed.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The signature, base64.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key_id",
+        "algorithm",
+        "value"
+      ]
+    }
+  }
+}

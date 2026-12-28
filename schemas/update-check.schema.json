@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CheckRecord",
+  "description": "`update/check.json`: when the last check ended, the digest of the pointer it read, and why\nit failed when it did (spec F17, D-F17-36, D-F17-37 and D-F17-52). A document refused for a\npointer is not fetched again until the pointer changes.",
+  "type": "object",
+  "properties": {
+    "at": {
+      "description": "When the check ended.",
+      "$ref": "#/$defs/Timestamp"
+    },
+    "error": {
+      "description": "Why it failed, when it did.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UpdateFailure"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pointer_sha256": {
+      "description": "The SHA-256 of the `latest.json` it read, when it read one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema_version": {
+      "description": "Schema major of this document.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    }
+  },
+  "required": [
+    "at"
+  ],
+  "$defs": {
+    "Timestamp": {
+      "description": "UTC, RFC 3339, millisecond precision, `Z` suffix.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "UpdateFailure": {
+      "description": "Why a check or an update failed.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "When.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "message": {
+          "description": "A sentence for a person.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "The reason code (spec F17 §9.6).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "message",
+        "at"
+      ]
+    }
+  }
+}

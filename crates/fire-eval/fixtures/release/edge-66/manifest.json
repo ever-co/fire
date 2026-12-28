@@ -1,0 +1,132 @@
+{
+  "artifacts_index": {
+    "path": "index/artifacts.json",
+    "sha256": "7f745b4ca649ac62fa83b2f869a069bb2f9b9a7026bec9c290a2576effd7aa54"
+  },
+  "bundle": {
+    "bytes": 112931,
+    "name": "kb-1-edge-66.tar.zst",
+    "sha256": "cabfdad25837811f5dbf8c73d10449018055a0a67416d1885b5688c058597d12",
+    "unpacked_bytes": 329771
+  },
+  "channel": "edge",
+  "created": "2026-11-14T08:15:25Z",
+  "expires": "2026-11-28T08:15:25Z",
+  "files": [
+    {
+      "bytes": 2925,
+      "path": "files/bench/prompts/text-default.txt",
+      "sha256": "d68b512bb0dc1899cc648594862494723791243aef86e29dd96526a1ebf2f227"
+    },
+    {
+      "bytes": 116,
+      "path": "files/engines/llama-cpp/proof/one-turn.json",
+      "sha256": "3b54e675f69eb3da9b71ee15ff3a65648708b91f163a2c30d01d64ebf0209f0a"
+    },
+    {
+      "bytes": 152,
+      "path": "index/adapters.json",
+      "sha256": "9ac41069cea2ff1b19722431363c7b5bbd86403ac03ac2671b016cb33a0f2a52"
+    },
+    {
+      "bytes": 203175,
+      "path": "index/articles.json",
+      "sha256": "d104654151e40f0e193981c5f564dbd4fcdb1de56176b0ef63ff01bec5fb0db9"
+    },
+    {
+      "bytes": 23653,
+      "path": "index/artifacts.json",
+      "sha256": "7f745b4ca649ac62fa83b2f869a069bb2f9b9a7026bec9c290a2576effd7aa54"
+    },
+    {
+      "bytes": 644,
+      "path": "index/bench.json",
+      "sha256": "7c3993f0f0eab2dfaec8b0e372654e411aab5e47b87251101f7c1aefc99e0a2b"
+    },
+    {
+      "bytes": 3480,
+      "path": "index/brains.json",
+      "sha256": "d36e3137d8da283be8bb69f8ae8553823f266b70a6d1d263542f8920d938095e"
+    },
+    {
+      "bytes": 14707,
+      "path": "index/classes.json",
+      "sha256": "60afa4b5bcd6351cfdb2a7cd2f30b80ee7797a83ad359763a4e5df64ba18e1e6"
+    },
+    {
+      "bytes": 30469,
+      "path": "index/models.json",
+      "sha256": "fb09fcc560d8da4acf61f9eaa7b0bde41047e555fbdecfce1d9c015972c8a738"
+    },
+    {
+      "bytes": 6430,
+      "path": "index/policy.json",
+      "sha256": "79995f220fa05b2bc3ddc7f4340c42bca26b3941980cc2f4738453eb2d4c93d3"
+    },
+    {
+      "bytes": 11089,
+      "path": "index/prompts.json",
+      "sha256": "7b1622dc7b9b99e6a8ee20fa3babf1f5aa4418e95e9bd19aedc7fa11693d5b1e"
+    },
+    {
+      "bytes": 2125,
+      "path": "index/providers.json",
+      "sha256": "a08fe693a0fb119585940ab0b6fc5abc87c868ecc6c9cd3039f0851c403b31b6"
+    },
+    {
+      "bytes": 19561,
+      "path": "index/recipes.json",
+      "sha256": "a2ba2a3374a76c305f8c70715daacef8e0eff2bc26442ce5fb298f3c77924fad"
+    },
+    {
+      "bytes": 10128,
+      "path": "index/results.json",
+      "sha256": "a4ee800b1695736c9b4715f30d19c063dc2b5ba118a9a3999fa98a52aaf230cd"
+    },
+    {
+      "bytes": 54,
+      "path": "index/scan.json",
+      "sha256": "288bb0878b4e6e0aa6cba113bec22bbdd323105529f7efb806109d2a8b49db15"
+    },
+    {
+      "bytes": 1063,
+      "path": "index/services.json",
+      "sha256": "08dca4d84ce359e7c5b2749ace871e731e7ca9171c5976e9f3373755708013cc"
+    }
+  ],
+  "hosts": [
+    "ap-southeast-1.aws.cdn.hf.co",
+    "asia-southeast1.us.gcp.cdn.hf.co",
+    "aws.cdn.hf.co",
+    "cdn-lfs-eu-1.hf.co",
+    "cdn-lfs-us-1.hf.co",
+    "cdn-lfs.hf.co",
+    "eu-west-3.aws.cdn.hf.co",
+    "europe-west4.us.gcp.cdn.hf.co",
+    "github.com",
+    "huggingface.co",
+    "release-assets.githubusercontent.com",
+    "transfer.xethub-eu.hf.co",
+    "transfer.xethub.hf.co",
+    "us-central1.us.gcp.cdn.hf.co",
+    "us-east-1.aws.cdn.hf.co",
+    "us-east1.us.gcp.cdn.hf.co",
+    "us-west-2.aws.cdn.hf.co",
+    "us-west4.us.gcp.cdn.hf.co",
+    "us.aws.cdn.hf.co",
+    "us.gcp.cdn.hf.co"
+  ],
+  "keys": {
+    "next": []
+  },
+  "min_fire_version": "0.1.0",
+  "release": 66,
+  "schema": "ever-fire/kb@1",
+  "signatures": {
+    "policy": "dev-or-maintainer-and-ci"
+  },
+  "source": {
+    "commit": "5cc93d032aa4f7e6ba0da84329b9b502a1e47da3",
+    "repo": "ever-co/fire-kb"
+  }
+}
