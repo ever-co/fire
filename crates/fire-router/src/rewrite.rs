@@ -8,7 +8,7 @@
 //! bytes, and a part of the tree nothing touched is written out as the bytes it came as. A value
 //! is never changed, and nothing is invented here: what is added to an answer is `fill`'s.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use fire_types::endpoint::RefusalReason;
 
@@ -117,6 +117,44 @@ impl Node {
             }
         }
         Some(here)
+    }
+
+    /// A workflow must never choose between two spellings of the same JSON key.
+    fn unambiguous(&self) -> bool {
+        match self {
+            Self::Object { members, .. } => {
+                let mut seen = BTreeSet::new();
+                members
+                    .iter()
+                    .all(|(_, key, value)| seen.insert(key) && value.unambiguous())
+            }
+            Self::Array { items, .. } => items.iter().all(Self::unambiguous),
+            Self::Scalar(_) => true,
+        }
+    }
+
+    /// Only existing inputs may change. Invalidate the cached text along that path,
+    /// leaving every other part of the release document intact.
+    fn input(&mut self, path: &Path) -> Option<&mut String> {
+        let mut here = self;
+        for step in &path.0 {
+            let Self::Object { members, raw } = here else {
+                return None;
+            };
+            *raw = None;
+            here = &mut members.iter_mut().find(|(_, key, _)| *key == step.key)?.2;
+            if let Some(index) = step.index {
+                let Self::Array { items, raw } = here else {
+                    return None;
+                };
+                *raw = None;
+                here = items.get_mut(index)?;
+            }
+        }
+        match here {
+            Self::Scalar(text) => Some(text),
+            _ => None,
+        }
     }
 
     /// Takes the value at `path` out of the tree. `None`: there is none.
@@ -230,14 +268,14 @@ fn quoted(key: &str) -> String {
 }
 
 /// One step of a dotted path: a key, and an index into the list it holds.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) struct Step {
     key: String,
     index: Option<usize>,
 }
 
 /// A dotted path, `data[0].b64_json`, as an adapter writes one.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) struct Path(Vec<Step>);
 
 impl Path {
@@ -296,6 +334,57 @@ pub(crate) fn apply(tree: &mut Node, map: &[(Path, Path)]) {
             let _ = tree.put(to, value);
         }
     }
+}
+
+/// A video workflow starts from the release's graph, never the request (D-F11-101).
+/// Each supplied value replaces one scalar. An absent value leaves its default alone.
+pub(crate) fn workflow(
+    document: &[u8],
+    body: &[u8],
+    map: &[(Path, Path)],
+    limit: u64,
+) -> Result<Vec<u8>, RefusalReason> {
+    let invalid = RefusalReason::AdapterInvalid;
+    if document.len() as u64 > limit {
+        return Err(invalid);
+    }
+    let mut graph = parse(document).map_err(|_| invalid)?;
+    let mut targets = BTreeSet::new();
+    if !matches!(graph, Node::Object { .. })
+        || !graph.unambiguous()
+        || !map
+            .iter()
+            .all(|(_, to)| targets.insert(to) && matches!(graph.at(to), Some(Node::Scalar(_))))
+    {
+        return Err(invalid);
+    }
+    if body.len() as u64 > limit {
+        return Err(RefusalReason::BodyTooLarge);
+    }
+    let request = parse(body)?;
+    if !request.unambiguous() {
+        return Err(RefusalReason::BodyNotJson);
+    }
+    // Bound the bytes copied even when differently spelled source paths refer to
+    // the same array element. Check the final text including the graph itself too.
+    let mut room = limit;
+    for (from, to) in map {
+        let Some(value) = request.at(from) else {
+            continue;
+        };
+        let Node::Scalar(text) = value else {
+            return Err(RefusalReason::FieldNotSupported);
+        };
+        room = room
+            .checked_sub(text.len() as u64)
+            .ok_or(RefusalReason::BodyTooLarge)?;
+        graph.input(to).ok_or(invalid)?.clone_from(text);
+    }
+    let output = graph.text().into_bytes();
+    if output.len() as u64 > limit {
+        return Err(RefusalReason::BodyTooLarge);
+    }
+    Ok(output)
 }
 
 /// Removes the top-level members of `tree` that `accepted` does not name.
@@ -511,6 +600,22 @@ mod tests {
             .map(|(a, b)| ((*a).to_owned(), (*b).to_owned()))
             .collect();
         read_map(Some(&map)).unwrap()
+    }
+
+    #[test]
+    fn workflow_defaults_are_fresh_for_each_request() {
+        let graph = br#"{"node":{"text":"default","seed":42}}"#;
+        let paths = map(&[("prompt", "node.text"), ("options.seed", "node.seed")]);
+        let first = br#"{"prompt":"one","options":{"seed":0}}"#;
+        assert_eq!(
+            workflow(graph, first, &paths, 128).unwrap(),
+            br#"{"node":{"text":"one","seed":0}}"#
+        );
+        assert_eq!(
+            workflow(graph, br#"{"prompt":"two"}"#, &paths, 128).unwrap(),
+            br#"{"node":{"text":"two","seed":42}}"#
+        );
+        assert_eq!(workflow(graph, b"{}", &paths, 128).unwrap(), graph);
     }
 
     #[test]

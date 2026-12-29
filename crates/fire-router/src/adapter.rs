@@ -159,10 +159,8 @@ pub(crate) fn job_plan(
     if adapter.kind != AdapterKind::SubmitPollFetch {
         return Err(RefusalReason::AdapterInvalid);
     }
-    // A workflow document is a file of the release this router is not handed (D-F11-101).
-    if adapter.workflow.is_some() {
-        return Err(RefusalReason::AdapterNotBuilt);
-    }
+    // The submitter resolves a declared workflow before creating the job. The worker
+    // receives that prepared body and needs only the validated job paths.
     let jobs = adapter.jobs.clone().ok_or(RefusalReason::AdapterInvalid)?;
     let map =
         rewrite::read_map(adapter.request_map.as_ref()).ok_or(RefusalReason::AdapterInvalid)?;

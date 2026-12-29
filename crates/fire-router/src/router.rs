@@ -786,7 +786,19 @@ impl Router {
             Err(reason) => return self.refused(reason, asked, client),
         };
         let body = peek::without_byte_order_mark(request.body);
-        let body = if map.is_empty() {
+        let workflow = backend
+            .adapter
+            .as_ref()
+            .and_then(|adapter| adapter.workflow.as_deref());
+        let body = if let Some(path) = workflow {
+            let Some(document) = self.backends.workflow(slot.service_id, path) else {
+                return self.refused(RefusalReason::AdapterInvalid, asked, client);
+            };
+            match rewrite::workflow(&document, body, &map, self.limits.max_body_bytes) {
+                Ok(prepared) => prepared,
+                Err(reason) => return self.refused(reason, asked, client),
+            }
+        } else if map.is_empty() {
             body.to_vec()
         } else {
             match rewrite::parse(body) {
@@ -812,7 +824,11 @@ impl Router {
             job,
             service: slot.service_id,
             sequences: slot.sequences,
-            content_type: request.content_type.map(str::to_owned),
+            content_type: if workflow.is_some() {
+                Some(shape::JSON.to_owned())
+            } else {
+                request.content_type.map(str::to_owned)
+            },
             body,
         });
         asked.job = Some(job);

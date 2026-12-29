@@ -39,15 +39,12 @@ use fire_state::RunHandle;
 use fire_types::action::Action;
 use fire_types::endpoint::DeviceBudget;
 use fire_types::recipe::{HttpMethod, HttpRequest};
-use fire_types::service::{AdapterDefinition, HeldMemory, MemoryClaim, ServiceApi};
+use fire_types::service::{HeldMemory, MemoryClaim};
 use fire_types::{KbRef, Plan, ServiceId, Timestamp};
 
 use crate::build_info;
+use crate::commands::backend::Known;
 use crate::exit::CliError;
-
-/// What never changes about an instance once it is registered: what it speaks, its adapter,
-/// and its claim (spec F11, D-F11-70).
-type Known = (ServiceApi, Option<AdapterDefinition>, Option<MemoryClaim>);
 
 /// What the owner of the engines last said of each instance, and what never changes about
 /// one once it is registered.
@@ -89,7 +86,7 @@ impl Said {
 
 impl Backends for Said {
     fn lookup(&self, service: ServiceId) -> Option<Backend> {
-        let (api, adapter, _) = self
+        let known = self
             .known
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -108,9 +105,17 @@ impl Backends for Said {
                 BackendState::NotRunning
             },
             target,
-            api,
-            adapter,
+            api: known.api,
+            adapter: known.adapter,
         })
+    }
+
+    fn workflow(&self, service: ServiceId, path: &str) -> Option<Arc<[u8]>> {
+        self.known
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&service)?
+            .workflow(path)
     }
 
     fn load(&self, service: ServiceId) -> LoadTicket {
@@ -152,7 +157,7 @@ impl Backends for Said {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .get(&service)?
-            .2
+            .claim
             .clone()
     }
 }
@@ -190,18 +195,6 @@ pub(crate) struct Endpoint<'a> {
     /// The asks the manager made, for the executor's thread to carry (D-F09-125).
     asked: Mutex<Receiver<EngineAsk>>,
     open: RefCell<Open>,
-}
-
-/// The engine's adapter in the release. `None`: the release has none for it, and the
-/// instance's own `api` is the statement (spec F11, D-F11-13).
-fn adapter_of(release: &Release, engine: &KbRef) -> Option<AdapterDefinition> {
-    let entry = release
-        .adapters()
-        .items
-        .iter()
-        .find(|entry| entry.engine == engine.as_str())?;
-    let object = entry.adapter.clone().into_iter().collect();
-    serde_json::from_value(serde_json::Value::Object(object)).ok()
 }
 
 impl<'a> Endpoint<'a> {
@@ -273,11 +266,7 @@ impl<'a> Endpoint<'a> {
             for instance in &instances {
                 known.insert(
                     instance.service_id,
-                    (
-                        instance.spec.api.clone(),
-                        adapter_of(self.release, &instance.spec.engine),
-                        instance.spec.claim.clone(),
-                    ),
+                    Known::new(instance.spec, self.plan.kb_release, Some(self.release)),
                 );
             }
         }

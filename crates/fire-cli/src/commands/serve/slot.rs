@@ -178,6 +178,10 @@ impl Backends for EngineSlot {
         self.now()?.lookup(service)
     }
 
+    fn workflow(&self, service: ServiceId, path: &str) -> Option<Arc<[u8]>> {
+        self.now()?.workflow(service, path)
+    }
+
     fn load(&self, service: ServiceId) -> LoadTicket {
         match self.now() {
             Some(backends) => backends.load(service),

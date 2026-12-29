@@ -21,12 +21,15 @@ use std::time::Duration;
 
 use fire_kb::test_support::{BundleBuilder, TestKey};
 use fire_router::keys;
-use fire_standin_engine::{KEY_ENV, SERVED_ANSWER, SERVED_PREFIX, read_report};
+use fire_standin_engine::{
+    JOB_ID_AT, JOB_STATE_AT, JOBS_PATH, KEY_ENV, SERVED_ANSWER, SERVED_PREFIX, read_report,
+};
 use fire_state::{StateDir, StateLock};
 use fire_types::kb::IndexName;
 use serde_json::{Value, json};
 
 const RELEASE: u64 = 7;
+const WORKFLOW: &str = "files/engines/standin/workflows/video.json";
 
 fn fire() -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_fire"));
@@ -59,17 +62,30 @@ struct Root {
 
 impl Root {
     fn new() -> Self {
+        Self::with_adapter(
+            &json!({
+                "kind": "passthrough",
+                "routes": ["chat", "completions"],
+                "path_prefix": SERVED_PREFIX
+            }),
+            None,
+        )
+    }
+
+    fn with_adapter(adapter: &Value, document: Option<&[u8]>) -> Self {
         let temp = tempfile::tempdir().unwrap();
         let path = temp.path().join("state");
         assert_eq!(code(&run(&["state", "init"], &path)), 0);
         let bundle = temp.path().join("bundle");
         let trusted = temp.path().join("keys");
-        BundleBuilder::in_date()
-            .release(RELEASE)
-            .with_file(
-                standin::PROOF_BODY,
-                br#"{"prompt":"say something"}"#.to_vec(),
-            )
+        let mut builder = BundleBuilder::in_date().release(RELEASE).with_file(
+            standin::PROOF_BODY,
+            br#"{"prompt":"say something"}"#.to_vec(),
+        );
+        if let Some(bytes) = document {
+            builder = builder.with_file(WORKFLOW, bytes.to_vec());
+        }
+        builder
             .with_index(
                 IndexName::Adapters,
                 &json!({
@@ -77,8 +93,7 @@ impl Root {
                     "index": "adapters",
                     "items": [{
                         "engine": standin::ENGINE,
-                        "adapter": { "kind": "passthrough", "routes": ["chat", "completions"],
-                                     "path_prefix": SERVED_PREFIX }
+                        "adapter": adapter
                     }]
                 }),
             )
@@ -654,6 +669,89 @@ fn until<T>(what: &str, mut asked: impl FnMut() -> T, wanted: impl Fn(&T) -> boo
         }
         assert!(std::time::Instant::now() < deadline, "never {what}");
         std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+#[test]
+fn workflow_uses_only_the_file_in_the_registered_release() {
+    let graph: &[u8] = br#"{"node":{"input":{"prompt":"default"}}}"#;
+    for (document, declared, registered, expected) in [
+        (Some(graph), true, RELEASE, 200),
+        (None, true, RELEASE, 503),
+        (Some(graph), true, RELEASE - 1, 503),
+        (None, false, RELEASE - 1, 503),
+    ] {
+        let mut adapter = json!({
+            "kind": "submit_poll_fetch",
+            "routes": ["videos"],
+            "request_map": {"prompt": "node.input.prompt"},
+            "jobs": {
+                "submit": JOBS_PATH,
+                "status": format!("{JOBS_PATH}/{{id}}"),
+                "result": format!("{JOBS_PATH}/{{id}}/result"),
+                "cancel": format!("{JOBS_PATH}/{{id}}/cancel"),
+                "id_at": JOB_ID_AT,
+                "done_when": { "path": JOB_STATE_AT, "eq": "done" },
+                "failed_when": { "path": JOB_STATE_AT, "eq": "failed" }
+            }
+        });
+        if declared {
+            adapter["workflow"] = json!(WORKFLOW);
+        }
+        let root = Root::with_adapter(&adapter, document);
+        let key = {
+            let lock = StateLock::acquire(&root.path, "test", "0.0.0").unwrap();
+            standin::configure(
+                &root.path,
+                &lock,
+                registered,
+                &[
+                    "--expect-job-body",
+                    r#"{"node":{"input":{"prompt":"fox"}}}"#,
+                ],
+                true,
+                false,
+                None,
+            );
+            keys::create(&StateDir::new(&root.path), &lock, "test")
+                .unwrap()
+                .key
+        };
+        let serving = Serving::start(&root.path, true);
+        let auth = format!("Bearer {key}");
+        let headers = [
+            ("Authorization", auth.as_str()),
+            ("Content-Type", "application/json"),
+        ];
+        let answer = ask(
+            serving.port,
+            "POST",
+            "/v1/videos",
+            &headers,
+            &json!({"model":standin::MODEL,"prompt":"fox","graph":"ignored"}).to_string(),
+        );
+        assert_eq!(
+            answer.status, expected,
+            "registration {registered}: {}",
+            answer.body
+        );
+        let body: Value = serde_json::from_str(&answer.body).unwrap();
+        if expected == 503 {
+            assert_eq!(body["error"]["reason"], "ADAPTER_INVALID", "{body}");
+            assert!(body.get("id").is_none());
+            continue;
+        }
+        let path = format!("/v1/videos/{}", body["id"].as_str().unwrap());
+        let result: Value = until(
+            "the video job ends",
+            || {
+                let answer = ask(serving.port, "GET", &path, &headers, "");
+                assert_eq!(answer.status, 200, "{}", answer.body);
+                serde_json::from_str::<Value>(&answer.body).unwrap()
+            },
+            |job| job["status"] == "done" || job["status"] == "failed",
+        );
+        assert_eq!(result["status"], "done", "{result}");
     }
 }
 
