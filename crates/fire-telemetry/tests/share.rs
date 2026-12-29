@@ -662,15 +662,75 @@ fn a20_the_coefficients_priors_are_held_to_the_release() {
 }
 
 #[test]
+fn the_local_sharing_decision_covers_legacy_and_local_measurements_only() {
+    use fire_state::{InitOptions, RecordFile, RelPath, layout};
+    use fire_telemetry::share::document;
+    use fire_types::{InstallScope, MachineId};
+
+    let temp = tempfile::tempdir().unwrap();
+    let local = fire_state::init(
+        temp.path(),
+        &InitOptions {
+            scope: InstallScope::User,
+            version: "0.0.0-test".to_owned(),
+            channel: Channel::Edge,
+        },
+    )
+    .unwrap()
+    .install
+    .machine_id;
+    let dir = StateDir::new(temp.path());
+    let lock = StateLock::acquire(temp.path(), "test", "0.0.0").unwrap();
+    let file = RecordFile::new(&dir, RelPath::new(layout::files::BENCH_RESULTS).unwrap());
+    for (id, machine) in [
+        ("rec_old", None),
+        ("rec_other", Some(MachineId::generate())),
+        ("rec_here", Some(local)),
+    ] {
+        let mut item = record(id, "2026-11-16T10:00:00.000Z");
+        if let Some(machine) = machine {
+            item["machine_id"] = json!(machine);
+        }
+        file.append(&lock, &item).unwrap();
+    }
+    let queue = document::queue(&document::Context {
+        dir: &dir,
+        sharing: shown(),
+        facts: Some(&facts()),
+        endpoint: Err(SendFailure::Offline),
+        now: at(NOW),
+    })
+    .unwrap();
+    assert_eq!(
+        queue
+            .queued
+            .iter()
+            .map(|r| r.record_id.as_str())
+            .collect::<Vec<_>>(),
+        ["rec_old", "rec_here"]
+    );
+    let history = document::records(&dir).unwrap();
+    assert_eq!(history.len(), 3);
+    assert_eq!(history[0].machine_id, None);
+    assert!(history[0].is_local_to(local));
+    assert!(!history[1].is_local_to(local));
+    assert_eq!(history[2].machine_id, Some(local));
+}
+
+#[test]
 fn a11_privacy_nothing_of_the_person_or_the_machines_identity_leaves() {
     let (_temp, dir, lock) = root();
-    let records = vec![parse(record("rec_a", "2026-11-16T10:00:00.000Z"))];
+    let local = fire_types::MachineId::generate();
+    let mut measured = record("rec_a", "2026-11-16T10:00:00.000Z");
+    measured["machine_id"] = json!(local);
+    let records = vec![parse(measured)];
     let transport = Recording::answering(vec![Ok(ok(
         &json!({ "accepted": [{ "index": 0, "row_id": "u0123456789abcdef01234567" }], "rejected": [] }),
     ))]);
     send_all(&dir, &lock, &records, &shown(), &transport);
     let bodies = transport.bodies.borrow();
     let body = &bodies[0].1;
+    assert!(!body.contains(&local.to_string()));
     // Hardware specs and speeds only: no host or user name, no path, no serial or address,
     // no id of the machine or the record, and the time not even as a day.
     let host = std::env::var("COMPUTERNAME")

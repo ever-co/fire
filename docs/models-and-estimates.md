@@ -109,6 +109,9 @@ After a model is set up, Fire can measure it the way any program would use it: t
 with the key of the run, sending the benchmark the knowledge base describes. What it keeps is in
 `bench/results.jsonl`, one record per benchmark, added to and never rewritten:
 
+- **which machine** measured it. New records carry the local installation's `machine_id` even
+  outside a setup run. Fire treats older records without that field as local. The id stays
+  out of the [anonymous results](/privacy) sent to the knowledge base.
 - **three kinds of figure, kept apart** — what Fire's client measured (the time to the first byte of an
   answer, and how long the answer took to arrive), what the engine itself counted (the tokens of the prompt
   and of the answer), and what the endpoint timed (how long a request waited, how many were being served);

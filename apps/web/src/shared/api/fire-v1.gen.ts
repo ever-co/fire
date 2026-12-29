@@ -443,6 +443,11 @@ export type BenchRecord = {
   kb?: RecordKb | null;
   /** What the machine was doing over the benchmark's own window, whole. */
   load: LoadSample;
+  /**
+   * The installation that measured this benchmark, even outside a run. Absent only in
+   * older records, which belong to the local machine (F20, PAIR-2). Never shared.
+   */
+  machine_id?: MachineId | null;
   /** Why no row is stated. Absent when one is. */
   no_row?: NoRow | null;
   /** The benchmark profile of the release, by its id. */

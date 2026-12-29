@@ -364,6 +364,11 @@ earlier write left unfinished is cut off by the next `append` and left out by `r
 journal's reader does (D-F01-9), and reading never changes the file. A whole line that does not read as the
 record is `Corrupt`, with its line. Credentials are scrubbed from a line as from everything else.
 
+**Benchmark ownership (AR-F01-F20-1).** Each new line in `bench/results.jsonl` names the machine of
+the state root, including measurements outside a run. A line written before this field existed
+belongs to the local machine. Reading it leaves the file and the stored bytes served by F12 intact.
+This local identifier is never part of the anonymous result row (F18).
+
 **Which files are of this kind:** `bench/results.jsonl` (F06, D-F06-29), and no other today. A file joins
 this list here before anything writes it. **An undo never names a record file** (F04, D-F04-26): records
 only grow, removing a setup does not remove what was measured, and uninstall removes the file with the

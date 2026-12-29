@@ -31,8 +31,6 @@ const SERVED: &str =
 const REQUEST: &str = "a request sent to the machine, not a description of it";
 const SHARED: &str =
     "shared anonymously: naming the machine would identify it (F18's privacy rules)";
-const OWED: &str =
-    "owed: AR-F01-F20-1 (a benchmark may belong to no run, so it must name the machine itself)";
 
 /// The documents without a `machine_id` of their own, each with why.
 const EXEMPT: &[(&str, &str)] = &[
@@ -43,7 +41,6 @@ const EXEMPT: &[(&str, &str)] = &[
     ("attachment-change", REQUEST),
     ("attachment-log-line", ROOT),
     ("attachment-request", REQUEST),
-    ("bench-record", OWED),
     ("binding", RUN),
     ("bundles", KB),
     ("calibration", ROOT),
@@ -123,6 +120,7 @@ const EXEMPT: &[(&str, &str)] = &[
 const MUST_NAME: &[&str] = &[
     "active",
     "attachment",
+    "bench-record",
     "install-record",
     "machine-profile",
     "plan",

@@ -255,14 +255,20 @@ fn the_benchmarks_are_the_newest_records_as_stored() {
         "no_row": { "code": "NOTHING_MEASURED" }
     });
     file.append(&lock, &record).unwrap();
+    let mut current = record.clone();
+    let install = fire_state::inspect(root.path()).unwrap().install.unwrap();
+    current["machine_id"] = json!(install.machine_id);
+    current["record_id"] = json!("rec_01M7DVN1935KKKNQWYB8BGXVGD");
+    file.append(&lock, &current).unwrap();
     drop(lock);
     let admin = admin_token(root.path());
     let server = serve(root.path(), quick());
     let benchmarks = get(server.port(), "/fire/v1/benchmarks", &admin);
     assert_eq!(benchmarks.status, 200, "{}", benchmarks.body);
     let benchmarks = benchmarks.json();
-    assert_eq!(benchmarks["total"], json!(1));
+    assert_eq!(benchmarks["total"], json!(2));
     assert_eq!(benchmarks["records"][0], record);
+    assert_eq!(benchmarks["records"][1], current);
     server.stop();
 }
 

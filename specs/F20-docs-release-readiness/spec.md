@@ -535,9 +535,9 @@ folder, whose run record names the machine; kept in the state root, whose instal
 answer of one machine's local API, whose `status` names it; a request sent to the machine; or a row shared
 anonymously, which must not name it (F18). An exemption that names no document, or a document that has gained a
 `machine_id`, fails too, so the table cannot go stale. PAIR-2 holds `active`, `attachment`, `install-record`,
-`machine-profile`, `plan`, `run` and the served `Status` to `machine_id`. **Owed:** the benchmark record — which may
-belong to no run — has no `machine_id` yet (`AR-F01-F20-1`); its exemption says so, and RC-11 passes with that one
-named debt. PAIR-4: the OpenAPI document gains `x-fire-reserved: ["/fire/v1/peers"]` (`AR-F12-F20-1`), and
+`machine-profile`, `plan`, `run`, `bench-record` and the served `Status` to `machine_id`. New benchmarks carry
+the id even outside a run (`AR-F01-F20-1`). A record predating the field belongs to the local machine.
+PAIR-4: the OpenAPI document gains `x-fire-reserved: ["/fire/v1/peers"]` (`AR-F12-F20-1`), and
 no path under it is routed. PAIR-6: every id type of `fire-types` is `<prefix>_<ULID>`, and a counter is refused.
 PAIR-7: an attachment with a field this Fire does not know (a coordinator of another kind) is read and written back
 with it. PAIR-3 and PAIR-5 stay F11's and F01's tests.

@@ -270,6 +270,7 @@ fn row_figure(profile: &BenchProfile, tests: Vec<TestRecord>, kind: TestKind) ->
     }))
     .unwrap();
     let subject = fire_bench::Subject {
+        machine_id: MachineId::generate(),
         run_id: None,
         service_id: ServiceId::generate(),
         hardware: Ok(serde_json::from_value(json!({
@@ -301,6 +302,8 @@ fn row_figure(profile: &BenchProfile, tests: Vec<TestRecord>, kind: TestKind) ->
         }),
     };
     let record = fire_bench::record(profile, tests, load, None, &subject);
+    assert_eq!(record.machine_id, Some(subject.machine_id));
+    assert!(record.run_id.is_none());
     // How tokens were drafted is said beside the row (spec F06, D-F06-114).
     assert_eq!(record.drafting, subject.drafting);
     let row = record.row.as_ref()?;

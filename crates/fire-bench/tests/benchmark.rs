@@ -78,6 +78,7 @@ impl Backends for Fixed {
 }
 
 struct Endpoint {
+    machine_id: MachineId,
     root: tempfile::TempDir,
     server: ServerHandle,
     router: Arc<Router>,
@@ -87,7 +88,7 @@ struct Endpoint {
 
 fn endpoint(engine: &Engine) -> Endpoint {
     let root = tempfile::tempdir().unwrap();
-    fire_state::init(
+    let init = fire_state::init(
         root.path(),
         &InitOptions {
             scope: InstallScope::User,
@@ -121,7 +122,7 @@ fn endpoint(engine: &Engine) -> Endpoint {
     );
     let active = ActiveConfig {
         schema_version: SCHEMA_VERSION,
-        machine_id: MachineId::generate(),
+        machine_id: init.install.machine_id,
         run_id: RunId::generate(),
         kb_release: 7,
         at: Timestamp::now(),
@@ -169,6 +170,7 @@ fn endpoint(engine: &Engine) -> Endpoint {
     .spawn()
     .unwrap();
     Endpoint {
+        machine_id: init.install.machine_id,
         root,
         server,
         router,
@@ -228,6 +230,7 @@ fn load(cpu_other_percent: Option<f64>) -> LoadSample {
 
 fn subject(endpoint: &Endpoint) -> Subject {
     Subject {
+        machine_id: endpoint.machine_id,
         run_id: Some(RunId::generate()),
         service_id: endpoint.service,
         hardware: Ok(serde_json::from_value(json!({
@@ -497,6 +500,10 @@ fn a_benchmark_is_measured_at_the_client_counted_by_the_engine_and_recorded() {
     // come back from its text one last digit away, so the records are compared by what is
     // whole in them: the times, the counts, the answers and the rows' ids.
     let read = results(endpoint.root.path());
+    assert!(
+        read.iter()
+            .all(|r| r.machine_id == Some(endpoint.machine_id))
+    );
     let written = [quiet.clone(), loaded, unknown, nobody];
     assert_eq!(read.len(), written.len());
     for (read, written) in read.iter().zip(&written) {

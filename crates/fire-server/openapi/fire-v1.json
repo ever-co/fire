@@ -1452,6 +1452,17 @@
             "$ref": "#/components/schemas/LoadSample",
             "description": "What the machine was doing over the benchmark's own window, whole."
           },
+          "machine_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MachineId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The installation that measured this benchmark, even outside a run. Absent only in\nolder records, which belong to the local machine (F20, PAIR-2). Never shared."
+          },
           "no_row": {
             "anyOf": [
               {

@@ -16,13 +16,15 @@ use fire_types::kb::bench::{
     TestKind,
 };
 use fire_types::measure::{LoadReport, LoadSample};
-use fire_types::{RunId, SCHEMA_VERSION, ServiceId, Timestamp};
+use fire_types::{MachineId, RunId, SCHEMA_VERSION, ServiceId, Timestamp};
 
 /// What the caller states of what was measured: the instance, and the machine, the engine
 /// and the model a row would be of. The benchmark measures; who was measured is the
 /// caller's knowledge.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Subject {
+    /// The local installation. This id stays outside the anonymous result row.
+    pub machine_id: MachineId,
     /// The run the benchmark is part of. `None`: it is not part of one.
     pub run_id: Option<RunId>,
     /// The instance that was measured.
@@ -79,6 +81,7 @@ pub fn record(
         schema_version: SCHEMA_VERSION,
         // A fresh identifier of the same alphabet as a run's.
         record_id: RunId::generate().to_string().replacen("run_", "rec_", 1),
+        machine_id: Some(subject.machine_id),
         at: Timestamp::now(),
         run_id: subject.run_id,
         service_id: subject.service_id,
@@ -96,7 +99,20 @@ pub fn record(
 /// Adds `record` to `bench/results.jsonl` of the state root, whose lock the caller holds. A
 /// record is never taken back: an undo does not name this file (spec F01, D-F01-31).
 pub fn append(dir: &StateDir, lock: &StateLock, record: &BenchRecord) -> Result<(), StateError> {
-    RecordFile::new(dir, RelPath::new(layout::files::BENCH_RESULTS)?).append(lock, record)
+    let file = RecordFile::new(dir, RelPath::new(layout::files::BENCH_RESULTS)?);
+    if record.machine_id.is_some() {
+        return file.append(lock, record);
+    }
+    // Appending a previously read legacy record also creates a new line. Leave its source intact.
+    let install =
+        fire_state::inspect(dir.root())?
+            .install
+            .ok_or_else(|| StateError::NotInitialised {
+                root: dir.root().to_path_buf(),
+            })?;
+    let mut local = record.clone();
+    local.machine_id = Some(install.machine_id);
+    file.append(lock, &local)
 }
 
 /// Whether what the profile requires of the machine held: judged by the profile's own

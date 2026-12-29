@@ -134,6 +134,22 @@ fn the_store_lists_each_file_with_the_slots_that_serve_it() {
     assert_eq!(capabilities["models"][0]["residency"], "resident");
     assert_eq!(capabilities["models"][0]["serving"], false);
     assert!(capabilities["models"][0].get("measured").is_none());
+    // A newer line for the same service on another machine cannot replace the local
+    // measurement. The server still recognises a local line from before PAIR-2.
+    let sample: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../apps/web/testdata/measured/bench.json"
+    ))
+    .unwrap();
+    let mut local = sample["records"][0].clone();
+    local["service_id"] = json!("svc_01JD3W5N8Q0000000000000009");
+    local.as_object_mut().unwrap().remove("machine_id");
+    let mut other = local.clone();
+    other["machine_id"] = json!(fire_types::MachineId::generate());
+    let folder = root.path().join("bench");
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("results.jsonl"), format!("{local}\n{other}\n")).unwrap();
+    let capabilities = support::get(server.port(), "/fire/v1/capabilities", &admin).json();
+    assert_eq!(capabilities["models"][0]["measured"]["line"], 1);
     server.stop();
 }
 
