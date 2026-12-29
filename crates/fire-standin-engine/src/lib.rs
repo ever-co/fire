@@ -1300,10 +1300,28 @@ fn job(
         );
     }
     let rest = path.strip_prefix(JOBS_PATH).unwrap_or_default();
+    let output = |out: &mut &TcpStream, tag: &[u8]| {
+        let length = serving.options.job_output_bytes.unwrap_or(1024);
+        #[allow(clippy::cast_possible_truncation)]
+        let mut bytes: Vec<u8> = (0..length).map(|i| (i % 251) as u8).collect();
+        for (byte, marker) in bytes.iter_mut().zip(tag) {
+            *byte = *marker;
+        }
+        answer(out, "200 OK", "video/mp4", &bytes)
+    };
     let mut jobs = serving
         .jobs
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
+    // Distinguish same-size downloads from different jobs in the query fixture.
+    if method == "GET"
+        && let Some(id) = rest
+            .strip_prefix("/download?filename=")
+            .and_then(|name| name.strip_suffix(".mp4"))
+        && jobs.contains_key(id)
+    {
+        return output(&mut out, id.as_bytes());
+    }
     match (
         method,
         rest.trim_start_matches('/')
@@ -1332,16 +1350,13 @@ fn job(
             } else {
                 String::new()
             };
-            let body = format!(r#"{{"data":{{"state":"{state}","code":1{outputs}}}}}"#);
+            let body = format!(r#"{{"data":{{"id":"{id}","state":"{state}","code":1{outputs}}}}}"#);
             answer(&mut out, "200 OK", JSON, body.as_bytes())
         }
         ("GET", [id, name])
             if jobs.contains_key(*id) && (*name == "result" || *name == format!("{id}.mp4")) =>
         {
-            let length = serving.options.job_output_bytes.unwrap_or(1024);
-            #[allow(clippy::cast_possible_truncation)]
-            let bytes: Vec<u8> = (0..length).map(|i| (i % 251) as u8).collect();
-            answer(&mut out, "200 OK", "video/mp4", &bytes)
+            output(&mut out, &[])
         }
         ("POST", [id, "cancel"]) if jobs.contains_key(*id) => {
             answer(&mut out, "200 OK", JSON, br#"{"cancelled":true}"#)

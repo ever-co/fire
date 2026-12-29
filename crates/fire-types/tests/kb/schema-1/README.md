@@ -6,7 +6,7 @@ the knowledge base, copied byte for byte:
 | | |
 |---|---|
 | Repository | `ever-co/fire-kb` |
-| Commit | `0a034d2b520fd8b6a6959525a899d5f8b296f5cc` on `feat/job-result-name` adds `jobs.result_at` (R-K12-12) |
+| Commit | `29527c45aa30aa0f07b37a42147af2b121501ba7` on `feat/job-result-name` adds named results by path or parameter and checks the status id (R-K12-12) |
 | Tree | All 17 files match the committed blobs under `schema/1/`. Only `adapter.schema.json` changed in this refresh. |
 
 A compiled bundle does not carry the schema, so it cannot be read out of the release fixtures beside this folder.

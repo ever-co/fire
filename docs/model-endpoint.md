@@ -244,6 +244,9 @@ Follow it with `GET /v1/videos/{id}`: its `status` goes from `queued` to `runnin
 answer is not what its release says, `ENGINE_RESTARTED` when the server stopped while it ran).
 Some engines name the output in the completed job's status. If the name is missing or is not a
 single usable filename, the job fails with `RESULT_NAME_REFUSED`. Fire does not fetch the file.
+If the engine identifies the job in each status reply, its adapter can require a match.
+A missing or different ID then fails the job with `UPSTREAM_INVALID` before Fire fetches anything.
+This check is required when the engine takes the filename as a query parameter.
 Use the job ID to read its content. The engine's filename stays private.
 
 Once it is `done`, `GET /v1/videos/{id}/content` is the video itself; before, the answer is

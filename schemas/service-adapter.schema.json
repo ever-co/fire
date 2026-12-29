@@ -164,9 +164,23 @@
             "null"
           ]
         },
+        "result_param": {
+          "description": "Name of the single query parameter to carry the filename from `result_at`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "status": {
           "description": "Where its status is asked.",
           "type": "string"
+        },
+        "status_id_at": {
+          "description": "Dotted path to the submitted job's id in every status. Required with `result_param`.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "submit": {
           "description": "Where a job is submitted, with the client's body.",

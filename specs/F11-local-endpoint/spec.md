@@ -1605,6 +1605,14 @@ segment in `jobs.result`. The status path must identify the submitted job with `
 field or placeholder, a malformed path or a placeholder on the wrong operation is `ADAPTER_INVALID`
 before submission. Existing jobs that fetch by id alone need no new field.
 
+For a result served by a query, pair `result_at` with `result_param` instead of a `{result}`
+segment. The parameter name starts with an ASCII letter and holds up to 64 ASCII letters,
+digits, underscores or hyphens. Append one query parameter with the checked filename as
+its full value. The release supplies a path without a query and the parameter name only.
+This form also requires `status_id_at`, a dotted path to the engine job id in the poll.
+Whenever this field is set, every poll must identify the submitted job. A missing, invalid
+or different id is `UPSTREAM_INVALID` before testing either condition or fetching a result.
+
 Read the name only from the poll that satisfies `done_when`, after checking `failed_when`. It must be
 a JSON string of 1 to 255 ASCII letters, digits or `-._~`, excluding `.` and `..`. If it is missing or
 refused, fail the job with `RESULT_NAME_REFUSED` without fetching. The name stays in memory and never

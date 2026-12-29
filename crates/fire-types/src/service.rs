@@ -754,6 +754,12 @@ pub struct AdapterJobs {
     /// Dotted path to a filename in the finished job's status (D-F11-119).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub result_at: Option<String>,
+    /// Name of the single query parameter to carry the filename from `result_at`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub result_param: Option<String>,
+    /// Dotted path to the submitted job's id in every status. Required with `result_param`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status_id_at: Option<String>,
     /// When the status answer says the job is done.
     pub done_when: JobCondition,
     /// When the status answer says the job failed.

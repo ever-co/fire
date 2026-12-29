@@ -367,14 +367,23 @@ impl Jobs {
                 (None, &[]),
                 limits,
             )?;
+            if let Some(at) = engine.jobs.status_id_at.as_deref()
+                && engine_id(&status, at)? != id
+            {
+                return Err(JobError::UpstreamInvalid);
+            }
             if holds(&status, &engine.jobs.failed_when) {
                 return Err(JobError::EngineFailed);
             }
             if holds(&status, &engine.jobs.done_when) {
                 let result = path(&engine.jobs.result);
-                break match &engine.jobs.result_at {
-                    Some(at) => result.replace(RESULT, &result_name(&status, at)?),
-                    None => result,
+                let Some(at) = &engine.jobs.result_at else {
+                    break result;
+                };
+                let name = result_name(&status, at)?;
+                break match &engine.jobs.result_param {
+                    Some(param) => format!("{result}?{param}={name}"),
+                    None => result.replace(RESULT, &name),
                 };
             }
             control.pause(pause);
@@ -540,23 +549,46 @@ fn ask(
 }
 
 /// Check the release's placeholders before submitting a request. A named result must
-/// come from a status scoped to this job and occupy one segment of the fetch path.
+/// come from this job's status and occupy one segment or one query value.
 pub(crate) fn valid_paths(jobs: &AdapterJobs) -> bool {
-    let plain = |path: &str| !path.contains(['{', '}']);
+    let plain = |path: &str| {
+        path.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"-._~/".contains(&b))
+    };
     let after_submit = |path: &str| plain(&path.replacen(ENGINE_ID, "", 1));
+    let dotted = |s: &str| s.len() <= 128 && DottedPath::parse(s).is_some();
     if !plain(&jobs.submit)
         || !after_submit(&jobs.status)
         || !jobs.cancel.as_deref().is_none_or(after_submit)
+        || !jobs.status_id_at.as_deref().is_none_or(dotted)
+        || [&jobs.submit, &jobs.status, &jobs.result]
+            .into_iter()
+            .chain(&jobs.cancel)
+            .any(|path| !path.starts_with('/') || path.len() > 256)
     {
         return false;
     }
-    match &jobs.result_at {
-        None => after_submit(&jobs.result),
-        Some(at) => {
-            at.len() <= 128
-                && DottedPath::parse(at).is_some()
-                && jobs.status.contains(ENGINE_ID)
-                && jobs.result.split('/').any(|part| part == RESULT)
+    let Some(at) = &jobs.result_at else {
+        return jobs.result_param.is_none() && after_submit(&jobs.result);
+    };
+    if !dotted(at) || !jobs.status.contains(ENGINE_ID) {
+        return false;
+    }
+    match &jobs.result_param {
+        Some(param) => {
+            jobs.status_id_at.is_some()
+                && param.len() <= 64
+                && param
+                    .as_bytes()
+                    .first()
+                    .is_some_and(u8::is_ascii_alphabetic)
+                && param
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+                && after_submit(&jobs.result)
+        }
+        None => {
+            jobs.result.split('/').any(|part| part == RESULT)
                 && after_submit(&jobs.result.replacen(RESULT, "", 1))
         }
     }
