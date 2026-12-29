@@ -104,6 +104,47 @@ fn brain_list_shows_the_knowledge_bases_brains() {
 }
 
 #[test]
+fn brain_list_distinguishes_a_record_from_a_passing_grade() {
+    let root = tempfile::tempdir().unwrap();
+    let source = root.path().join("kb");
+    for file in [
+        "brains/catalogue.json",
+        "prompts/plan.json",
+        "providers/capabilities.json",
+    ] {
+        let destination = source.join(file);
+        fs::create_dir_all(destination.parent().unwrap()).unwrap();
+        fs::copy(kb_fixture().join(file), destination).unwrap();
+    }
+    let path = source.join("brains/catalogue.json");
+    let mut catalogue: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    catalogue["brains"][0]["eval"]["result"] = Value::from("brains/eval/1/ever-api.json");
+    fs::write(path, serde_json::to_vec(&catalogue).unwrap()).unwrap();
+
+    let mut command = fire();
+    command
+        .args(["brain", "list", "--kb-source"])
+        .arg(&source)
+        .arg("--state-dir")
+        .arg(root.path().join("state"));
+    let output = command.output().unwrap();
+    assert_eq!(code(&output), 0);
+    let text = stdout(&output);
+    assert!(
+        text.contains("checked:  evaluation record listed"),
+        "{text}"
+    );
+    assert!(text.contains("no evaluation record listed"), "{text}");
+    assert!(!text.contains("passed"), "{text}");
+
+    let output = command.arg("--json").output().unwrap();
+    assert_eq!(code(&output), 0);
+    let document = json(&output);
+    assert_eq!(document["brains"][0]["evaluated"], true);
+    assert_eq!(document["brains"][1]["evaluated"], false);
+}
+
+#[test]
 fn brain_list_without_a_knowledge_base_says_so() {
     let root = tempfile::tempdir().unwrap();
     let output = run(&["brain", "list", "--json"], root.path());

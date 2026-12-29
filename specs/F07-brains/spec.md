@@ -499,7 +499,9 @@ platform differences.
   `fire brain test --brain none --json` reports a pass on a machine with no network, no knowledge base and no
   state root, and creates nothing; `fire brain set` stores a selection, stores no key, and `fire brain list`
   shows it as chosen. `fire brain test --answer <json>` refuses each malformed answer of A-F07-3 … A-F07-6 with
-  exit code 31 and a message saying nothing changed.
+  exit code 31 and a message saying nothing changed. In the list, `evaluated` describes whether
+  the catalogue references an evaluation result. The text reports the presence or absence of that
+  record. Only the knowledge base gate checks the scores and whether the inputs still match.
 - **A-F07-19** `cargo test --workspace` passes on Windows and Linux with no network access; every fixture is a
   file in the repository and no test opens a socket (asserted by the recorded transport being the only
   implementation linked into tests).

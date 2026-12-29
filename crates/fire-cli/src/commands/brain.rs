@@ -446,9 +446,9 @@ fn list_text(report: &fire_server::documents::BrainList) -> String {
             text,
             "  checked:  {}",
             if brain.evaluated {
-                "passed Fire's evaluation"
+                "evaluation record listed"
             } else {
-                "not yet through Fire's evaluation"
+                "no evaluation record listed"
             }
         );
     }
