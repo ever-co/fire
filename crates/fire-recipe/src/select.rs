@@ -49,7 +49,7 @@ pub struct Capabilities {
 
 impl Capabilities {
     /// What M3 builds: the kinds of D-F04-17, no explicit rollback, and nothing above S2
-    /// (D-F04-2) — with the four archive formats this build reads (D-F04-32, D-F04-90).
+    /// (D-F04-2) — with the archive formats this build reads (D-F04-32, D-F04-90, D-F04-179).
     pub fn m3() -> Self {
         Self {
             kinds: vec![
@@ -63,7 +63,7 @@ impl Capabilities {
                 StepKind::Benchmark,
                 StepKind::Wait,
             ],
-            archive_formats: ["zip", "tar.gz", "tar.zst", "tar.xz"]
+            archive_formats: ["zip", "tar.gz", "tar.zst", "tar.xz", "7z"]
                 .map(str::to_owned)
                 .to_vec(),
             rollback_steps: false,

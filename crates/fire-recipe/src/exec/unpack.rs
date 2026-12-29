@@ -25,15 +25,17 @@ use crate::exec::streams::{self, TOO_LARGE};
 use crate::exec::zip;
 use crate::subst::is_device;
 
+mod seven;
+
 /// The manifest's name inside an unpacked folder.
 pub(crate) const MANIFEST: &str = ".fire-manifest.json";
 
 /// What the folder an archive is being unpacked into is called, beside its destination.
 const UNPACKING: &str = ".fire-unpacking";
 
-/// The four formats this build reads, as a pin states them: the knowledge base's whole list
-/// (D-F04-32, D-F04-90).
+/// The formats this build reads, as a pin states them (D-F04-32, D-F04-90, D-F04-179).
 const ZIP: &str = "zip";
+const SEVEN_ZIP: &str = "7z";
 const TAR_GZ: &str = "tar.gz";
 const TAR_ZST: &str = "tar.zst";
 const TAR_XZ: &str = "tar.xz";
@@ -335,7 +337,7 @@ impl Write for Writing<'_> {
 /// What an entry's bytes must be, when the archive's own directory states it.
 struct Stated {
     size: u64,
-    crc32: u32,
+    crc32: Option<u32>,
 }
 
 /// The folder being filled.
@@ -708,7 +710,9 @@ impl Unpacker<'_> {
             (None, Ok(_)) => {}
         }
         let (length, crc32) = (writing.bytes, writing.crc32.clone().finalize());
-        if stated.is_some_and(|stated| stated.size != length || stated.crc32 != crc32) {
+        if stated.is_some_and(|stated| {
+            stated.size != length || stated.crc32.is_some_and(|crc| crc != crc32)
+        }) {
             return Err(Refusal::entry(
                 index,
                 "bytes that are not what the archive's directory states",
@@ -806,7 +810,7 @@ fn unpack_zip(archive: &Path, unpacker: &mut Unpacker<'_>) -> Result<(), Refusal
         } else {
             let stated = Stated {
                 size: entry.size,
-                crc32: entry.crc32,
+                crc32: Some(entry.crc32),
             };
             let mut bytes =
                 zip::open(&mut file, entry).map_err(|why| Refusal::entry(index, &why))?;
@@ -1108,6 +1112,7 @@ pub(crate) fn unpack_laid(
         unpacker.top = None;
         let one = match *format {
             ZIP => unpack_zip(archive, &mut unpacker),
+            SEVEN_ZIP => seven::unpack(archive, limits, &mut unpacker),
             TAR_GZ | TAR_ZST | TAR_XZ => unpack_tar(archive, format, limits, &mut unpacker),
             other => Err(Refusal::new(
                 ActionCode::StepKindNotBuilt,
@@ -1589,6 +1594,177 @@ mod archives {
             .collect();
         left.sort();
         (result, folder, left)
+    }
+
+    fn seven_archive(methods: &[sevenz_rust2::EncoderMethod], names: &[&str]) -> Vec<u8> {
+        use sevenz_rust2::{ArchiveEntry, ArchiveWriter, EncoderConfiguration};
+        let mut writer = ArchiveWriter::new(std::io::Cursor::new(Vec::new())).unwrap();
+        writer.set_content_methods(
+            methods
+                .iter()
+                .copied()
+                .map(EncoderConfiguration::new)
+                .collect(),
+        );
+        for name in names {
+            if name.ends_with('/') {
+                writer
+                    .push_archive_entry(ArchiveEntry::new_directory(name), None::<&[u8]>)
+                    .unwrap();
+            } else {
+                writer
+                    .push_archive_entry(
+                        ArchiveEntry::new_file(name),
+                        Some(b"test bytes".as_slice()),
+                    )
+                    .unwrap();
+            }
+        }
+        writer.finish().unwrap().into_inner()
+    }
+
+    #[test]
+    fn seven_zip_reads_an_independent_archive_with_an_empty_file() {
+        // A 14-byte "small archive\n" file, an empty file and their parent directory,
+        // written with bsdtar --format=7zip -cf tiny.7z bin. No external program at test time.
+        let archive = include_bytes!("../../tests/golden/tiny.7z");
+        let pin = pin(
+            Some("7z"),
+            archive,
+            json!({"entries":3,"unpacked_bytes":14}),
+        );
+        let (result, folder, _) = attempt(&pin, archive, &Limits::default(), None);
+        assert_eq!(result.unwrap().files.len(), 2);
+        let bin = folder.path().join("made/bin");
+        assert_eq!(
+            fs::read(bin.join("sample.txt")).unwrap(),
+            b"small archive\n"
+        );
+        assert_eq!(fs::metadata(bin.join("empty.txt")).unwrap().len(), 0);
+    }
+
+    #[test]
+    fn seven_zip_is_selectable_and_uses_the_shared_manifest() {
+        use sevenz_rust2::EncoderMethod as M;
+        assert!(
+            crate::select::Capabilities::m3()
+                .archive_formats
+                .iter()
+                .any(|f| f == "7z")
+        );
+        for method in [M::COPY, M::LZMA, M::LZMA2] {
+            let archive = seven_archive(&[method], &["bin/", "bin/tool.exe", "README"]);
+            let pin = pin(
+                Some("7z"),
+                &archive,
+                json!({"entries":3,"unpacked_bytes":20}),
+            );
+            let (result, folder, left) = attempt(&pin, &archive, &Limits::default(), None);
+            let manifest = result.unwrap();
+            assert_eq!(left, ["made"]);
+            assert_eq!(manifest.files.len(), 2);
+            assert!(
+                manifest
+                    .files
+                    .iter()
+                    .any(|f| f.path == "bin/tool.exe" && f.executable)
+            );
+            let dest = folder.path().join("made");
+            assert_eq!(fs::read(dest.join("bin/tool.exe")).unwrap(), b"test bytes");
+            assert!(dest.join(MANIFEST).is_file());
+        }
+    }
+
+    #[test]
+    fn seven_zip_reads_solid_blocks_and_allows_only_the_two_branch_filters() {
+        use sevenz_rust2::{
+            ArchiveEntry, ArchiveWriter, EncoderConfiguration, EncoderMethod as M, SourceReader,
+        };
+        for branch in [M::BCJ_X86_FILTER, M::BCJ_ARM64_FILTER, M::BCJ_ARM_FILTER] {
+            let mut writer = ArchiveWriter::new(std::io::Cursor::new(Vec::new())).unwrap();
+            writer.set_content_methods(vec![
+                EncoderConfiguration::new(M::LZMA2),
+                EncoderConfiguration::new(branch),
+            ]);
+            writer
+                .push_archive_entries(
+                    vec![ArchiveEntry::new_file("a"), ArchiveEntry::new_file("b")],
+                    vec![
+                        SourceReader::new(b"first bytes".as_slice()),
+                        SourceReader::new(b"last bytes".as_slice()),
+                    ],
+                )
+                .unwrap();
+            let archive = writer.finish().unwrap().into_inner();
+            let pin = pin(Some("7z"), &archive, json!({}));
+            let (result, folder, left) = attempt(&pin, &archive, &Limits::default(), None);
+            if branch == M::BCJ_ARM_FILTER {
+                let refusal = result.unwrap_err();
+                assert_eq!(refusal.code, ActionCode::UnpackRefused);
+                assert!(refusal.detail.contains("method"));
+                assert_eq!(left, Vec::<String>::new());
+            } else {
+                assert_eq!(result.unwrap().files.len(), 2);
+                assert_eq!(
+                    fs::read(folder.path().join("made/a")).unwrap(),
+                    b"first bytes"
+                );
+                assert_eq!(
+                    fs::read(folder.path().join("made/b")).unwrap(),
+                    b"last bytes"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn seven_zip_checks_the_directory_and_leaves_no_partial_destination() {
+        use sevenz_rust2::EncoderMethod as M;
+        let archive = seven_archive(&[M::COPY], &["one", "two"]);
+        let small = Limits {
+            unpack_window_bytes: 0,
+            ..Limits::default()
+        };
+        for (limits, more) in [
+            (small, json!({})),
+            (Limits::default(), json!({"entries": 1})),
+            (Limits::default(), json!({"unpacked_bytes": 19})),
+        ] {
+            let pin = pin(Some("7z"), &archive, more);
+            // The limit should stop the job before the first progress callback can cancel.
+            let (result, _folder, left) = attempt(&pin, &archive, &limits, Some(1));
+            assert_eq!(result.unwrap_err().code, ActionCode::UnpackRefused);
+            assert_eq!(left, Vec::<String>::new());
+        }
+        let pin = pin(Some("7z"), &archive, json!({}));
+        let (result, _folder, left) = attempt(&pin, &archive, &Limits::default(), Some(1));
+        assert_eq!(result.unwrap_err().code, ActionCode::Cancelled);
+        assert_eq!(left, Vec::<String>::new());
+    }
+
+    #[test]
+    fn seven_zip_applies_the_same_path_checks_and_verifies_data() {
+        use sevenz_rust2::EncoderMethod as M;
+        let mut damaged = seven_archive(&[M::COPY], &["private"]);
+        let position = damaged
+            .windows(10)
+            .position(|w| w == b"test bytes")
+            .unwrap();
+        damaged[position] ^= 1;
+        for archive in [
+            damaged,
+            b"not an archive".to_vec(),
+            seven_archive(&[M::COPY], &["private", "PRIVATE"]),
+            seven_archive(&[M::COPY], &["private/../entry"]),
+            seven_archive(&[M::COPY], &[MANIFEST]),
+        ] {
+            let pin = pin(Some("7z"), &archive, json!({}));
+            let (result, _folder, left) = attempt(&pin, &archive, &Limits::default(), None);
+            let refusal = result.unwrap_err();
+            assert_eq!(refusal.code, ActionCode::UnpackRefused);
+            assert!(!refusal.detail.to_lowercase().contains("private"));
+            assert_eq!(left, Vec::<String>::new());
+        }
     }
 
     #[test]

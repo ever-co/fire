@@ -107,6 +107,19 @@ Settings and the records that undo needs keep real paths, because they must work
 - **Every change gets an undo record before it happens:** what to do to reverse it, and what was there before. Undoing a run walks those records from the last to the first — [`fire undo`](/cli#fire-undo). A step that cannot be reversed is shown as such before you approve the plan.
 - **Uninstall undoes every run first.** `fire uninstall` stops the service and removes its registration, undoes every run (`fire undo --all`), and says whether the helper may be removed: it is kept while its ledger lists a change still on the machine. The state root is kept. `fire uninstall --purge --yes` removes it, all but `models/` and `downloads/`; `--purge-models` removes those too. On Linux and macOS `--remove-program` also removes the programs. For an install for the whole machine, `fire uninstall` is not built yet. See [Installing](/installing#uninstall).
 
+## Unpacking engine archives
+
+The artifact record names the archive format. Fire reads `zip`, `tar.gz`, `tar.zst`, `tar.xz`
+and a limited set of `7z` archives. For 7z, the data must use Copy, LZMA or LZMA2, optionally
+with one x86 or ARM64 branch filter. Encrypted archives and links in 7z archives are refused.
+You do not need to install an extraction program.
+
+Fire writes into a temporary folder beside the destination. It checks the entry count,
+the unpacked size and the file names, then records each file in `.fire-manifest.json`.
+The folder appears at its destination only after those checks pass. If you see
+[`UNPACK_REFUSED`](/reason-codes), keep the code and the entry number for the report.
+The entry name stays out of the journal.
+
 ## The file formats
 
 The formats are generated from the program's own types and published as JSON Schema files in the `schemas/` folder of the repository. A test fails when the two differ.

@@ -3662,10 +3662,18 @@ parameters only). The review lists them with their `why` (F09 D-F09-143).
 
 ### 23.4 Outlined, and declined
 
-**D-F04-179 — `7z`, bounded** (`R-K12-14`; outline, group D). A fifth archive format beside the four of
-D-F04-32 and D-F04-90. Only archives whose methods are copy, LZMA and LZMA2, with the branch filters for x86 and ARM64; no
-encryption; no entry outside the bounds of D-F04-39. Anything else is `UNPACK_REFUSED`. The reader is a
-dependency whose licence and size are recorded (AGENTS.md rule 9) before it is taken.
+**D-F04-179 — `7z`, bounded** (`R-K12-14`, group D). A pin may declare `7z` alongside the four formats of
+D-F04-32 and D-F04-90. Only Copy, LZMA and LZMA2 data blocks are admitted, optionally with one x86 or ARM64
+branch filter. No encryption. Read the directory and decode each block with the memory limit of D-F04-90.
+Check the whole directory against the remaining entry and byte limits before writing. Count the bytes as
+they arrive too. Stream solid blocks in order and check their integrity through the end. Apply D-F04-32
+to every path. Refuse deletion records, links, reparse points, devices and other special files. Use the
+same executable rule as ZIP. An unreadable or unsupported archive is `UNPACK_REFUSED`. Cancellation and
+write errors retain their own codes. Nothing is published until the whole unpack succeeds.
+
+The executor uses [sevenz-rust2 0.30.0](https://crates.io/crates/sevenz-rust2/0.30.0)
+(Apache-2.0, 107,818 bytes for the crate archive) with default features off. Its LZMA decoder is separate
+from the XZ reader of D-F04-90. Only tests need the encoder. No external extraction program is launched.
 
 **Declined: a source archive at a commit as a pin** (`R-K11-16`). No digest is published for one, the hosts
 policy leaves such addresses out for that reason, and nothing is built on the user's machine.
