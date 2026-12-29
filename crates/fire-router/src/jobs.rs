@@ -39,8 +39,10 @@ const OUTPUT: &str = "output";
 const PART: &str = "output.part";
 /// The most of an answer of the engine's that is read to learn a job's id or its status.
 const STATUS_BYTES: usize = 1 << 20;
-/// The one placeholder a job's path may hold: the engine's id of the job.
+/// The engine's id of the job, known after submission.
 const ENGINE_ID: &str = "{id}";
+/// A filename taken only from the completed status (D-F11-119).
+const RESULT: &str = "{result}";
 /// How often the ended jobs are looked at by the tick (D-F11-47: when the server starts and
 /// once an hour).
 const SWEEP_EVERY: Duration = Duration::from_secs(3_600);
@@ -349,7 +351,7 @@ impl Jobs {
         let path = |template: &str| template.replace(ENGINE_ID, &id);
         // Poll, the pause doubling to its bound, until a condition holds or the deadline.
         let mut pause = limits.job_poll;
-        loop {
+        let result = loop {
             if control.is_cancelled() {
                 Self::cancel_at_engine(engine, &id, limits);
                 return Err(JobError::Cancelled);
@@ -369,19 +371,17 @@ impl Jobs {
                 return Err(JobError::EngineFailed);
             }
             if holds(&status, &engine.jobs.done_when) {
-                break;
+                let result = path(&engine.jobs.result);
+                break match &engine.jobs.result_at {
+                    Some(at) => result.replace(RESULT, &result_name(&status, at)?),
+                    None => result,
+                };
             }
             control.pause(pause);
             pause = (pause * 2).min(limits.job_poll_max);
-        }
+        };
         // Fetch, into the job's folder, hashed while it is written.
-        self.fetch(
-            pending.job,
-            engine,
-            &path(&engine.jobs.result),
-            limits,
-            control,
-        )
+        self.fetch(pending.job, engine, &result, limits, control)
     }
 
     /// Asks the engine's cancel, where it states one.
@@ -539,22 +539,55 @@ fn ask(
     rewrite::parse(&answer.body).map_err(|_| JobError::UpstreamInvalid)
 }
 
+/// Check the release's placeholders before submitting a request. A named result must
+/// come from a status scoped to this job and occupy one segment of the fetch path.
+pub(crate) fn valid_paths(jobs: &AdapterJobs) -> bool {
+    let plain = |path: &str| !path.contains(['{', '}']);
+    let after_submit = |path: &str| plain(&path.replacen(ENGINE_ID, "", 1));
+    if !plain(&jobs.submit)
+        || !after_submit(&jobs.status)
+        || !jobs.cancel.as_deref().is_none_or(after_submit)
+    {
+        return false;
+    }
+    match &jobs.result_at {
+        None => after_submit(&jobs.result),
+        Some(at) => {
+            at.len() <= 128
+                && DottedPath::parse(at).is_some()
+                && jobs.status.contains(ENGINE_ID)
+                && jobs.result.split('/').any(|part| part == RESULT)
+                && after_submit(&jobs.result.replacen(RESULT, "", 1))
+        }
+    }
+}
+
+fn component(text: &str, max: usize) -> bool {
+    !matches!(text, "" | "." | "..")
+        && text.len() <= max
+        && text
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"-._~".contains(&byte))
+}
+
+fn result_name(status: &Node, at: &str) -> Result<String, JobError> {
+    DottedPath::parse(at)
+        .and_then(|path| status.at(&path))
+        .and_then(Node::as_text)
+        .filter(|name| component(name, 255))
+        .ok_or(JobError::ResultNameRefused)
+}
+
 /// The engine's id of the job, at `id_at` in its answer to the submit: a string or a whole
 /// number, of the characters a path may hold as they are.
 fn engine_id(answer: &Node, id_at: &str) -> Result<String, JobError> {
     let path = DottedPath::parse(id_at).ok_or(JobError::UpstreamInvalid)?;
     let value = answer.at(&path).ok_or(JobError::UpstreamInvalid)?;
-    let id = value.as_text().unwrap_or_else(|| value.text());
-    let plain = !id.is_empty()
-        && id.len() <= 128
-        && id
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || b"-._~".contains(&byte));
-    if plain {
-        Ok(id)
-    } else {
-        Err(JobError::UpstreamInvalid)
-    }
+    value
+        .as_text()
+        .or_else(|| value.as_number().map(|_| value.text()))
+        .filter(|id| component(id, 128))
+        .ok_or(JobError::UpstreamInvalid)
 }
 
 /// Whether `condition` holds of a status answer: the value at its path equals its value.
@@ -633,4 +666,50 @@ pub(crate) fn document(record: &JobRecord) -> JobDocument {
 pub(crate) fn document_body(record: &JobRecord) -> Vec<u8> {
     // A document of an id, a word, a model's id and three numbers always serialises.
     serde_json::to_vec(&document(record)).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_result_name_is_one_bounded_component_from_a_json_string() {
+        let name = |value: &str| {
+            let json = serde_json::json!({"output": value});
+            result_name(
+                &rewrite::parse(json.to_string().as_bytes()).unwrap(),
+                "output",
+            )
+        };
+        for value in ["clip_01-2~.mp4", &"a".repeat(255)] {
+            assert_eq!(name(value).unwrap(), value);
+        }
+        for value in [
+            "",
+            ".",
+            "..",
+            "a/b",
+            r"a\b",
+            "a b",
+            "a?b",
+            "a#b",
+            "a%b",
+            "é",
+            &"a".repeat(256),
+        ] {
+            assert_eq!(name(value), Err(JobError::ResultNameRefused));
+        }
+    }
+
+    #[test]
+    fn job_ids_keep_the_spelling_of_numbers_and_exclude_missing_or_non_scalar_values() {
+        let answer = rewrite::parse(
+            br#"{"id":12345678901234567890,"flag":true,"empty":null,"list":[],"dot":"."}"#,
+        )
+        .unwrap();
+        assert_eq!(engine_id(&answer, "id").unwrap(), "12345678901234567890");
+        for field in ["flag", "empty", "list", "absent", "dot"] {
+            assert_eq!(engine_id(&answer, field), Err(JobError::UpstreamInvalid));
+        }
+    }
 }

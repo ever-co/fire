@@ -535,7 +535,8 @@ would rename it for every reader of the adapter; one type has one table either w
 `slot`, `key_id?` (absent: the run's own key), `state` (`JobState`: `queued`, `running`, `done`, `failed`,
 `cancelled`), `created`, `updated`, `finished?`, `output? { bytes, content_type, sha256 }` (`JobOutput`) and
 `error?` (`JobError`: `ENGINE_FAILED`, `ENGINE_RESTARTED`, `JOB_TIMEOUT`, `OUTPUT_TOO_LARGE`,
-`UPSTREAM_INVALID`, `CANCELLED`, each with a sentence); no member can hold a word of the request. The
+`UPSTREAM_INVALID`, `RESULT_NAME_REFUSED`, `CANCELLED`, each with a sentence). The record contains
+neither the request nor the name the engine gave its output (D-F11-119). The
 document `POST /v1/videos` and `GET /v1/videos/{job_id}` answer is `JobDocument`: `id`, `object` (`video`),
 `model`, `status`, `created_at`, and `completed_at?` and `error? { code, message }` (`JobFailure`) when there
 are. *Decided here:* `status` uses `JobState`'s words, not another vocabulary — the document is Fire's own

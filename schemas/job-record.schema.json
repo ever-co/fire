@@ -123,6 +123,11 @@
           "const": "UPSTREAM_INVALID"
         },
         {
+          "description": "The completed job did not give a usable output filename.",
+          "type": "string",
+          "const": "RESULT_NAME_REFUSED"
+        },
+        {
           "description": "It was deleted while it ran.",
           "type": "string",
           "const": "CANCELLED"

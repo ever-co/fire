@@ -131,7 +131,7 @@
   ],
   "$defs": {
     "AdapterJobs": {
-      "description": "How an engine's own jobs are submitted, followed and fetched (spec F11, D-F11-47). Each path\nis the engine's, from its root, and may hold `{id}` — the engine's id of the job — once.",
+      "description": "How an engine's own jobs are submitted, followed and fetched (spec F11, D-F11-47). Each path\nis the engine's, from its root. After submission, paths may use `{id}` once.",
       "type": "object",
       "properties": {
         "cancel": {
@@ -154,8 +154,15 @@
           "type": "string"
         },
         "result": {
-          "description": "Where its result is fetched.",
+          "description": "Where its result is fetched. May include one `{result}` segment with `result_at`.",
           "type": "string"
+        },
+        "result_at": {
+          "description": "Dotted path to a filename in the finished job's status (D-F11-119).",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "status": {
           "description": "Where its status is asked.",

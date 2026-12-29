@@ -386,6 +386,7 @@ export const vocabulary = {
     { word: "JOB_TIMEOUT", means: "The engine had not finished when the job's deadline passed." },
     { word: "OUTPUT_TOO_LARGE", means: "The output was larger than a job may keep; what was written of it is removed." },
     { word: "UPSTREAM_INVALID", means: "The engine's answer was not what its adapter says it is." },
+    { word: "RESULT_NAME_REFUSED", means: "The completed job did not give a usable output filename." },
     { word: "CANCELLED", means: "It was deleted while it ran." },
   ],
   JobObject: [

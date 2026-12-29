@@ -735,7 +735,7 @@ pub enum MediaHelper {
 }
 
 /// How an engine's own jobs are submitted, followed and fetched (spec F11, D-F11-47). Each path
-/// is the engine's, from its root, and may hold `{id}` — the engine's id of the job — once.
+/// is the engine's, from its root. After submission, paths may use `{id}` once.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct AdapterJobs {
@@ -743,7 +743,7 @@ pub struct AdapterJobs {
     pub submit: String,
     /// Where its status is asked.
     pub status: String,
-    /// Where its result is fetched.
+    /// Where its result is fetched. May include one `{result}` segment with `result_at`.
     pub result: String,
     /// Where it is cancelled. Absent: the engine has no way to, and a job deleted while it runs
     /// is dropped by Fire.
@@ -751,6 +751,9 @@ pub struct AdapterJobs {
     pub cancel: Option<String>,
     /// Where the engine's id of the job is in the submit's answer, a dotted path.
     pub id_at: String,
+    /// Dotted path to a filename in the finished job's status (D-F11-119).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub result_at: Option<String>,
     /// When the status answer says the job is done.
     pub done_when: JobCondition,
     /// When the status answer says the job failed.
@@ -2342,6 +2345,12 @@ mod tests {
         let adapter: AdapterDefinition = serde_json::from_value(source.clone()).unwrap();
         let jobs = adapter.jobs.as_ref().unwrap();
         assert_eq!(jobs.cancel, None);
+        assert_eq!(jobs.result_at, None);
+        let mut named = source.clone();
+        named["jobs"]["result"] = json!("/jobs/{id}/{result}");
+        named["jobs"]["result_at"] = json!("data.outputs[0].name");
+        let with_name: AdapterDefinition = serde_json::from_value(named.clone()).unwrap();
+        assert_eq!(serde_json::to_value(with_name).unwrap(), named);
         assert_eq!(jobs.done_when.eq, JobValue::Text("done".to_owned()));
         assert!(matches!(jobs.failed_when.eq, JobValue::Number(_)));
         assert_eq!(

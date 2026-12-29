@@ -6,8 +6,8 @@ the knowledge base, copied byte for byte:
 | | |
 |---|---|
 | Repository | `ever-co/fire-kb` |
-| Commit | `026ea1bab6f90d28416b719379e20c4207642ec2` (branch `feat/sglang-key-in-a-settings-file`, not on `develop` yet: a service definition's `exec.key_file`, the text before the secret in its file and how the file's name ends, `R-K18-3`) |
-| Tree | the committed tree of that commit (`git archive`), with the product names the knowledge base uses now applied; compared again on 2026-12-14, every file byte for byte |
+| Commit | `0a034d2b520fd8b6a6959525a899d5f8b296f5cc` on `feat/job-result-name` adds `jobs.result_at` (R-K12-12) |
+| Tree | All 17 files match the committed blobs under `schema/1/`. Only `adapter.schema.json` changed in this refresh. |
 
 A compiled bundle does not carry the schema, so it cannot be read out of the release fixtures beside this folder.
 

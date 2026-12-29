@@ -531,7 +531,7 @@ marked *outline* is stated here and made concrete by its group's own spec pull r
 | R-K12-9 | whether the container runtime can give a container the cards | taken | F02 D-F02-74 | M | A1 |
 | R-K12-10 | a container's shared-memory size | taken, **built** | F10 D-F10-124 | S | A1 |
 | R-K12-11 | a model inside its engine's image; a format word for a PyTorch checkpoint | declined, both: a planned model is bytes Fire verified, and a serialisation that runs code when opened is never a build | F05 D-F05-37 | — | — |
-| R-K12-12 | a job's result fetched by a name the status states | taken, *outline* | F11 D-F11-119 | S | D |
+| R-K12-12 | a job's result fetched by a name the status states | taken, **built** for a completed job's named result, tested on the stand-in | F11 D-F11-119 | S | D |
 | R-K12-13 | a model of several files in named folders | taken, **built**: it is R-K12-7 — a folder's paths may hold folders — with the adapter's `workflow`, which exists | F05 D-F05-34 | — | A1 |
 | R-K12-14 | `7z` archives | taken, *outline*, with the methods bounded | F04 D-F04-179 | M | D |
 | R-K12-15 | Fire's rerank route mapped to an engine's own | taken, *outline* | F11 D-F11-120 | M | D |

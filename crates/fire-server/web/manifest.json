@@ -7,10 +7,10 @@
       "sha256": "7b0ab4a7b5ae4faaf6476f29253bb41f7822e57b7cd2c8dda9de1d92dc106e70"
     },
     {
-      "path": "assets/index-CcOgEKM-.js",
+      "path": "assets/index-DzayjbVA.js",
       "media_type": "text/javascript; charset=utf-8",
-      "bytes": 422675,
-      "sha256": "ae0d5c9d2ec0f17ea5012053cfb20fc7810b0249803c1208a987ae846398a0d4"
+      "bytes": 422769,
+      "sha256": "fdb41946241615e2d2bac4020cad129e63963fd7e9d933ea08b0560aeed81eb3"
     },
     {
       "path": "assets/style-Bi0FqAjm.css",
@@ -22,7 +22,7 @@
       "path": "index.html",
       "media_type": "text/html; charset=utf-8",
       "bytes": 969,
-      "sha256": "af31b29f6118b9d8bdf91f551f62b33d9be14357a7a5c293510a07b3ac04a49b"
+      "sha256": "c719a957216b8176ee44be2eb97ff5fb6667741253f2a4948bd9325ed6a50902"
     }
   ]
 }

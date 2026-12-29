@@ -164,6 +164,9 @@ pub(crate) fn job_plan(
         return Err(RefusalReason::AdapterNotBuilt);
     }
     let jobs = adapter.jobs.clone().ok_or(RefusalReason::AdapterInvalid)?;
+    if !crate::jobs::valid_paths(&jobs) {
+        return Err(RefusalReason::AdapterInvalid);
+    }
     let map =
         rewrite::read_map(adapter.request_map.as_ref()).ok_or(RefusalReason::AdapterInvalid)?;
     Ok((jobs, map))

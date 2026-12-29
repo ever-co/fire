@@ -80,7 +80,8 @@
 //!
 //! **Jobs** (spec F11, D-F11-47) are the program's own, at [`JOBS_PATH`]: `POST` makes one and
 //! answers `{"data":{"id":"…"}}`; `GET …/{id}` answers `{"data":{"state":"running"}}` or
-//! `"done"` or `"failed"`; `GET …/{id}/result` answers the output as `video/mp4`, byte `i` being
+//! `"done"` or `"failed"`. Only a done job names its output at `data.outputs[0].name`.
+//! `GET …/{id}/result` or `GET …/{id}/{id}.mp4` answers the output as `video/mp4`, byte `i` being
 //! `i % 251`; `POST …/{id}/cancel` answers `{"cancelled":true}`.
 //!
 //! Two routes answer what is not a completion, for the proofs of engines of other model types
@@ -1326,10 +1327,17 @@ fn job(
             } else {
                 "done"
             };
-            let body = format!(r#"{{"data":{{"state":"{state}","code":1}}}}"#);
+            let outputs = if state == "done" {
+                format!(r#","outputs":[{{"name":"{id}.mp4"}}]"#)
+            } else {
+                String::new()
+            };
+            let body = format!(r#"{{"data":{{"state":"{state}","code":1{outputs}}}}}"#);
             answer(&mut out, "200 OK", JSON, body.as_bytes())
         }
-        ("GET", [id, "result"]) if jobs.contains_key(*id) => {
+        ("GET", [id, name])
+            if jobs.contains_key(*id) && (*name == "result" || *name == format!("{id}.mp4")) =>
+        {
             let length = serving.options.job_output_bytes.unwrap_or(1024);
             #[allow(clippy::cast_possible_truncation)]
             let bytes: Vec<u8> = (0..length).map(|i| (i % 251) as u8).collect();
