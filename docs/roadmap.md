@@ -23,6 +23,24 @@ Ever Fire is in development. Pre-releases are published for testing; there is no
 5. **The setup experience — built.** A person completes setup in the browser: `fire serve --open` opens Fire's own setup page, which plans, approves, sets up, measures and serves, step by step, at any screen width. Tested on Windows x86-64 with stand-ins for the administrator's prompt and the restart. See [How setup works](/how-setup-works) and [The setup view](/setup-view).
 6. **Every model type — built.** Text, embeddings, speech-to-text, text-to-speech, images and video through one endpoint, with several engines side by side: models kept loaded or loaded when first asked for, unloaded when idle or to make room; each type planned, measured and tuned in its own figure. Run end to end on a real machine — Windows x86-64, on the processor — for text, embeddings, speech both ways and images; video and live sessions are tested against a stand-in engine so far. See [The model endpoint](/model-endpoint).
 7. **Dashboard, installers and updates — built.** A [dashboard](/dashboard) of every page — what runs, what it uses, the models, the services and their logs, usage, benchmarks, settings and the sharing switch — at any screen width; an [installer and a package](/installing) for each system, signed release documents, and [updates](/updates) that are checked, applied and kept on probation, with the service per person; speeds [shared](/privacy) only once a person has seen the switch, and nothing sent while no address to send to is set. A development build is published as a pre-release on every change and installs from its signed documents. The dashboard was checked page by page on Windows x86-64 against a stand-in engine; the packages are installed and updated by the pipeline on Linux. The [desktop app](/desktop) is built with every change as a Windows installer and a Linux AppImage, for x86-64 and ARM64. Still to come: a hands-on review of the desktop app, its macOS build, which needs a Mac, and signing with the release key and the code-signing certificates.
-8. Ever One integration, hardening and the release. See [With Ever One](/with-ever-one).
+8. **Ever One integration, hardening and release checks — in progress.** [Managed mode](/managed-mode)
+   lets [Ever One](/with-ever-one) direct setup. The [release checklist](/releasing) tracks the
+   remaining work, including hardware trials, evaluation of the setup brains and platform signing.
+   A successful plan checks selection. Installation and inference each need their own evidence.
 
 The order may change.
+
+## Check an edge build without installing a model
+
+On Windows, start with a verified [edge CLI](https://github.com/ever-co/fire/releases) and the
+matching [knowledge base release](https://github.com/ever-co/fire-kb/releases). Put the KB manifest,
+signature and archive together in one folder. From the Fire source checkout, use a new state folder
+for each run.
+
+```powershell
+./scripts/e2e/check-edge-plan.ps1 -Fire ./fire.exe -Bundle ./kb-edge -StateDir ./try-edge
+```
+
+The check syncs the local bundle using Fire's built-in keys, verifies the files again, classifies
+the machine and asks for a balanced plan with no setup brain. It stops at `REVIEW` and leaves
+the state folder available for inspection. See the [CLI reference](/cli) for the individual commands.

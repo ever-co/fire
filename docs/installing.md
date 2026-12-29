@@ -10,11 +10,12 @@ your system's own prompt. This page is how both are installed from a package, an
 
 :::note[Status: in development]
 
-Packages, Linux `.deb` and `.rpm` packages and the one-line installers are built for every change, for six
-targets. Each build is a pre-release; `beta` and `stable` get one only when the maintainers merge into `stage` or `main`.
-`edge` builds are signed with a development key that Fire trusts on `edge` only. `beta` and `stable` builds are
-signed with the release key. One made before the key existed is unsigned: say so to the installers (`--unsigned`,
-`-Unsigned`); their Windows programs are signed by the publisher, Ever Co. LTD. The desktop app has files of its
+Check the [published releases](https://github.com/ever-co/fire/releases) for the available packages and installers.
+The development key signs the release documents for `edge` only. Windows executables on that channel do
+not carry an Authenticode publisher signature. For `beta` and `stable`, the release process requires both
+the release key for the documents and the Ever Co. LTD publisher signature for Windows executables.
+The installer flags `--unsigned` and `-Unsigned` apply to historical unsigned release documents.
+The desktop app has files of its
 own to install, a Windows installer and a Linux AppImage, built with every change as well: see
 [The desktop app](/desktop#installing-it). Its macOS file waits for a Mac and the code-signing certificates.
 

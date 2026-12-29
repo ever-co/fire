@@ -210,7 +210,7 @@ A bundle read from a folder gets **exactly** the same checks as one from the net
 
 :::note[When a sync is unavailable]
 
-Fire holds the keys of all three channels: one for `edge`, and the two that `beta` and `stable` each need. `edge` and `beta` have releases. `stable` has none yet, so a sync there asks the server, finds no release and exits with code 22. A build that held no key for its channel would not ask at all: same exit code, with the reason `NO_TRUSTED_KEYS`. Either way it is reported as "unavailable" and not as a mistake in the command, because nothing you typed is wrong.
+Fire holds one key for `edge` and two each for `beta` and `stable`. Check the [published bundles](https://github.com/ever-co/fire-kb/releases) for your channel. If the server has no release for that channel, sync reports "unavailable" and exits with code 22. A build without a trusted key for its channel returns the same code with `NO_TRUSTED_KEYS` before contacting the server.
 
 `fire kb sync` without `--kb-source` fetches over the network. Where the release host asks for a token and the machine holds none, the server refuses the fetch and the command exits with code 22. `--kb-source` is the way to work without one.
 
