@@ -575,6 +575,12 @@ fn fixture_with(switches: &[&str], prefix: &str) -> Fixture {
 /// stand-in engine answers were written from them.
 #[allow(clippy::too_many_lines)]
 fn fixture_edited(switches: &[&str], prefix: &str, edit: &dyn Fn(&mut Files)) -> Fixture {
+    // Windows can return an 8.3 alias for the temporary directory. The helper
+    // rejects short names even with a simulated OS. Give the fixture a resolved
+    // parent so it exercises the requested action with the normal checks intact.
+    #[cfg(windows)]
+    let work = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();
+    #[cfg(not(windows))]
     let work = tempfile::tempdir().unwrap();
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
 
