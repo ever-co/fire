@@ -1040,6 +1040,7 @@ pub(super) const OBJECTS_ELSEWHERE: [ObjectRow; 24] = [
             "status_id_at",
             "done_when",
             "failed_when",
+            "cancelled_when",
         ],
     ),
     (

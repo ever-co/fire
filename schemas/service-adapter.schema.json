@@ -141,6 +141,17 @@
             "null"
           ]
         },
+        "cancelled_when": {
+          "description": "When the engine reports cancellation, independently of the optional cancel request.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JobCondition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "done_when": {
           "description": "When the status answer says the job is done.",
           "$ref": "#/$defs/JobCondition"

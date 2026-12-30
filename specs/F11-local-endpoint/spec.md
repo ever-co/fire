@@ -810,7 +810,7 @@ works as a job — `videos` always, and any route whose adapter says this kind:
    and removes the folder.
 
 - *Which paths and conditions* are the adapter's: `R-F-M6-4` asks for them as data (`jobs { submit, status,
-  result, cancel?, id_at, done_when, failed_when }`, a value at a dotted path compared with a stated value).
+  result, cancel?, id_at, done_when, failed_when, cancelled_when? }`, a value at a dotted path compared with a stated value).
   Without them the kind is `ADAPTER_INVALID`. An engine driven by a **workflow document** — a JSON document of
   the release, the `workflow` member — is submitted that document with the client's fields placed into it at
   the dotted paths `request_map` names, as JSON values; nothing is joined as text.
@@ -1098,8 +1098,8 @@ the media formats accepted, and how a job is followed.
   the validator refuses `strip_unknown_fields` on an adapter whose kind is not `rewrite` (D-F11-43).
 - `R-F-M6-3` An adapter states, per route and helper, which form part a media helper converts.
 - `R-F-M6-4` An adapter of kind `submit_poll_fetch` states `jobs { submit, status, result, cancel?, id_at,
-  done_when, failed_when }`: three paths of the engine, where the engine's job id is in its answer, and the two
-  conditions as a dotted path and a value.
+  done_when, failed_when, cancelled_when? }`: three paths of the engine, where the engine's job id is in its
+  answer, and a dotted path and a value for each condition.
 - `R-F-M6-5` A service of an engine whose server can hold several models is defined so that one start holds one
   model; its adapter says `one_model_per_process` accordingly.
 - `R-F-M6-6` A model entry of a slot other than `text` states its routes' limits that a client must respect —
@@ -1475,8 +1475,11 @@ its thread starts fails `ENGINE_FAILED`.
 
 **D-F11-105 — The exchanges with the engine.** Submit: `POST` at `submit` with the client's content type and the
 body. Status: `GET` at `status`, every `job_poll`, the pause doubling to `job_poll_max`, a wait a `DELETE` wakes;
-`failed_when` is looked at before `done_when`, each comparing the value at its path with a string, a number (as a
-number) or a boolean. Result: `GET` at `result`, its length judged from the header first, streamed into the folder
+Check `failed_when`, then the optional `cancelled_when`, then `done_when`. Each compares the value at its path
+with a string, a number (as a number) or a boolean. When the engine reports cancellation, keep the finished
+record with state `cancelled`, error `CANCELLED` and no output. Never fetch the result or ask the engine to
+cancel again. This condition is independent of the optional `cancel` request path. Adapters without it retain
+their two conditions. Result: `GET` at `result`, its length judged from the header first, streamed into the folder
 and hashed while it is written, cut at `max_job_output_bytes` (`OUTPUT_TOO_LARGE`, the partial file removed).
 Cancel: `POST` at `cancel`, where stated, when a running job is deleted or passes `job_deadline` (`JOB_TIMEOUT`).
 An answer outside 2xx or a connection that fails is `ENGINE_FAILED`; a status answer that is not JSON,
@@ -1611,9 +1614,9 @@ digits, underscores or hyphens. Append one query parameter with the checked file
 its full value. The release supplies a path without a query and the parameter name only.
 This form also requires `status_id_at`, a dotted path to the engine job id in the poll.
 Whenever this field is set, every poll must identify the submitted job. A missing, invalid
-or different id is `UPSTREAM_INVALID` before testing either condition or fetching a result.
+or different id is `UPSTREAM_INVALID` before testing any condition or fetching a result.
 
-Read the name only from the poll that satisfies `done_when`, after checking `failed_when`. It must be
+Read the name only from the poll that satisfies `done_when`, after checking failure and cancellation. It must be
 a JSON string of 1 to 255 ASCII letters, digits or `-._~`, excluding `.` and `..`. If it is missing or
 refused, fail the job with `RESULT_NAME_REFUSED` without fetching. The name stays in memory and never
 appears in the job record or client response. The usual output size, ownership and digest rules apply.

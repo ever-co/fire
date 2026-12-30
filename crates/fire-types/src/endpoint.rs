@@ -742,7 +742,7 @@ pub enum JobState {
     Done,
     /// It ended without an output; its `error` says why.
     Failed,
-    /// It was deleted while it ran.
+    /// The engine reported cancellation or the client deleted a running job.
     Cancelled,
 }
 
@@ -780,7 +780,7 @@ pub enum JobError {
     UpstreamInvalid,
     /// The completed job did not give a usable output filename.
     ResultNameRefused,
-    /// It was deleted while it ran.
+    /// The engine reported cancellation or the client deleted a running job.
     Cancelled,
 }
 
@@ -820,7 +820,7 @@ impl JobError {
             Self::OutputTooLarge => "The job's output was larger than a job may keep.",
             Self::UpstreamInvalid => "The engine's answer was not in the shape its adapter states.",
             Self::ResultNameRefused => "The completed job did not give a usable output filename.",
-            Self::Cancelled => "The job was deleted while it ran.",
+            Self::Cancelled => "The job was cancelled.",
         }
     }
 }

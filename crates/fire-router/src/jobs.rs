@@ -375,6 +375,14 @@ impl Jobs {
             if holds(&status, &engine.jobs.failed_when) {
                 return Err(JobError::EngineFailed);
             }
+            if engine
+                .jobs
+                .cancelled_when
+                .as_ref()
+                .is_some_and(|condition| holds(&status, condition))
+            {
+                return Err(JobError::Cancelled);
+            }
             if holds(&status, &engine.jobs.done_when) {
                 let result = path(&engine.jobs.result);
                 let Some(at) = &engine.jobs.result_at else {
@@ -561,6 +569,7 @@ pub(crate) fn valid_paths(jobs: &AdapterJobs) -> bool {
         || !after_submit(&jobs.status)
         || !jobs.cancel.as_deref().is_none_or(after_submit)
         || !jobs.status_id_at.as_deref().is_none_or(dotted)
+        || !jobs.cancelled_when.as_ref().is_none_or(|c| dotted(&c.path))
         || [&jobs.submit, &jobs.status, &jobs.result]
             .into_iter()
             .chain(&jobs.cancel)

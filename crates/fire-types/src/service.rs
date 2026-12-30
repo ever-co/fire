@@ -764,6 +764,9 @@ pub struct AdapterJobs {
     pub done_when: JobCondition,
     /// When the status answer says the job failed.
     pub failed_when: JobCondition,
+    /// When the engine reports cancellation, independently of the optional cancel request.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cancelled_when: Option<JobCondition>,
 }
 
 /// A condition on a status answer: the value at a dotted path equals a stated value.
@@ -2355,10 +2358,12 @@ mod tests {
         let mut named = source.clone();
         named["jobs"]["result"] = json!("/jobs/{id}/{result}");
         named["jobs"]["result_at"] = json!("data.outputs[0].name");
+        named["jobs"]["cancelled_when"] = json!({ "path": "data.stopped", "eq": true });
         let with_name: AdapterDefinition = serde_json::from_value(named.clone()).unwrap();
         assert_eq!(serde_json::to_value(with_name).unwrap(), named);
         assert_eq!(jobs.done_when.eq, JobValue::Text("done".to_owned()));
         assert!(matches!(jobs.failed_when.eq, JobValue::Number(_)));
+        assert!(jobs.cancelled_when.is_none());
         assert_eq!(
             adapter.media_parts.as_ref().unwrap()[&Route::AudioTranscriptions]
                 [&MediaHelper::AudioToWav16k],

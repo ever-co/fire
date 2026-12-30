@@ -387,7 +387,7 @@ export const vocabulary = {
     { word: "OUTPUT_TOO_LARGE", means: "The output was larger than a job may keep; what was written of it is removed." },
     { word: "UPSTREAM_INVALID", means: "The engine's answer was not what its adapter says it is." },
     { word: "RESULT_NAME_REFUSED", means: "The completed job did not give a usable output filename." },
-    { word: "CANCELLED", means: "It was deleted while it ran." },
+    { word: "CANCELLED", means: "The engine reported cancellation or the client deleted a running job." },
   ],
   JobObject: [
     { word: "video", means: "A video." },
@@ -397,7 +397,7 @@ export const vocabulary = {
     { word: "running", means: "The engine took it; it is polled." },
     { word: "done", means: "Its output was fetched whole." },
     { word: "failed", means: "It ended without an output; its `error` says why." },
-    { word: "cancelled", means: "It was deleted while it ran." },
+    { word: "cancelled", means: "The engine reported cancellation or the client deleted a running job." },
   ],
   JournalKind: [
     { word: "transition", means: "The run moved from one state to another." },

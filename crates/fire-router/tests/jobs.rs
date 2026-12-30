@@ -333,6 +333,58 @@ fn query_result() -> Value {
 }
 
 #[test]
+fn engine_cancellation_ends_a_retained_job_without_fetching_a_result() {
+    let engine = engine(&["--job-cancels", "--job-polls", "2"]);
+    let root = tempfile::tempdir().unwrap();
+    let mut definition = query_result();
+    let fields = definition["jobs"].as_object_mut().unwrap();
+    fields.remove("cancel");
+    fields.insert(
+        "cancelled_when".into(),
+        json!({ "path": JOB_STATE_AT, "eq": "cancelled" }),
+    );
+    let jobs = router(engine.port, root.path(), definition, limits());
+    let key = KeyId::generate();
+    let job = submit(&jobs, Some(key));
+    run_next(&jobs);
+    let document = read(&jobs, &job, Some(key)).document();
+    assert_eq!(document["status"], "cancelled");
+    assert_eq!(document["error"]["code"], "CANCELLED");
+    assert_eq!(document["error"]["message"], "The job was cancelled.");
+    assert!(document["completed_at"].is_number());
+    let saved = record(root.path(), &job).unwrap();
+    assert_eq!(saved.state, JobState::Cancelled);
+    assert!(saved.finished.is_some() && saved.output.is_none());
+    content(&jobs, &job, Some(key)).refused("JOB_NOT_DONE", 409);
+    read(&jobs, &job, Some(KeyId::generate())).refused("JOB_NOT_FOUND", 404);
+}
+
+#[test]
+fn cancellation_follows_identity_and_failure_but_precedes_output_lookup() {
+    let engine = engine(&["--job-fails"]);
+    for (identity, failed, reason) in [
+        ("data.state", "failed", "UPSTREAM_INVALID"),
+        ("data.id", "failed", "ENGINE_FAILED"),
+        ("data.id", "different", "CANCELLED"),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut definition = query_result();
+        let fields = &mut definition["jobs"];
+        fields["status_id_at"] = json!(identity);
+        fields["failed_when"]["eq"] = json!(failed);
+        // All three conditions can match. The engine provides no result name here.
+        fields["cancelled_when"] = json!({ "path": "data.code", "eq": 1 });
+        fields["done_when"] = json!({ "path": JOB_STATE_AT, "eq": "failed" });
+        let jobs = router(engine.port, root.path(), definition, limits());
+        let job = submit(&jobs, None);
+        run_next(&jobs);
+        let document = read(&jobs, &job, None).document();
+        assert_eq!(document["error"]["code"], reason);
+        assert!(record(root.path(), &job).unwrap().output.is_none());
+    }
+}
+
+#[test]
 fn result_parameter_refuses_a_mismatched_or_missing_id_before_testing_state() {
     let engine = engine(&["--job-fails"]);
     for path in ["data.state", "data.missing", "data.code"] {
@@ -365,6 +417,10 @@ fn result_parameter_rejects_malformed_declarations_before_queueing() {
         ("result_at", Value::Null),
         ("status_id_at", Value::Null),
         ("status_id_at", json!("data[].id")),
+        (
+            "cancelled_when",
+            json!({ "path": "data[].state", "eq": "cancelled" }),
+        ),
         ("status", json!("/jobs/current")),
     ] {
         let root = tempfile::tempdir().unwrap();

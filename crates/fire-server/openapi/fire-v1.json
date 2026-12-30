@@ -7029,7 +7029,7 @@
           },
           {
             "const": "CANCELLED",
-            "description": "It was deleted while it ran.",
+            "description": "The engine reported cancellation or the client deleted a running job.",
             "type": "string"
           }
         ]
@@ -7091,7 +7091,7 @@
           },
           {
             "const": "cancelled",
-            "description": "It was deleted while it ran.",
+            "description": "The engine reported cancellation or the client deleted a running job.",
             "type": "string"
           }
         ]

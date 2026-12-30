@@ -54,6 +54,7 @@
 //! | `--serve-at-root` | answers the served routes at the router's own paths too, without the prefix, where no made-up route does; and a made-up route answers a request of its path below the prefix that is not a stream: an engine whose own checks ask what a client of Fire asks |
 //! | `--job-polls N` | a job of [`JOBS_PATH`] says `running` to its first `N` looks, then `done` (default 1) |
 //! | `--job-fails` | a job says `failed` when it is looked at |
+//! | `--job-cancels` | a job says `cancelled` instead of `done` after its running polls |
 //! | `--job-output-bytes N` | a job's result is `N` bytes (default 1,024) |
 //!
 //! The **served routes** are every `POST` below [`SERVED_PREFIX`] followed by `/v1/`: the paths
@@ -368,6 +369,7 @@ struct Options {
     serve_at_root: bool,
     job_polls: Option<u32>,
     job_fails: bool,
+    job_cancels: bool,
     job_output_bytes: Option<usize>,
     no_usage: bool,
     to_the_bound: bool,
@@ -448,6 +450,7 @@ impl Options {
                 "--serve-at-root" => options.serve_at_root = true,
                 "--job-polls" => options.job_polls = number(rest.next()),
                 "--job-fails" => options.job_fails = true,
+                "--job-cancels" => options.job_cancels = true,
                 "--job-output-bytes" => options.job_output_bytes = number(rest.next()),
                 "--status" => options.status = number(rest.next()),
                 "--lifetime-s" => options.lifetime_s = number(rest.next()),
@@ -1342,6 +1345,8 @@ fn job(
                 "failed"
             } else if *asked <= serving.options.job_polls.unwrap_or(1) {
                 "running"
+            } else if serving.options.job_cancels {
+                "cancelled"
             } else {
                 "done"
             };

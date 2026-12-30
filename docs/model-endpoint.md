@@ -247,6 +247,9 @@ single usable filename, the job fails with `RESULT_NAME_REFUSED`. Fire does not 
 If the engine identifies the job in each status reply, its adapter can require a match.
 A missing or different ID then fails the job with `UPSTREAM_INVALID` before Fire fetches anything.
 This check is required when the engine takes the filename as a query parameter.
+Some engines report cancellation separately. When the adapter describes this state,
+Fire reports `cancelled` with error `CANCELLED` and stops polling. The owner can still read
+the job until it expires or is deleted. There is no video to download.
 Use the job ID to read its content. The engine's filename stays private.
 
 Once it is `done`, `GET /v1/videos/{id}/content` is the video itself; before, the answer is

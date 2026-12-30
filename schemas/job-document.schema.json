@@ -87,7 +87,7 @@
           "const": "RESULT_NAME_REFUSED"
         },
         {
-          "description": "It was deleted while it ran.",
+          "description": "The engine reported cancellation or the client deleted a running job.",
           "type": "string",
           "const": "CANCELLED"
         }
@@ -149,7 +149,7 @@
           "const": "failed"
         },
         {
-          "description": "It was deleted while it ran.",
+          "description": "The engine reported cancellation or the client deleted a running job.",
           "type": "string",
           "const": "cancelled"
         }
