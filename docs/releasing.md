@@ -76,6 +76,11 @@ own are given, `--naming-checker <path>` with `--naming-denylist <path>` and `--
 place — a file and a line, or a commit — and never as the text that matched. `--only <id>[,<id>…]` runs and judges the
 items it names and no other: the pipeline runs `--only RC-6` on every change.
 
+Use the knowledge base's `kb` executable as the checker. For each batch it reads complete lines on stdin.
+It exits 0 with a clean report or exits 1 with the line numbers of its findings. An empty reply, an
+unexpected format or an incomplete write fails the check. If this happens, verify the executable and
+list paths and retry with a matching version of `kb`. Keep both lists outside the checkout.
+
 `cargo xtask history-scan` runs the naming check, the check for internal references, the secret check and a check
 for files over 1 MiB over every commit of a checkout (`--repo <dir>`; `--since <commit>` for a range): the
 message and every line it adds. A secret is printed as its kind and a fingerprint, never itself.
