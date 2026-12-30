@@ -53,8 +53,8 @@
 //! | `--image-bytes` | on an image route, answers with the image's own bytes rather than JSON |
 //! | `--serve-at-root` | answers the served routes at the router's own paths too, without the prefix, where no made-up route does; and a made-up route answers a request of its path below the prefix that is not a stream: an engine whose own checks ask what a client of Fire asks |
 //! | `--job-polls N` | a job of [`JOBS_PATH`] says `running` to its first `N` looks, then `done` (default 1) |
-//! | `--job-fails` | a job says `failed` when it is looked at |
 //! | `--job-cancels` | a job says `cancelled` instead of `done` after its running polls |
+//! | `--job-fails` | a job says `failed` when it is looked at |
 //! | `--job-output-bytes N` | a job's result is `N` bytes (default 1,024) |
 //!
 //! The **served routes** are every `POST` below [`SERVED_PREFIX`] followed by `/v1/`: the paths
@@ -368,8 +368,8 @@ struct Options {
     image_bytes: bool,
     serve_at_root: bool,
     job_polls: Option<u32>,
-    job_fails: bool,
     job_cancels: bool,
+    job_fails: bool,
     job_output_bytes: Option<usize>,
     no_usage: bool,
     to_the_bound: bool,
@@ -449,8 +449,8 @@ impl Options {
                 "--image-bytes" => options.image_bytes = true,
                 "--serve-at-root" => options.serve_at_root = true,
                 "--job-polls" => options.job_polls = number(rest.next()),
-                "--job-fails" => options.job_fails = true,
                 "--job-cancels" => options.job_cancels = true,
+                "--job-fails" => options.job_fails = true,
                 "--job-output-bytes" => options.job_output_bytes = number(rest.next()),
                 "--status" => options.status = number(rest.next()),
                 "--lifetime-s" => options.lifetime_s = number(rest.next()),
