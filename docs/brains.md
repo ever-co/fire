@@ -69,6 +69,18 @@ Any address that speaks the common chat-completions shape works, including one o
 
 ## The local model
 
+Run `fire brain list` after syncing the knowledge base. It checks each model's requirements
+against the machine. For example, edge release 519 lists two local setup models.
+
+| Model | Weight file | Minimum memory | Logical cores | Free space on the state volume |
+|---|---:|---:|---:|---:|
+| MiniCPM5 2B | 1.56 GB | 4 GiB | 2 | 3 GiB |
+| Qwen3.5 4B | 2.74 GB | 8 GiB | 4 | 4 GiB |
+
+The download sizes are for the weights alone. Leave room for the server and its working files.
+The [catalogue](https://github.com/ever-co/fire-kb/blob/develop/brains/catalogue.yaml)
+can change with a release. Check the list on your machine before choosing a model.
+
 If you choose it, Fire downloads a small server and a small model — both pinned by version and checked against a digest — unpacks them inside its own folder, starts the server on your machine only, asks it the setup questions, and stops it when the run ends. Nothing listens outside your machine and nothing is sent anywhere.
 
 The files are kept for next time, because downloading a couple of gigabytes twice is rude; one switch removes them and Fire fetches them again if you need them.
@@ -87,7 +99,5 @@ You sign in with Ever ID, the account service at `auth.ever.co`; `FIRE_AUTH_PROV
 
 Signing in grants one narrow permission, used for one thing: asking the hosted brain. Your refresh token is kept in `secrets.json` in the state root, which only you can read (the operating system's keychain is planned), the short-lived access token lives in memory only, and signing out revokes it and removes both from the machine — including when the revocation call itself cannot be made.
 
-## To be defined
-
-- The per-account limits of the Ever API, and which model serves it.
-- Which local models Fire offers, and their sizes.
+The hosted service has a budget per account and device. The limits and the model serving
+the Ever API have yet to be published.

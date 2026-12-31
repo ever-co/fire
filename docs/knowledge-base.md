@@ -71,11 +71,11 @@ A knowledge base going stale never breaks a machine that is already set up, and 
 
 ```text
 $ fire kb status
-knowledge base: edge release 412 (schema major 1)
+knowledge base: edge release 519 (schema major 1)
 posture:        fresh (system-level steps allowed)
-signed by:      maintainer + ci (built_in keys)
-compiled:       2026-11-12T09:00:00Z from ever-co/fire-kb@0123456789ab
-expires:        2027-02-10T09:00:00Z
+signed by:      dev (built_in keys)
+compiled:       2026-12-28T02:24:26Z from ever-co/fire-kb@544d7694ebbf
+expires:        2027-01-11T02:24:26Z
 ```
 
 `fire kb class` works out what this machine is — its family, its tier and how much memory a model may use — from the release's rules and nothing else. `fire kb search "<words>"` shows the same snippets a model would be given, `fire kb show <article id>` prints one article, and `fire kb verify` re-checks what is on disk. See [The fire command](/cli).
@@ -84,7 +84,14 @@ expires:        2027-02-10T09:00:00Z
 
 Under `kb/` in the state root: the release in use, the release before it, a record of the highest release number accepted on each channel, and a search-index cache you can delete at any time. See [State on disk](/state-on-disk).
 
-## To be defined
+## Releases and contributions
 
-- The address the published releases are served from.
-- How to contribute an article or a recipe.
+The [release list](https://github.com/ever-co/fire-kb/releases) shows which channels have a
+bundle available. For a local check, put the manifest, its signature and the archive from
+the same release in one directory and follow the [edge check](/roadmap#check-an-edge-build-without-installing-a-model).
+
+To contribute an article or a recipe, branch from `develop` in the
+[knowledge base repository](https://github.com/ever-co/fire-kb). Cite your sources with the
+date you read them, mark what you verified on hardware and run `kb validate .` before
+opening a pull request against `develop`. The [contribution guide](https://github.com/ever-co/fire-kb/blob/develop/CONTRIBUTING.md)
+describes the article sections, recipe format and evidence needed for review.

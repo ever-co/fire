@@ -210,7 +210,7 @@ A bundle read from a folder gets **exactly** the same checks as one from the net
 
 :::note[When a sync is unavailable]
 
-Fire holds the keys of all three channels: one for `edge`, and the two that `beta` and `stable` each need. `edge` and `beta` have releases. `stable` has none yet, so a sync there asks the server, finds no release and exits with code 22. A build that held no key for its channel would not ask at all: same exit code, with the reason `NO_TRUSTED_KEYS`. Either way it is reported as "unavailable" and not as a mistake in the command, because nothing you typed is wrong.
+Fire holds one key for `edge` and two each for `beta` and `stable`. Check the [published bundles](https://github.com/ever-co/fire-kb/releases) for your channel. If the server has no release for that channel, sync reports "unavailable" and exits with code 22. A build without a trusted key for its channel returns the same code with `NO_TRUSTED_KEYS` before contacting the server.
 
 `fire kb sync` without `--kb-source` fetches over the network. Where the release host asks for a token and the machine holds none, the server refuses the fetch and the command exits with code 22. `--kb-source` is the way to work without one.
 
@@ -325,16 +325,20 @@ brain.ever-api — Ever API brain
   kind:     cloud   licence: Ever API service terms (commercial use allowed)
   needs:    network.online is true (not checked yet)
   limits:   Hosted by Ever behind a sign-in, with a per-account and per-device budget. …
-  checked:  not yet through Fire's evaluation
+  checked:  no evaluation record listed
 
 brain.qwen3-5-4b — Qwen3.5 4B on this machine
   kind:     local   licence: Apache-2.0 (commercial use allowed)
   needs:    memory.total_bytes at least 8589934592 and cpu.cores.logical at least 4 and storage[state_root].free_bytes at least 4294967296 (met)
   limits:   A 2.74 GB download before the first decision, then processor time for every call. …
-  checked:  not yet through Fire's evaluation
+  checked:  no evaluation record listed
 ```
 
 The brains come from the knowledge-base release that `fire kb sync` accepted. With nothing synced yet the command exits with code 20; `--kb-source <dir>` reads a release's `index/` folder instead, for working on the knowledge base itself.
+
+The `checked` line reports whether the catalogue lists an evaluation record. In JSON this
+is the `evaluated` flag. A record can describe an older set of inputs. The knowledge base
+release gate checks the scores and whether those inputs still match.
 
 Each brain states what a machine needs to run it, and the command checks that against this machine with a fast, read-only probe. After each condition it says one of three things:
 
