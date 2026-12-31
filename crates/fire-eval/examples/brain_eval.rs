@@ -26,7 +26,7 @@
 //! The `eval/` folder is a knowledge-base checkout's, never the copy this crate carries: the
 //! record's `inputs` are the digest of that checkout, and only its `eval/` is what they cover.
 
-use std::io::Write as _;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -119,7 +119,11 @@ fn say(text: &str) {
     let _ = writeln!(std::io::stderr(), "{text}");
 }
 
-fn preflight_report(mut report: GateReport, path: Option<&Path>) -> Result<bool, String> {
+fn preflight_report(
+    mut report: GateReport,
+    path: Option<&Path>,
+    mut output: impl Write,
+) -> Result<bool, String> {
     // The general harness permits a gate without expectations. Such a gate could never
     // tell us whether this checkout's expectations still apply to this release.
     if report.expected.is_empty() {
@@ -128,12 +132,13 @@ fn preflight_report(mut report: GateReport, path: Option<&Path>) -> Result<bool,
             .push("the gate has no recorded expectations".to_owned());
     }
     let text = report.to_string();
-    let _ = write!(std::io::stdout(), "{text}");
+    let printed = output.write_all(text.as_bytes());
     if let Some(path) = path {
         std::fs::File::create_new(path)
             .and_then(|mut file| file.write_all(text.as_bytes()))
             .map_err(|error| format!("{}: {error}", path.display()))?;
     }
+    printed.map_err(|error| error.to_string())?;
     Ok(report.passed())
 }
 
@@ -165,7 +170,7 @@ fn run() -> Result<bool, String> {
 
     if arguments.preflight {
         let report = run_gate(&release_dir, &eval, &scratch).map_err(|error| error.to_string())?;
-        return preflight_report(report, arguments.report.as_deref());
+        return preflight_report(report, arguments.report.as_deref(), std::io::stdout());
     }
 
     let brain = required(arguments.brain, "--brain")?;
@@ -392,13 +397,13 @@ mod tests {
 
     #[test]
     fn preflight_preserves_failures_and_requires_expectations() -> Result<(), String> {
-        assert!(preflight_report(report(), None)?);
+        assert!(preflight_report(report(), None, std::io::sink())?);
         let mut failed = report();
         failed.failures.push("a gate condition failed".into());
-        assert!(!preflight_report(failed, None)?);
+        assert!(!preflight_report(failed, None, std::io::sink())?);
         let mut empty = report();
         empty.expected.clear();
-        assert!(!preflight_report(empty, None)?);
+        assert!(!preflight_report(empty, None, std::io::sink())?);
         Ok(())
     }
 
@@ -408,11 +413,13 @@ mod tests {
         let path = folder.path().join("report");
         let mut failed = report();
         failed.expected.clear();
-        assert!(!preflight_report(failed, Some(&path))?);
+        let mut output = Vec::new();
+        assert!(!preflight_report(failed, Some(&path), &mut output)?);
         let text = std::fs::read_to_string(&path)?;
+        assert_eq!(text.as_bytes(), output);
         assert!(text.contains("FAILED"));
         assert!(text.contains("no recorded expectations"));
-        assert!(preflight_report(report(), Some(&path)).is_err());
+        assert!(preflight_report(report(), Some(&path), std::io::sink()).is_err());
         assert_eq!(std::fs::read_to_string(path)?, text);
         Ok(())
     }
