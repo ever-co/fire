@@ -119,14 +119,11 @@ fn healthy_within(
     // start it again says it is starting it.
     let mut fewest: Option<u64> = None;
     loop {
-        if let Some(health) = probe.status() {
-            if health.error {
-                return Err("the server's state is `error`".to_owned());
-            }
-            if health.version == version && state.ready.iter().all(|id| health.ready.contains(id)) {
-                return Ok(());
-            }
+        let health = probe.status();
+        if health.as_ref().is_some_and(|answer| answer.error) {
+            return Err("the server's state is `error`".to_owned());
         }
+        // A ready answer can arrive on the third restart. The restart limit still ends probation.
         if let Some(now) = manager.restarts() {
             let least = fewest.map_or(now, |was| was.min(now));
             fewest = Some(least);
@@ -136,6 +133,11 @@ fn healthy_within(
                     "the service exited and was started again by the service manager {restarted} times"
                 ));
             }
+        }
+        if health.is_some_and(|answer| {
+            answer.version == version && state.ready.iter().all(|id| answer.ready.contains(id))
+        }) {
+            return Ok(());
         }
         let running = manager.status().is_ok_and(|status| status.running);
         if was_running && !running {
@@ -343,6 +345,44 @@ mod tests {
             "{why}"
         );
         assert_eq!(back.calls.get(), 1);
+    }
+
+    #[test]
+    fn a_healthy_answer_on_the_third_restart_still_rolls_back() {
+        let manager = manager().counting_restarts(&[7, 10]);
+        let probe = Script::new(vec![
+            None,
+            Some(health("0.7.0-edge.12", &[SVC])),
+            Some(health("0.7.0-edge.10", &[SVC])),
+        ]);
+        let back = Back {
+            calls: Cell::new(0),
+            fails: false,
+        };
+        let ended = watch(&state(&[SVC]), &manager, &probe, &back, timing(60_000));
+        let Ended::RolledBack { why } = ended else {
+            panic!("{ended:?}")
+        };
+        assert!(
+            why.contains("started again by the service manager 3 times"),
+            "{why}"
+        );
+        assert_eq!(probe.commits.get(), 0);
+        assert_eq!(back.calls.get(), 1);
+    }
+
+    #[test]
+    fn a_healthy_answer_after_two_restarts_can_commit() {
+        let manager = manager().counting_restarts(&[7, 9]);
+        let probe = Script::new(vec![None, Some(health("0.7.0-edge.12", &[SVC]))]);
+        let back = Back {
+            calls: Cell::new(0),
+            fails: false,
+        };
+        let ended = watch(&state(&[SVC]), &manager, &probe, &back, timing(60_000));
+        assert_eq!(ended, Ended::Committed);
+        assert_eq!(probe.commits.get(), 1);
+        assert_eq!(back.calls.get(), 0);
     }
 
     /// D-F17-80: a count the manager sets back to nought — systemd's, at a start by hand — is counted

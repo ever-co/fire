@@ -151,8 +151,11 @@ its state is `updating`.
 
 - **With the service registered**, the new release goes **on probation**. The release before it starts a small
   watcher outside the service and the server ends; the service starts the new release, which must answer and serve
-  what it served before. When it does, it commits itself and the probation ends. When it does not, or the time runs
-  out, the watcher puts the previous release back (`UPDATE_ROLLED_BACK`, exit 18).
+  what it served before. If it does so before the deadline and the third exit, it commits itself and probation
+  ends. Otherwise the watcher restores the previous release (`UPDATE_ROLLED_BACK`, exit 18).
+  Where the service manager reports restarts, the third restart triggers rollback even if the new release
+  first answers successfully on that same check. On Windows the watcher counts the exits it sees and uses
+  the deadline if it misses them.
 - **Without a service** — a `fire serve` you started by hand — the update is applied and the status says a restart
   is needed: start `fire serve` again to run the new release.
 

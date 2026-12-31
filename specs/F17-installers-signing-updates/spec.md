@@ -1424,8 +1424,10 @@ probation's deadline (`updates.health_timeout_seconds`, 300 by default): the sta
 *Reason:* the manager that restarts the program is the one that knows how often it did.
 
 - **A-F17-36** (D-F17-80) Through the recording service manager: a release that never serves while the manager
-  counts three restarts is rolled back at the third, long before its deadline, and the reason names the restarts; a
-  count that falls back to nought is counted from there; with no count kept the release is rolled back at the
+  counts three restarts is rolled back at the third, long before its deadline, and the reason names the restarts.
+  If the release first serves what was ready on the poll that records the third restart, it still rolls back.
+  A healthy answer after two restarts can commit. A count that falls back to nought is counted from there.
+  With no count kept a release that never serves is rolled back at the
   deadline (`watch.rs`, its tests). systemd's `NRestarts` and launchd's `runs` are read as the count, and
   the Windows managers keep none (`service/systemd.rs`, `launchd.rs`, `winsvc.rs`, `schtasks.rs`, their tests). On a
   machine with systemd, the nightly's release that cannot serve is rolled back within half a minute (spec F20, the
