@@ -12,6 +12,11 @@ publish.workspace = true
 [lints]
 workspace = true
 
+# Run the preflight tests in the workspace's ordinary cargo test.
+[[example]]
+name = "brain_eval"
+test = true
+
 # No probe and no HTTP client: the harness reads recorded profiles as files and a compiled release
 # from a folder, so it runs the same everywhere and its gate never opens a socket (spec F09,
 # D-F09-26). The one socket is the evaluation of a real brain's: to the loopback port of the
