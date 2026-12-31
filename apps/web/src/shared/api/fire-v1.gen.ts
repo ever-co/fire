@@ -2447,7 +2447,7 @@ export type JobDocument = {
 };
 
 /** Why a job ended without its output. The list is closed. */
-export type JobError = "ENGINE_FAILED" | "ENGINE_RESTARTED" | "JOB_TIMEOUT" | "OUTPUT_TOO_LARGE" | "UPSTREAM_INVALID" | "CANCELLED";
+export type JobError = "ENGINE_FAILED" | "ENGINE_RESTARTED" | "JOB_TIMEOUT" | "OUTPUT_TOO_LARGE" | "UPSTREAM_INVALID" | "RESULT_NAME_REFUSED" | "CANCELLED";
 
 /** Why a job failed, as its document shows it. */
 export type JobFailure = {

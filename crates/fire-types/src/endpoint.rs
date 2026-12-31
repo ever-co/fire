@@ -742,7 +742,7 @@ pub enum JobState {
     Done,
     /// It ended without an output; its `error` says why.
     Failed,
-    /// It was deleted while it ran.
+    /// The engine reported cancellation or the client deleted a running job.
     Cancelled,
 }
 
@@ -778,18 +778,21 @@ pub enum JobError {
     OutputTooLarge,
     /// The engine's answer was not what its adapter says it is.
     UpstreamInvalid,
-    /// It was deleted while it ran.
+    /// The completed job did not give a usable output filename.
+    ResultNameRefused,
+    /// The engine reported cancellation or the client deleted a running job.
     Cancelled,
 }
 
 impl JobError {
     /// Every code.
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::EngineFailed,
         Self::EngineRestarted,
         Self::JobTimeout,
         Self::OutputTooLarge,
         Self::UpstreamInvalid,
+        Self::ResultNameRefused,
         Self::Cancelled,
     ];
 
@@ -801,6 +804,7 @@ impl JobError {
             Self::JobTimeout => "JOB_TIMEOUT",
             Self::OutputTooLarge => "OUTPUT_TOO_LARGE",
             Self::UpstreamInvalid => "UPSTREAM_INVALID",
+            Self::ResultNameRefused => "RESULT_NAME_REFUSED",
             Self::Cancelled => "CANCELLED",
         }
     }
@@ -815,7 +819,8 @@ impl JobError {
             Self::JobTimeout => "The job did not finish in the time a job is given.",
             Self::OutputTooLarge => "The job's output was larger than a job may keep.",
             Self::UpstreamInvalid => "The engine's answer was not in the shape its adapter states.",
-            Self::Cancelled => "The job was deleted while it ran.",
+            Self::ResultNameRefused => "The completed job did not give a usable output filename.",
+            Self::Cancelled => "The job was cancelled.",
         }
     }
 }

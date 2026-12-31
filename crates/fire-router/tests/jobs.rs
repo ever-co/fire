@@ -278,6 +278,226 @@ fn a_job_is_queued_at_once_run_polled_fetched_and_hashed() {
 }
 
 #[test]
+fn a_job_fetches_the_name_in_its_own_completed_status() {
+    let engine = engine(&["--job-polls", "2", "--job-output-bytes", "723"]);
+    let root = tempfile::tempdir().unwrap();
+    let key = KeyId::generate();
+    let mut definition = adapter("submit_poll_fetch");
+    definition["jobs"]["result"] = json!(format!("{JOBS_PATH}/{{id}}/{{result}}"));
+    definition["jobs"]["result_at"] = json!("data.outputs[0].name");
+    let jobs = router(engine.port, root.path(), definition, limits());
+    for name in ["j1.mp4", "j2.mp4"] {
+        let job = submit(&jobs, Some(key));
+        run_next(&jobs);
+        let document = read(&jobs, &job, Some(key)).document();
+        assert_eq!(document["status"], "done", "{document}");
+        let output = content(&jobs, &job, Some(key));
+        assert_eq!(output.status, Some(200));
+        assert_eq!(output.body.len(), 723);
+        assert_eq!(output.headers["content-type"], "video/mp4");
+        let saved = record(root.path(), &job).unwrap();
+        assert_eq!(saved.output.as_ref().unwrap().bytes, 723);
+        assert!(!serde_json::to_string(&saved).unwrap().contains(name));
+        assert!(!document.to_string().contains(name));
+    }
+}
+
+#[test]
+fn result_parameter_fetches_the_file_for_the_submitted_job() {
+    let engine = engine(&["--job-output-bytes", "411"]);
+    let root = tempfile::tempdir().unwrap();
+    let jobs = router(engine.port, root.path(), query_result(), limits());
+    for (name, marker) in [("j1.mp4", b"j1"), ("j2.mp4", b"j2")] {
+        let job = submit(&jobs, None);
+        run_next(&jobs);
+        let document = read(&jobs, &job, None).document();
+        assert_eq!(document["status"], "done", "{document}");
+        let output = content(&jobs, &job, None);
+        assert_eq!(output.status, Some(200));
+        assert_eq!(output.body.len(), 411);
+        assert!(output.body.starts_with(marker));
+        assert!(!document.to_string().contains(name));
+        let saved = record(root.path(), &job).unwrap();
+        assert!(!serde_json::to_string(&saved).unwrap().contains(name));
+    }
+}
+
+fn query_result() -> Value {
+    let mut definition = adapter("submit_poll_fetch");
+    let jobs = &mut definition["jobs"];
+    jobs["result"] = json!(format!("{JOBS_PATH}/download"));
+    jobs["result_at"] = json!("data.outputs[0].name");
+    jobs["result_param"] = json!("filename");
+    jobs["status_id_at"] = json!("data.id");
+    definition
+}
+
+#[test]
+fn engine_cancellation_ends_a_retained_job_without_fetching_a_result() {
+    let engine = engine(&["--job-cancels", "--job-polls", "2"]);
+    let root = tempfile::tempdir().unwrap();
+    let mut definition = query_result();
+    let fields = definition["jobs"].as_object_mut().unwrap();
+    fields.remove("cancel");
+    fields.insert(
+        "cancelled_when".into(),
+        json!({ "path": JOB_STATE_AT, "eq": "cancelled" }),
+    );
+    let jobs = router(engine.port, root.path(), definition, limits());
+    let key = KeyId::generate();
+    let job = submit(&jobs, Some(key));
+    run_next(&jobs);
+    let document = read(&jobs, &job, Some(key)).document();
+    assert_eq!(document["status"], "cancelled");
+    assert_eq!(document["error"]["code"], "CANCELLED");
+    assert_eq!(document["error"]["message"], "The job was cancelled.");
+    assert!(document["completed_at"].is_number());
+    let saved = record(root.path(), &job).unwrap();
+    assert_eq!(saved.state, JobState::Cancelled);
+    assert!(saved.finished.is_some() && saved.output.is_none());
+    content(&jobs, &job, Some(key)).refused("JOB_NOT_DONE", 409);
+    read(&jobs, &job, Some(KeyId::generate())).refused("JOB_NOT_FOUND", 404);
+}
+
+#[test]
+fn cancellation_follows_identity_and_failure_but_precedes_output_lookup() {
+    let engine = engine(&["--job-fails"]);
+    for (identity, failed, reason) in [
+        ("data.state", "failed", "UPSTREAM_INVALID"),
+        ("data.id", "failed", "ENGINE_FAILED"),
+        ("data.id", "different", "CANCELLED"),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut definition = query_result();
+        let fields = &mut definition["jobs"];
+        fields["status_id_at"] = json!(identity);
+        fields["failed_when"]["eq"] = json!(failed);
+        // All three conditions can match. The engine provides no result name here.
+        fields["cancelled_when"] = json!({ "path": "data.code", "eq": 1 });
+        fields["done_when"] = json!({ "path": JOB_STATE_AT, "eq": "failed" });
+        let jobs = router(engine.port, root.path(), definition, limits());
+        let job = submit(&jobs, None);
+        run_next(&jobs);
+        let document = read(&jobs, &job, None).document();
+        assert_eq!(document["error"]["code"], reason);
+        assert!(record(root.path(), &job).unwrap().output.is_none());
+    }
+}
+
+#[test]
+fn result_parameter_refuses_a_mismatched_or_missing_id_before_testing_state() {
+    let engine = engine(&["--job-fails"]);
+    for path in ["data.state", "data.missing", "data.code"] {
+        let root = tempfile::tempdir().unwrap();
+        let mut definition = query_result();
+        definition["jobs"]["status_id_at"] = json!(path);
+        let jobs = router(engine.port, root.path(), definition, limits());
+        let job = submit(&jobs, None);
+        run_next(&jobs);
+        let document = read(&jobs, &job, None).document();
+        assert_eq!(document["status"], "failed");
+        assert_eq!(document["error"]["code"], "UPSTREAM_INVALID");
+        assert!(record(root.path(), &job).unwrap().output.is_none());
+    }
+}
+
+#[test]
+fn result_parameter_rejects_malformed_declarations_before_queueing() {
+    for (field, value) in [
+        ("result", json!("/download/{result}")),
+        ("result", json!("/download?key=value")),
+        ("result", json!("/download#ignore")),
+        ("result", json!("{id}/download")),
+        ("result", json!(format!("/{}", "x".repeat(256)))),
+        ("result_param", json!("name=first")),
+        ("result_param", json!("name&extra")),
+        ("result_param", json!("1bad")),
+        ("result_param", json!("")),
+        ("result_param", json!("x".repeat(65))),
+        ("result_at", Value::Null),
+        ("status_id_at", Value::Null),
+        ("status_id_at", json!("data[].id")),
+        (
+            "cancelled_when",
+            json!({ "path": "data[].state", "eq": "cancelled" }),
+        ),
+        ("status", json!("/jobs/current")),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut definition = query_result();
+        definition["jobs"][field] = value;
+        let jobs = router(0, root.path(), definition, limits());
+        let body = br#"{"model":"model.video","prompt":"x"}"#;
+        ask(&jobs, RouteMethod::Post, None, false, None, body).refused("ADAPTER_INVALID", 503);
+        assert!(jobs.take_job().is_none());
+    }
+}
+
+#[test]
+fn a_missing_or_non_string_result_name_fails_the_job_without_an_output() {
+    let engine = engine(&[]);
+    for field in ["data.outputs[1].name", "data.code"] {
+        let root = tempfile::tempdir().unwrap();
+        let mut definition = adapter("submit_poll_fetch");
+        definition["jobs"]["result"] = json!(format!("{JOBS_PATH}/{{id}}/{{result}}"));
+        definition["jobs"]["result_at"] = json!(field);
+        let jobs = router(engine.port, root.path(), definition, limits());
+        let job = submit(&jobs, None);
+        run_next(&jobs);
+        let document = read(&jobs, &job, None).document();
+        assert_eq!(document["status"], "failed");
+        assert_eq!(document["error"]["code"], "RESULT_NAME_REFUSED");
+        assert!(record(root.path(), &job).unwrap().output.is_none());
+        assert!(!root.path().join("jobs").join(&job).join("output").exists());
+    }
+}
+
+#[test]
+fn malformed_result_paths_are_refused_before_a_job_is_queued() {
+    let body = br#"{"model":"model.video","prompt":"x"}"#;
+    for (field, value) in [
+        ("result", "/jobs/{id}/output"),
+        ("result", "/jobs/{id}/{result}/{result}"),
+        ("result", "/jobs/{id}/{result}.mp4"),
+        ("status", "/jobs/current"),
+        ("submit", "/jobs/{result}"),
+        ("cancel", "/jobs/{result}/cancel"),
+        ("result_at", "data.outputs[].name"),
+        ("result_at", ""),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut definition = adapter("submit_poll_fetch");
+        definition["jobs"]["result"] = json!("/jobs/{id}/{result}");
+        definition["jobs"]["result_at"] = json!("data.outputs[0].name");
+        definition["jobs"][field] = json!(value);
+        let jobs = router(0, root.path(), definition, limits());
+        ask(&jobs, RouteMethod::Post, None, false, None, body).refused("ADAPTER_INVALID", 503);
+        assert!(jobs.take_job().is_none());
+    }
+    let root = tempfile::tempdir().unwrap();
+    let mut definition = adapter("submit_poll_fetch");
+    definition["jobs"]["result"] = json!("/jobs/{id}/{result}");
+    let jobs = router(0, root.path(), definition, limits());
+    ask(&jobs, RouteMethod::Post, None, false, None, body).refused("ADAPTER_INVALID", 503);
+}
+
+#[test]
+fn engine_failure_takes_precedence_over_the_missing_result_name() {
+    let engine = engine(&["--job-fails"]);
+    let root = tempfile::tempdir().unwrap();
+    let mut definition = adapter("submit_poll_fetch");
+    definition["jobs"]["result"] = json!("/jobs/{id}/{result}");
+    definition["jobs"]["result_at"] = json!("data.outputs[0].name");
+    let jobs = router(engine.port, root.path(), definition, limits());
+    let job = submit(&jobs, None);
+    run_next(&jobs);
+    assert_eq!(
+        read(&jobs, &job, None).document()["error"]["code"],
+        "ENGINE_FAILED"
+    );
+}
+
+#[test]
 fn a_job_is_its_keys_alone() {
     let engine = engine(&[]);
     let root = tempfile::tempdir().unwrap();

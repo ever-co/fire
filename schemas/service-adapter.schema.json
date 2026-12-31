@@ -131,7 +131,7 @@
   ],
   "$defs": {
     "AdapterJobs": {
-      "description": "How an engine's own jobs are submitted, followed and fetched (spec F11, D-F11-47). Each path\nis the engine's, from its root, and may hold `{id}` — the engine's id of the job — once.",
+      "description": "How an engine's own jobs are submitted, followed and fetched (spec F11, D-F11-47). Each path\nis the engine's, from its root. After submission, paths may use `{id}` once.",
       "type": "object",
       "properties": {
         "cancel": {
@@ -139,6 +139,17 @@
           "type": [
             "string",
             "null"
+          ]
+        },
+        "cancelled_when": {
+          "description": "When the engine reports cancellation, independently of the optional cancel request.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JobCondition"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "done_when": {
@@ -154,12 +165,33 @@
           "type": "string"
         },
         "result": {
-          "description": "Where its result is fetched.",
+          "description": "Where its result is fetched. May include one `{result}` segment with `result_at`.",
           "type": "string"
+        },
+        "result_at": {
+          "description": "Dotted path to a filename in the finished job's status (D-F11-119).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result_param": {
+          "description": "Name of the single query parameter to carry the filename from `result_at`.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "status": {
           "description": "Where its status is asked.",
           "type": "string"
+        },
+        "status_id_at": {
+          "description": "Dotted path to the submitted job's id in every status. Required with `result_param`.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "submit": {
           "description": "Where a job is submitted, with the client's body.",

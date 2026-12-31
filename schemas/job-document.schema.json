@@ -82,7 +82,12 @@
           "const": "UPSTREAM_INVALID"
         },
         {
-          "description": "It was deleted while it ran.",
+          "description": "The completed job did not give a usable output filename.",
+          "type": "string",
+          "const": "RESULT_NAME_REFUSED"
+        },
+        {
+          "description": "The engine reported cancellation or the client deleted a running job.",
           "type": "string",
           "const": "CANCELLED"
         }
@@ -144,7 +149,7 @@
           "const": "failed"
         },
         {
-          "description": "It was deleted while it ran.",
+          "description": "The engine reported cancellation or the client deleted a running job.",
           "type": "string",
           "const": "cancelled"
         }

@@ -241,7 +241,18 @@ A video takes longer than a request should wait, so `POST /v1/videos` is answere
 
 Follow it with `GET /v1/videos/{id}`: its `status` goes from `queued` to `running` to `done`, or to `failed` with an
 `error` that says why (`ENGINE_FAILED`, `JOB_TIMEOUT`, `OUTPUT_TOO_LARGE`, `UPSTREAM_INVALID` when the engine's
-answer is not what its release says, `ENGINE_RESTARTED` when the server stopped while it ran). Once it is `done`, `GET /v1/videos/{id}/content` is the video itself; before, the answer is
+answer is not what its release says, `ENGINE_RESTARTED` when the server stopped while it ran).
+Some engines name the output in the completed job's status. If the name is missing or is not a
+single usable filename, the job fails with `RESULT_NAME_REFUSED`. Fire does not fetch the file.
+If the engine identifies the job in each status reply, its adapter can require a match.
+A missing or different ID then fails the job with `UPSTREAM_INVALID` before Fire fetches anything.
+This check is required when the engine takes the filename as a query parameter.
+Some engines report cancellation separately. When the adapter describes this state,
+Fire reports `cancelled` with error `CANCELLED` and stops polling. The owner can still read
+the job until it expires or is deleted. There is no video to download.
+Use the job ID to read its content. The engine's filename stays private.
+
+Once it is `done`, `GET /v1/videos/{id}/content` is the video itself; before, the answer is
 `409` / `JOB_NOT_DONE` with a `Retry-After`. `DELETE /v1/videos/{id}` stops a job that runs and removes it.
 
 A job is the key's that made it: any other key gets `404` / `JOB_NOT_FOUND`, the same answer as for an id that was

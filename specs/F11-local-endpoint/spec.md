@@ -614,7 +614,7 @@ All in `fire-types`, `endpoint`. A figure nobody stated is absent; it is never n
 | `RequestTiming` | gains `load_wait_ms?` (time a request waited for its model to be loaded), `convert_ms?` (time the media helpers took), `job?` (the job's id) | not waited, not converted, not a job |
 | `JobId` | F01's id, `job_<ULID>` | — |
 | `JobRecord` | `jobs/<job_id>/job.json`: `{ job_id, route, model, slot, key_id?, state, created, updated, finished?, output? { bytes, content_type, sha256 }, error? }`; `state` is `queued`, `running`, `done`, `failed`, `cancelled` | `key_id` absent: the run's own key made it (D-F11-9). `output` absent: nothing was fetched |
-| `JobError` | the closed list a job ends with: `ENGINE_FAILED`, `ENGINE_RESTARTED`, `JOB_TIMEOUT`, `OUTPUT_TOO_LARGE`, `UPSTREAM_INVALID`, `CANCELLED` | — |
+| `JobError` | the closed list a job ends with: `ENGINE_FAILED`, `ENGINE_RESTARTED`, `JOB_TIMEOUT`, `OUTPUT_TOO_LARGE`, `UPSTREAM_INVALID`, `RESULT_NAME_REFUSED`, `CANCELLED` | — |
 | `ResidencyView` | the admin's view of the ledger: per device `{ device, budget_bytes, held_bytes, free_now_bytes? }`, per instance `{ service_id, model, slot, residency, state, claim[], in_flight, last_used?, idle_since? }` | `free_now_bytes` absent: the machine did not say. `last_used` absent: never asked |
 
 `Route`, exactly:
@@ -810,7 +810,7 @@ works as a job — `videos` always, and any route whose adapter says this kind:
    and removes the folder.
 
 - *Which paths and conditions* are the adapter's: `R-F-M6-4` asks for them as data (`jobs { submit, status,
-  result, cancel?, id_at, done_when, failed_when }`, a value at a dotted path compared with a stated value).
+  result, cancel?, id_at, done_when, failed_when, cancelled_when? }`, a value at a dotted path compared with a stated value).
   Without them the kind is `ADAPTER_INVALID`. An engine driven by a **workflow document** — a JSON document of
   the release, the `workflow` member — is submitted that document with the client's fields placed into it at
   the dotted paths `request_map` names, as JSON values; nothing is joined as text.
@@ -1098,8 +1098,8 @@ the media formats accepted, and how a job is followed.
   the validator refuses `strip_unknown_fields` on an adapter whose kind is not `rewrite` (D-F11-43).
 - `R-F-M6-3` An adapter states, per route and helper, which form part a media helper converts.
 - `R-F-M6-4` An adapter of kind `submit_poll_fetch` states `jobs { submit, status, result, cancel?, id_at,
-  done_when, failed_when }`: three paths of the engine, where the engine's job id is in its answer, and the two
-  conditions as a dotted path and a value.
+  done_when, failed_when, cancelled_when? }`: three paths of the engine, where the engine's job id is in its
+  answer, and a dotted path and a value for each condition.
 - `R-F-M6-5` A service of an engine whose server can hold several models is defined so that one start holds one
   model; its adapter says `one_model_per_process` accordingly.
 - `R-F-M6-6` A model entry of a slot other than `text` states its routes' limits that a client must respect —
@@ -1475,8 +1475,11 @@ its thread starts fails `ENGINE_FAILED`.
 
 **D-F11-105 — The exchanges with the engine.** Submit: `POST` at `submit` with the client's content type and the
 body. Status: `GET` at `status`, every `job_poll`, the pause doubling to `job_poll_max`, a wait a `DELETE` wakes;
-`failed_when` is looked at before `done_when`, each comparing the value at its path with a string, a number (as a
-number) or a boolean. Result: `GET` at `result`, its length judged from the header first, streamed into the folder
+Check `failed_when`, then the optional `cancelled_when`, then `done_when`. Each compares the value at its path
+with a string, a number (as a number) or a boolean. When the engine reports cancellation, keep the finished
+record with state `cancelled`, error `CANCELLED` and no output. Never fetch the result or ask the engine to
+cancel again. This condition is independent of the optional `cancel` request path. Adapters without it retain
+their two conditions. Result: `GET` at `result`, its length judged from the header first, streamed into the folder
 and hashed while it is written, cut at `max_job_output_bytes` (`OUTPUT_TOO_LARGE`, the partial file removed).
 Cancel: `POST` at `cancel`, where stated, when a running job is deleted or passes `job_deadline` (`JOB_TIMEOUT`).
 An answer outside 2xx or a connection that fails is `ENGINE_FAILED`; a status answer that is not JSON,
@@ -1588,9 +1591,9 @@ inside them. *Test:* `ws.rs`,
 
 ## 12. The knowledge base's requests — routes and names
 
-The triage of the knowledge base's K11 to K14 is indexed in `specs/README.md`. Three decisions are this
-spec's, all outlined: each is made concrete in its spec before its code, and the two adapter shapes need the
-knowledge base's adapter schema to state them first (F01 D-F01-56).
+The triage of the knowledge base's K11 to K14 is indexed in `specs/README.md`. The two adapter shapes
+need the knowledge base's adapter schema to state them first (F01 D-F01-56). D-F11-119 covers the
+named result. D-F11-118 and D-F11-120 are outlines.
 
 **D-F11-118 — A request's `model` is rewritten to the name the engine's own store knows the model by**
 (`R-K12-4`; changed). For an instance of an adopted engine that serves from a store of its own, the
@@ -1599,10 +1602,24 @@ model's pin (F05 D-F05-38). A request is dispatched by Fire's id as always, and 
 replaced with that name before it is sent; the answer's `model` is replaced back. A model the store does not
 hold under a known digest is not offered through that engine.
 
-**D-F11-119 — A job's result may be fetched by a name its status states** (`R-K12-12`). An adapter's
-`jobs` may state `result_at`: a dotted path into the status answer of a finished job. The value found there
-— one path component of a bounded set of characters, or the job is failed with `RESULT_NAME_REFUSED` — may
-stand in `result` as `{result}`, as `{id}` stands today.
+**D-F11-119 — A job's result may be fetched by a name its status states** (`R-K12-12`). An adapter may
+pair `jobs.result_at`, a dotted path into the completed status answer, with exactly one whole `{result}`
+segment in `jobs.result`. The status path must identify the submitted job with `{id}`. An unpaired
+field or placeholder, a malformed path or a placeholder on the wrong operation is `ADAPTER_INVALID`
+before submission. Existing jobs that fetch by id alone need no new field.
+
+For a result served by a query, pair `result_at` with `result_param` instead of a `{result}`
+segment. The parameter name starts with an ASCII letter and holds up to 64 ASCII letters,
+digits, underscores or hyphens. Append one query parameter with the checked filename as
+its full value. The release supplies a path without a query and the parameter name only.
+This form also requires `status_id_at`, a dotted path to the engine job id in the poll.
+Whenever this field is set, every poll must identify the submitted job. A missing, invalid
+or different id is `UPSTREAM_INVALID` before testing any condition or fetching a result.
+
+Read the name only from the poll that satisfies `done_when`, after checking failure and cancellation. It must be
+a JSON string of 1 to 255 ASCII letters, digits or `-._~`, excluding `.` and `..`. If it is missing or
+refused, fail the job with `RESULT_NAME_REFUSED` without fetching. The name stays in memory and never
+appears in the job record or client response. The usual output size, ownership and digest rules apply.
 
 **D-F11-120 — Reranking through an engine's own route** (`R-K12-15`). The mapped adapter shape
 carries the `rerank` route: the engine's path, the members Fire's request's query and documents are sent as,

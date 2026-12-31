@@ -282,7 +282,8 @@ with one of these.
 | `JOB_TIMEOUT` | The engine had not finished when the job's deadline passed. |
 | `OUTPUT_TOO_LARGE` | The video was larger than a job may keep; what was written of it is removed. |
 | `UPSTREAM_INVALID` | The engine's answer was not in the shape its release says it is. |
-| `CANCELLED` | The job was deleted while it ran. |
+| `RESULT_NAME_REFUSED` | The completed job did not give a usable output filename. Fire did not fetch the file. |
+| `CANCELLED` | The job was cancelled. |
 
 ## Why a model is not serving
 

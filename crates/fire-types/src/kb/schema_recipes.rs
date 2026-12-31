@@ -1035,8 +1035,12 @@ pub(super) const OBJECTS_ELSEWHERE: [ObjectRow; 24] = [
             "result",
             "cancel",
             "id_at",
+            "result_at",
+            "result_param",
+            "status_id_at",
             "done_when",
             "failed_when",
+            "cancelled_when",
         ],
     ),
     (

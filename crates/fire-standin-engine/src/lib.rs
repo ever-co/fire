@@ -53,6 +53,7 @@
 //! | `--image-bytes` | on an image route, answers with the image's own bytes rather than JSON |
 //! | `--serve-at-root` | answers the served routes at the router's own paths too, without the prefix, where no made-up route does; and a made-up route answers a request of its path below the prefix that is not a stream: an engine whose own checks ask what a client of Fire asks |
 //! | `--job-polls N` | a job of [`JOBS_PATH`] says `running` to its first `N` looks, then `done` (default 1) |
+//! | `--job-cancels` | a job says `cancelled` instead of `done` after its running polls |
 //! | `--job-fails` | a job says `failed` when it is looked at |
 //! | `--job-output-bytes N` | a job's result is `N` bytes (default 1,024) |
 //!
@@ -80,7 +81,8 @@
 //!
 //! **Jobs** (spec F11, D-F11-47) are the program's own, at [`JOBS_PATH`]: `POST` makes one and
 //! answers `{"data":{"id":"…"}}`; `GET …/{id}` answers `{"data":{"state":"running"}}` or
-//! `"done"` or `"failed"`; `GET …/{id}/result` answers the output as `video/mp4`, byte `i` being
+//! `"done"` or `"failed"`. Only a done job names its output at `data.outputs[0].name`.
+//! `GET …/{id}/result` or `GET …/{id}/{id}.mp4` answers the output as `video/mp4`, byte `i` being
 //! `i % 251`; `POST …/{id}/cancel` answers `{"cancelled":true}`.
 //!
 //! Two routes answer what is not a completion, for the proofs of engines of other model types
@@ -366,6 +368,7 @@ struct Options {
     image_bytes: bool,
     serve_at_root: bool,
     job_polls: Option<u32>,
+    job_cancels: bool,
     job_fails: bool,
     job_output_bytes: Option<usize>,
     no_usage: bool,
@@ -446,6 +449,7 @@ impl Options {
                 "--image-bytes" => options.image_bytes = true,
                 "--serve-at-root" => options.serve_at_root = true,
                 "--job-polls" => options.job_polls = number(rest.next()),
+                "--job-cancels" => options.job_cancels = true,
                 "--job-fails" => options.job_fails = true,
                 "--job-output-bytes" => options.job_output_bytes = number(rest.next()),
                 "--status" => options.status = number(rest.next()),
@@ -1299,10 +1303,28 @@ fn job(
         );
     }
     let rest = path.strip_prefix(JOBS_PATH).unwrap_or_default();
+    let output = |out: &mut &TcpStream, tag: &[u8]| {
+        let length = serving.options.job_output_bytes.unwrap_or(1024);
+        #[allow(clippy::cast_possible_truncation)]
+        let mut bytes: Vec<u8> = (0..length).map(|i| (i % 251) as u8).collect();
+        for (byte, marker) in bytes.iter_mut().zip(tag) {
+            *byte = *marker;
+        }
+        answer(out, "200 OK", "video/mp4", &bytes)
+    };
     let mut jobs = serving
         .jobs
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
+    // Distinguish same-size downloads from different jobs in the query fixture.
+    if method == "GET"
+        && let Some(id) = rest
+            .strip_prefix("/download?filename=")
+            .and_then(|name| name.strip_suffix(".mp4"))
+        && jobs.contains_key(id)
+    {
+        return output(&mut out, id.as_bytes());
+    }
     match (
         method,
         rest.trim_start_matches('/')
@@ -1323,17 +1345,23 @@ fn job(
                 "failed"
             } else if *asked <= serving.options.job_polls.unwrap_or(1) {
                 "running"
+            } else if serving.options.job_cancels {
+                "cancelled"
             } else {
                 "done"
             };
-            let body = format!(r#"{{"data":{{"state":"{state}","code":1}}}}"#);
+            let outputs = if state == "done" {
+                format!(r#","outputs":[{{"name":"{id}.mp4"}}]"#)
+            } else {
+                String::new()
+            };
+            let body = format!(r#"{{"data":{{"id":"{id}","state":"{state}","code":1{outputs}}}}}"#);
             answer(&mut out, "200 OK", JSON, body.as_bytes())
         }
-        ("GET", [id, "result"]) if jobs.contains_key(*id) => {
-            let length = serving.options.job_output_bytes.unwrap_or(1024);
-            #[allow(clippy::cast_possible_truncation)]
-            let bytes: Vec<u8> = (0..length).map(|i| (i % 251) as u8).collect();
-            answer(&mut out, "200 OK", "video/mp4", &bytes)
+        ("GET", [id, name])
+            if jobs.contains_key(*id) && (*name == "result" || *name == format!("{id}.mp4")) =>
+        {
+            output(&mut out, &[])
         }
         ("POST", [id, "cancel"]) if jobs.contains_key(*id) => {
             answer(&mut out, "200 OK", JSON, br#"{"cancelled":true}"#)
