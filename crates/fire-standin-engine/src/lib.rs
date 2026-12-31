@@ -1279,6 +1279,16 @@ fn find(haystack: &[u8], needle: &[u8], from: usize) -> Option<usize> {
         .map(|found| found + from)
 }
 
+/// The fixture repeats bytes 0 through 250. A job tag overwrites the prefix without
+/// extending a short response, so equal-sized downloads can still be told apart.
+fn job_output(length: usize, tag: &[u8]) -> Vec<u8> {
+    let mut bytes: Vec<u8> = (0..=250).cycle().take(length).collect();
+    for (byte, marker) in bytes.iter_mut().zip(tag) {
+        *byte = *marker;
+    }
+    bytes
+}
+
 /// The program's own jobs (see the module's notes).
 fn job(
     stream: &TcpStream,
@@ -1309,11 +1319,7 @@ fn job(
     let rest = path.strip_prefix(JOBS_PATH).unwrap_or_default();
     let output = |out: &mut &TcpStream, tag: &[u8]| {
         let length = serving.options.job_output_bytes.unwrap_or(1024);
-        #[allow(clippy::cast_possible_truncation)]
-        let mut bytes: Vec<u8> = (0..length).map(|i| (i % 251) as u8).collect();
-        for (byte, marker) in bytes.iter_mut().zip(tag) {
-            *byte = *marker;
-        }
+        let bytes = job_output(length, tag);
         answer(out, "200 OK", "video/mp4", &bytes)
     };
     let mut jobs = serving
@@ -1909,6 +1915,15 @@ fn executable_of(messages: &str) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_job_tag_replaces_only_the_prefix_of_the_requested_output() {
+        assert_eq!(job_output(4, b""), [0, 1, 2, 3]);
+        assert_eq!(job_output(4, b"j2"), [b'j', b'2', 2, 3]);
+        assert_eq!(job_output(1, b"j2"), b"j");
+        assert_eq!(job_output(0, b"j2"), b"");
+        assert_eq!(&job_output(253, b"j2")[250..], [250, 0, 1]);
+    }
 
     #[test]
     fn a_report_survives_any_value() {
