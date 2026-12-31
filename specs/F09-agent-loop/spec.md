@@ -1868,6 +1868,14 @@ port before starting the matrix. HTTP 503 can retry within the startup budget. A
 an unexpected status, an exited child or a timeout stops the run before scoring.
 Servers without a readiness route keep the port check when the option is omitted.
 
+Before committing to a long run, the caller can give `brain_eval` just `--preflight`, `--release` and
+optionally `--scratch` and `--report` (new paths). This runs the same gate over the signed release and
+the checkout named by `FIRE_KB_EVAL_DIR`, with the stand-in and none. It prints the report even on a
+failed gate. Success requires at least one recorded expectation and a passing gate, including every
+release comparison. A failed gate exits 1. Bad arguments, unreadable inputs and other errors exit 2.
+This mode takes no sidecar or recording arguments, starts no model and writes no brain record.
+It cannot establish the equality of the release inputs and the checkout required by D-F09-134.
+
 **D-F09-136 — An evaluation's call deadline is the caller's, and the report says when it is not the call's own.**
 `fire-brain` gives a call 60 s (`DEFAULT_DEADLINE`) and the run passes none of its own. On a development machine
 (a four-core desktop processor of 2012, without AVX2) the fallback brain reads a call of about 3,400 tokens in about
@@ -1959,7 +1967,9 @@ and hostile excerpts unchanged. D-F09-168 still governs the recordings and the f
   names its file `brains/eval/1/<slug>.json`.
 - **A-F09-74** (D-F09-135) `loopback` tests: only `http://127.0.0.1:<port>` is reached, and another host is refused
   before anything is opened; `local` tests: a weight file that is not the pin is refused, a brain that is not local
-  is refused, the entry's weights are the release's.
+  is refused, the entry's weights are the release's. The `brain_eval` example tests cover the separate
+  preflight arguments, missing expectations and protection of an existing report. A preflight with
+  stale expectations must show the mismatched releases and fail.
 - **A-F09-75** (D-F09-137) `failures` tests: the knowledge base's six failures are read; each way a file can break
   the format is refused with its path; the gate reports the brain's failure as injected and the five step failures
   as not injected.

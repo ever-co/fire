@@ -94,6 +94,35 @@ pnpm --filter ever-fire-docs build
 
 After its cross-builds the pipeline also lints the code for one Windows target and one Apple target, which no Linux lint reads. Code you write for Windows or macOS only is held to the same lints there.
 
+### Check a setup brain's evaluation before loading the model
+
+Before spending hours running a local brain, check the signed release against the
+expectations in your knowledge base checkout. In a POSIX shell, run these
+commands from the Fire repository with `FIRE_KB_EVAL_DIR` set to that
+checkout's `eval/` folder.
+
+```sh
+export FIRE_KB_EVAL_DIR="$HOME/fire-kb/eval"
+cargo run --release --locked -p fire-eval --example brain_eval -- \
+  --preflight --release "$HOME/signed-release" --report preflight.txt
+```
+
+Use a release folder with its manifest, signature, archive and trusted public
+keys in `keys/`. The example runs the stand-in and the no-brain control, including
+the gate's failure and injection tests. It prints the results and optionally
+writes a **new** report file. To keep the state, pass `--scratch` with a new
+directory name. The example creates the directory.
+
+Exit 0 means the controls passed and the recorded expectations held. Exit 1
+means the gate failed or had no expectations. If a release number differs,
+inspect the machine table and record the outcomes for the intended release
+before trying again. Exit 2 means the example could not complete the check.
+
+Preflight starts no sidecar and writes no brain record. Before a real run,
+check that the release was built from the same inputs and get the digest
+with `kb gate --print-inputs` over the final checkout. Changes under `eval/`
+affect that digest. See [F09 §19](https://github.com/ever-co/fire/blob/develop/specs/F09-agent-loop/spec.md#19-m8--a-real-brains-record-the-failure-set-and-the-knowledge-bases-new-machines).
+
 ### The end-to-end suite
 
 The checks above test pieces. The end-to-end suite uses Fire as a person does. It has four tiers, and every check is in exactly one:
