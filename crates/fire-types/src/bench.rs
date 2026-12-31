@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use crate::kb::bench::{ResultRow, TestKind};
 use crate::kb::vocab::TrustLevel;
 use crate::measure::LoadSample;
-use crate::{Channel, RunId, ServiceId, Timestamp};
+use crate::{Channel, MachineId, RunId, ServiceId, Timestamp};
 
 /// One benchmark of one instance, as it was measured.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -28,6 +28,10 @@ pub struct BenchRecord {
     /// The record's own id: `rec_` and a fresh identifier. A calibration names the records it
     /// rests on by it.
     pub record_id: String,
+    /// The installation that measured this benchmark, even outside a run. Absent only in
+    /// older records, which belong to the local machine (F20, PAIR-2). Never shared.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub machine_id: Option<MachineId>,
     /// When the benchmark ended.
     pub at: Timestamp,
     /// The run it was measured in. Absent: it was not measured inside a run.
@@ -61,6 +65,14 @@ pub struct BenchRecord {
     /// record written before M7, which is never shared.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kb: Option<RecordKb>,
+}
+
+impl BenchRecord {
+    /// Older records belong to the machine of their state root, without rewriting the line.
+    #[must_use]
+    pub fn is_local_to(&self, machine: MachineId) -> bool {
+        self.machine_id.is_none_or(|id| id == machine)
+    }
 }
 
 /// The knowledge-base release a record was made under.

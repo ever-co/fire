@@ -745,6 +745,8 @@ shape a fifth. They are decided as follows.
 it measured; the signed row is what could be shared. `fire_types::bench::BenchRecord` holds **the signed row
 exactly as the schema defines it when one can be stated**, and beside it the record's own fields:
 
+- `machine_id`: the installation's id, including when `run_id` is absent or no row can be stated.
+  An older record without it belongs to the machine of the state root (F20, PAIR-2).
 - `require`: whether what the profile requires of the machine held — `held`, `not_met`, `unknown` with the
   facts that were not there, or `not_required` — judged by the profile's own predicate over the `load.*`
   facts of the measurement and `power.ac_online`, through the knowledge base's evaluator. No figure for it

@@ -81,7 +81,16 @@ pub fn records(dir: &StateDir) -> Result<Vec<BenchRecord>, StateError> {
 
 /// The queue of `context`'s root.
 pub fn queue(context: &Context<'_>) -> Result<Queue, StateError> {
-    let records = records(context.dir)?;
+    let mut records = records(context.dir)?;
+    // The local sharing decision covers only this installation's measurements. Keep the
+    // original bytes and ordering intact for readers of the history itself.
+    if records.iter().any(|record| record.machine_id.is_some()) {
+        let install = fire_state::inspect(context.dir.root())?.install;
+        records.retain(|record| match &install {
+            Some(local) => record.is_local_to(local.machine_id),
+            None => record.machine_id.is_none(),
+        });
+    }
     let state = receipts::state(context.dir)?;
     let none = super::facts::FixedFacts::default();
     let facts: &dyn ReleaseFacts = context.facts.unwrap_or(&none);

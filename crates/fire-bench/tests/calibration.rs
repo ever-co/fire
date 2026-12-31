@@ -93,6 +93,42 @@ fn record(held: &str, tokens: u64, ms: [u64; 3]) -> BenchRecord {
     .unwrap()
 }
 
+#[test]
+fn a_new_line_from_an_older_standalone_measurement_names_the_local_installation() {
+    use fire_state::{InitOptions, RecordFile, RelPath, StateDir, StateLock, layout};
+    use fire_types::{Channel, InstallScope};
+
+    let temp = tempfile::tempdir().unwrap();
+    let local = fire_state::init(
+        temp.path(),
+        &InitOptions {
+            scope: InstallScope::User,
+            version: "0.0.0-test".to_owned(),
+            channel: Channel::Edge,
+        },
+    )
+    .unwrap()
+    .install
+    .machine_id;
+    let dir = StateDir::new(temp.path());
+    let lock = StateLock::acquire(temp.path(), "test", "0.0.0").unwrap();
+    let old = record("held", 128, [1000; 3]);
+    assert!(old.run_id.is_none());
+    assert!(old.machine_id.is_none());
+    fire_bench::append(&dir, &lock, &old).unwrap();
+    let file = RecordFile::new(&dir, RelPath::new(layout::files::BENCH_RESULTS).unwrap());
+    let (records, _) = file.read::<BenchRecord>().unwrap();
+    assert_eq!(records.len(), 1);
+    assert_eq!(records[0].machine_id, Some(local));
+    assert!(records[0].run_id.is_none());
+    assert!(
+        serde_json::to_value(old)
+            .unwrap()
+            .get("machine_id")
+            .is_none()
+    );
+}
+
 /// The start of the instance, with its private memory as `private` bytes.
 fn report(private: Option<u64>) -> LoadReport {
     let mut process = json!({ "at": "2026-11-14T22:00:00.000Z", "scope": "process",

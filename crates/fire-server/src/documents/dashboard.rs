@@ -120,7 +120,11 @@ pub fn capabilities(view: &ReadView) -> Result<ServedCapabilities, ApiError> {
             let measured = records
                 .iter()
                 .rev()
-                .find(|(_, record)| record.service_id == slot.service_id && record.row.is_some())
+                .find(|(_, record)| {
+                    record.is_local_to(active.machine_id)
+                        && record.service_id == slot.service_id
+                        && record.row.is_some()
+                })
                 .map(|(line, record)| Measured {
                     line: *line,
                     record: record.clone(),

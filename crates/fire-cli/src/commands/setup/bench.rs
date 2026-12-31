@@ -381,6 +381,7 @@ impl Benchmark<'_> {
             None => json!({ "id": spec.model, "artifact": spec.artifact, "sha256": sha256 }),
         };
         Ok(Subject {
+            machine_id: self.job.plan.machine_id,
             run_id: Some(self.job.handle.run_id()),
             service_id: service,
             // The machine in the row's shape, from the machine profile and the class the

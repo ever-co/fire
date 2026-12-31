@@ -330,7 +330,7 @@ fragment, which is never sent to a server: `http://127.0.0.1:3473/#launch=<token
 
 | Path | What it does |
 |---|---|
-| `GET /fire/v1/capabilities` | each model that is set up, in the order of `active.json`: whether it is kept loaded, whether it serves and why not, its context, the plan's estimate of its speed, and its newest benchmark record |
+| `GET /fire/v1/capabilities` | each model that is set up, in the order of `active.json`: whether it is kept loaded, whether it serves and why not, its context, the plan's estimate of its speed, and its newest local benchmark record. Records without a `machine_id` count as local. |
 | `GET /fire/v1/models` | every file the store keeps: its size, what it is, the slots that serve it, and the runs whose undo would remove it. A model file is removed by undoing such a run |
 | `GET /fire/v1/settings` | the settings a person may change here, each with `writable`: `keyless_loopback`, `updates_mode`; and, drawn only, `models_dir` and `cors_origins` |
 | `POST /fire/v1/settings` | changes `keyless_loopback` and/or `updates_mode`; answers the settings as they read then |

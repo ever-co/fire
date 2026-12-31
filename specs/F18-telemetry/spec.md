@@ -176,6 +176,10 @@ knowledge base's result schema (`ever-fire/result@1`, KB design §6.1), taken fr
 machine profile, errors or crash reports, the brain's conversation, anything a person typed. *Reason:* the
 exception covers "anonymous hardware and benchmark results"; the estimator needs exactly the row.
 
+The sharing switch covers measurements made here. A benchmark tagged with another installation's
+`machine_id` is outside the local queue. A legacy record without an id belongs to this machine
+(F20, PAIR-2). Neither the id nor its field name enters a shared row.
+
 **D-F18-10 — The switch: on by default, and nothing leaves before a person has seen it.** `config.json`'s
 `sharing.results` is `true` by default (share by default, with an opt-out; AGENTS.md rule 6). It gains
 `sharing.shown_at` (when the switch was shown to a person, or decided by a flag), `sharing.on_since` (when it was

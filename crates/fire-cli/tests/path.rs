@@ -1257,6 +1257,9 @@ fn e4_the_plan_is_carried_out(fixture: &Fixture) -> String {
     assert_eq!(records.len(), 1);
     let record = &records[0];
     assert_eq!(record["run_id"], json!(run));
+    let install = read_json(&fixture.root.join("fire.json"));
+    assert!(install["machine_id"].is_string());
+    assert_eq!(record["machine_id"], install["machine_id"]);
     assert_eq!(record["profile"], added[0]["outputs"]["profile"]);
     assert_eq!(record["service_id"], added[0]["outputs"]["service_id"]);
     assert_eq!(
@@ -1801,6 +1804,13 @@ fn a_knob_that_makes_a_difference_is_kept_and_published() {
     let records = read_lines(&fixture.root.join("bench").join("results.jsonl"));
     assert_eq!(records.len(), 2);
     assert_eq!(records[1]["record_id"], rows[0]["record_id"]);
+    let install = read_json(&fixture.root.join("fire.json"));
+    assert!(install["machine_id"].is_string());
+    assert!(
+        records
+            .iter()
+            .all(|r| r["machine_id"] == install["machine_id"])
+    );
 
     // The record of the instance is replaced in `TUNE`, as an effect: its undo record before
     // it, which puts back what the record held.

@@ -34,6 +34,17 @@
       "description": "What the machine was doing over the benchmark's own window, whole.",
       "$ref": "#/$defs/LoadSample"
     },
+    "machine_id": {
+      "description": "The installation that measured this benchmark, even outside a run. Absent only in\nolder records, which belong to the local machine (F20, PAIR-2). Never shared.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MachineId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "no_row": {
       "description": "Why no row is stated. Absent when one is.",
       "anyOf": [
@@ -432,6 +443,10 @@
         "window_ms",
         "logical_processors"
       ]
+    },
+    "MachineId": {
+      "type": "string",
+      "pattern": "^mch_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
     },
     "MemoryPool": {
       "description": "The memory a model's weights are held in and read from.",
