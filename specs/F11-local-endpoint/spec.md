@@ -1445,15 +1445,26 @@ the body, the model, its slot (`video`), its instance ready (a cold one is loade
 adapter — and then answered `200` with the job document, `status: queued`, `Fire-Source: router`. The body, with
 the adapter's `request_map` applied where it states one, stays in memory for the job's thread and nowhere else.
 
-**D-F11-100 — The adapter a job runs by.** The release's adapter only: an instance's `api` states no job. Its kind
+**D-F11-100 — The adapter a job runs by.** Only the adapter from the release that registered the instance
+can describe its job. A later adapter might omit a workflow the instance requires. Its kind
 must be `submit_poll_fetch` — a video's engine works as a job (D-F11-47) — and its `jobs` stated, else
 `ADAPTER_INVALID`. Its paths are the engine's own, from its root (no `path_prefix`), with `{id}` replaced by the
 engine's id of the job, read at `id_at` in the submit's answer: a string or a number of the characters a path holds
 as they are (letters, digits, `-._~`), else the job fails `UPSTREAM_INVALID`.
 
-**D-F11-101 — Not built yet.** A `workflow` document is a file of the release this router is not handed:
-`ADAPTER_NOT_BUILT`. A route other than `videos` whose engine works as a job (answered in the request, D-F11-47)
-is `ADAPTER_NOT_BUILT` too: no adapter of the knowledge base's M6 release asks for it.
+**D-F11-101 — A video's workflow comes from its release.** At setup and when serving again, the instance's
+owner resolves the adapter's `workflow` from the verified release of the plan or registration. The router
+receives only that instance's declared document. It never opens a path. A missing file, a different release,
+an invalid JSON object, duplicate members or ambiguous or missing destinations are `ADAPTER_INVALID`
+before a job is created. The document must fit `max_body_bytes`.
+
+For each submit, use a fresh copy. A workflow map fills existing scalar inputs, including indexed ones,
+with the JSON scalar at the source path, keeping its spelling. Omitted inputs keep their release defaults.
+Only the mapped values enter the workflow. A client cannot supply graph nodes, edges or a replacement
+document. A mapped object or array is `FIELD_NOT_SUPPORTED`. Ambiguous input is `BODY_NOT_JSON`.
+The resulting body must also fit `max_body_bytes` (`BODY_TOO_LARGE`). The usual job rewrite of D-F11-99
+still applies when there is no workflow. A route other than `videos` whose engine works as a job (answered
+in the request, D-F11-47) remains `ADAPTER_NOT_BUILT`.
 
 **D-F11-102 — Room.** `max_jobs` counts every job on disk. A submit that would pass it removes the oldest ended
 jobs first; when every job there still runs, it is `QUEUE_FULL` with a `Retry-After`, as is a folder that cannot

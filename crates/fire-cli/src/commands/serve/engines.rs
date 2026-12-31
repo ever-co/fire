@@ -34,13 +34,13 @@ use fire_server::ServedModel;
 use fire_state::{StateDir, StateLock};
 use fire_types::ServiceId;
 use fire_types::endpoint::ActiveConfig;
-use fire_types::ids::KbRef;
 use fire_types::measure::{DeviceFree, ProcessSample};
 use fire_types::service::{
-    AdapterDefinition, DeviceHeld, HeldClaim, HeldMemory, MemoryClaim, ServiceApi, ServiceState,
-    ServiceStatus,
+    DeviceHeld, HeldClaim, HeldMemory, MemoryClaim, ServiceState, ServiceStatus,
 };
 use serde::Serialize;
+
+use crate::commands::backend::Known;
 
 /// How often the thread looks at its instances, and how long a request waits for its answer.
 #[derive(Debug, Clone, Copy)]
@@ -121,19 +121,6 @@ impl Held {
             .as_ref()
             .and_then(|kb| kb.release().ok())
             .map(std::convert::AsRef::as_ref)
-    }
-
-    /// The engine's adapter in the release in use. `None`: the release has none for it, and
-    /// the instance's own `api` is the statement (spec F11, D-F11-13).
-    fn adapter(&self, engine: &KbRef) -> Option<AdapterDefinition> {
-        let entry = self
-            .release()?
-            .adapters()
-            .items
-            .iter()
-            .find(|entry| entry.engine == engine.as_str())?;
-        let object = entry.adapter.clone().into_iter().collect();
-        serde_json::from_value(serde_json::Value::Object(object)).ok()
     }
 }
 
@@ -266,15 +253,6 @@ impl fire_server::Engines for Told {
     }
 }
 
-/// What never changes about an instance once it is registered.
-#[derive(Debug, Clone)]
-struct Known {
-    api: ServiceApi,
-    adapter: Option<AdapterDefinition>,
-    /// Its claim, as its record holds it (spec F11, D-F11-70).
-    claim: Option<MemoryClaim>,
-}
-
 enum Ask {
     /// What is this instance now?
     Lookup(ServiceId, mpsc::SyncSender<Option<Now>>),
@@ -336,6 +314,10 @@ impl Backends for Asking {
             api: known.api.clone(),
             adapter: known.adapter.clone(),
         })
+    }
+
+    fn workflow(&self, service: ServiceId, path: &str) -> Option<Arc<[u8]>> {
+        self.known.get(&service)?.workflow(path)
     }
 
     fn load(&self, service: ServiceId) -> LoadTicket {
@@ -607,11 +589,7 @@ fn own(
             Some(record) => {
                 known.insert(
                     id,
-                    Known {
-                        api: record.spec.api.clone(),
-                        adapter: release.adapter(&record.spec.engine),
-                        claim: record.spec.claim.clone(),
-                    },
+                    Known::new(&record.spec, record.kb_release, release.release()),
                 );
                 if slot.resident {
                     supervisor
@@ -728,6 +706,8 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
     use fire_types::endpoint::ActiveSlot;
+    use fire_types::ids::KbRef;
+    use fire_types::service::ServiceApi;
     use fire_types::{MachineId, RunId, SCHEMA_VERSION, Timestamp};
 
     use super::*;
@@ -824,6 +804,7 @@ mod tests {
             api,
             adapter: None,
             claim: None,
+            document: None,
         };
         let last: Last = Arc::default();
         last.lock().unwrap().now.insert(

@@ -107,10 +107,11 @@ pub(crate) fn configure_claiming(
     if let Some(report) = report {
         env[REPORT_ENV] = json!(report.to_string_lossy());
     }
+    let (slot, api) = slot_and_api(more);
     let spec = serde_json::from_value(json!({
         "definition": "service.standin",
         "engine": ENGINE,
-        "slot": "text",
+        "slot": slot,
         "model": MODEL,
         "artifact": "artifact.standin-model",
         "exec": {
@@ -125,7 +126,7 @@ pub(crate) fn configure_claiming(
         "stop": { "signal": "term", "grace_s": 2 },
         "restart": { "policy": "on-failure", "max_in_10_min": 2 },
         "serve": { "context": 4096, "sequences": 1 },
-        "api": { "adapter": "passthrough", "routes": ["chat", "completions"], "auth": "bearer" },
+        "api": api,
         // A stand-in told to hold a connection to the test reaches it on the loopback address,
         // as its definition would say (spec F10, D-F10-65); otherwise it is kept off the network.
         "network": if more.contains(&"--hold") { json!("loopback") } else { json!(null) }
@@ -149,7 +150,7 @@ pub(crate) fn configure_claiming(
         kb_release: release,
         at: Timestamp::now(),
         slots: vec![ActiveSlot {
-            slot: "text".to_owned(),
+            slot: slot.to_owned(),
             engine: KbRef::from(ENGINE),
             model: KbRef::from(MODEL),
             artifact: KbRef::from("artifact.standin-model"),
@@ -168,4 +169,19 @@ pub(crate) fn configure_claiming(
     )
     .unwrap();
     active
+}
+
+fn slot_and_api(more: &[&str]) -> (&'static str, serde_json::Value) {
+    // The stand-in's job-body assertion is used by the video fixture.
+    if more.contains(&"--expect-job-body") {
+        (
+            "video",
+            json!({ "adapter": "submit_poll_fetch", "routes": ["videos"], "auth": "bearer" }),
+        )
+    } else {
+        (
+            "text",
+            json!({ "adapter": "passthrough", "routes": ["chat", "completions"], "auth": "bearer" }),
+        )
+    }
 }

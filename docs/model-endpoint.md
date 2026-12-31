@@ -233,6 +233,12 @@ not state: no token count, no language, no length it did not give.
 
 ## Video: a job you follow
 
+If the engine uses a workflow, Fire starts each job with a fresh copy from the verified release.
+Send the inputs the model accepts, such as a prompt or seed. Fire fills only the inputs the adapter
+maps. Omitted values keep their defaults. A mapped object or array gets `400` / `FIELD_NOT_SUPPORTED`.
+If the workflow is missing, invalid or from a different release, Fire returns `503` / `ADAPTER_INVALID`
+before it queues a job.
+
 A video takes longer than a request should wait, so `POST /v1/videos` is answered at once with a **job**:
 
 ```json

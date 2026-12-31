@@ -55,6 +55,7 @@
 //! | `--job-polls N` | a job of [`JOBS_PATH`] says `running` to its first `N` looks, then `done` (default 1) |
 //! | `--job-cancels` | a job says `cancelled` instead of `done` after its running polls |
 //! | `--job-fails` | a job says `failed` when it is looked at |
+//! | `--expect-job-body TEXT` | accept a job only when its body matches this test fixture exactly |
 //! | `--job-output-bytes N` | a job's result is `N` bytes (default 1,024) |
 //!
 //! The **served routes** are every `POST` below [`SERVED_PREFIX`] followed by `/v1/`: the paths
@@ -370,6 +371,7 @@ struct Options {
     job_polls: Option<u32>,
     job_cancels: bool,
     job_fails: bool,
+    expect_job_body: Option<String>,
     job_output_bytes: Option<usize>,
     no_usage: bool,
     to_the_bound: bool,
@@ -451,6 +453,7 @@ impl Options {
                 "--job-polls" => options.job_polls = number(rest.next()),
                 "--job-cancels" => options.job_cancels = true,
                 "--job-fails" => options.job_fails = true,
+                "--expect-job-body" => options.expect_job_body = rest.next().cloned(),
                 "--job-output-bytes" => options.job_output_bytes = number(rest.next()),
                 "--status" => options.status = number(rest.next()),
                 "--lifetime-s" => options.lifetime_s = number(rest.next()),
@@ -934,7 +937,7 @@ fn answer(stream: &TcpStream, serving: &Serving<'_>) -> std::io::Result<()> {
         return served(stream, serving, path, &headers, &body, authorised);
     }
     if path.starts_with(JOBS_PATH) {
-        return job(stream, serving, method, path, authorised);
+        return job(stream, serving, method, path, authorised, &body);
     }
     if method == "GET" && path.split('?').next() == Some(SERVED_REALTIME) {
         return realtime(stream, &headers, authorised);
@@ -1283,6 +1286,7 @@ fn job(
     method: &str,
     path: &str,
     authorised: bool,
+    submitted: &[u8],
 ) -> std::io::Result<()> {
     let mut out = stream;
     let answer = |out: &mut &TcpStream, status: &str, kind: &str, body: &[u8]| {
@@ -1333,6 +1337,19 @@ fn job(
             .as_slice(),
     ) {
         ("POST", [""]) => {
+            if serving
+                .options
+                .expect_job_body
+                .as_deref()
+                .is_some_and(|expected| submitted != expected.as_bytes())
+            {
+                return answer(
+                    &mut out,
+                    "400 Bad Request",
+                    JSON,
+                    br#"{"error":"unexpected job body"}"#,
+                );
+            }
             let id = format!("j{}", jobs.len() + 1);
             jobs.insert(id.clone(), 0);
             let body = format!(r#"{{"data":{{"id":"{id}"}}}}"#);

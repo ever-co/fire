@@ -64,6 +64,12 @@ pub trait Backends: Send + Sync {
     /// The instance `service` now. `None`: nothing is registered under that id.
     fn lookup(&self, service: ServiceId) -> Option<Backend>;
 
+    /// The named workflow of this instance, from the same verified release as its
+    /// registration. No filesystem lookup. A declared workflow must be available.
+    fn workflow(&self, _service: ServiceId, _path: &str) -> Option<std::sync::Arc<[u8]>> {
+        None
+    }
+
     /// Starts `service` and answers at once with a ticket that completes when the start has
     /// ended, ready or failed (F10, D-F10-94).
     fn load(&self, _service: ServiceId) -> LoadTicket {

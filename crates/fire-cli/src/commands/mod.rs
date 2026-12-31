@@ -3,6 +3,7 @@
 
 pub(crate) mod attach;
 pub(crate) mod auth;
+mod backend;
 pub(crate) mod brain;
 pub(crate) mod engines;
 pub(crate) mod install;

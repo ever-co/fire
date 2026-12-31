@@ -104,11 +104,17 @@ impl Client {
 }
 
 #[derive(Default)]
-struct Fixed(Mutex<BTreeMap<ServiceId, Backend>>);
+struct Fixed(Mutex<BTreeMap<ServiceId, Backend>>, Option<Arc<[u8]>>);
 
 impl Backends for Fixed {
     fn lookup(&self, service: ServiceId) -> Option<Backend> {
         self.0.lock().unwrap().get(&service).cloned()
+    }
+
+    fn workflow(&self, service: ServiceId, path: &str) -> Option<Arc<[u8]>> {
+        assert!(self.0.lock().unwrap().contains_key(&service));
+        assert_eq!(path, WORKFLOW);
+        self.1.clone()
     }
 }
 
@@ -139,6 +145,16 @@ fn limits() -> Limits {
 
 /// A router over one video model whose engine works as a job, keeping its jobs under `root`.
 fn router(port: u16, root: &Path, adapter: Value, limits: Limits) -> Router {
+    with_document(port, root, adapter, limits, None)
+}
+
+fn with_document(
+    port: u16,
+    root: &Path,
+    adapter: Value,
+    limits: Limits,
+    document: Option<&[u8]>,
+) -> Router {
     let kind = adapter["kind"].clone();
     let backend = Backend {
         state: BackendState::Ready,
@@ -153,7 +169,7 @@ fn router(port: u16, root: &Path, adapter: Value, limits: Limits) -> Router {
         adapter: Some(serde_json::from_value(adapter).unwrap()),
     };
     let service = ServiceId::generate();
-    let backends = Fixed::default();
+    let backends = Fixed(Mutex::default(), document.map(Arc::from));
     backends.0.lock().unwrap().insert(service, backend);
     let active = ActiveConfig {
         schema_version: SCHEMA_VERSION,
@@ -231,6 +247,90 @@ fn run_next(router: &Router) {
 fn record(root: &Path, job: &str) -> Option<JobRecord> {
     let text = std::fs::read(root.join("jobs").join(job).join("job.json")).ok()?;
     Some(serde_json::from_slice(&text).unwrap())
+}
+
+const WORKFLOW: &str = "files/engines/standin/workflows/video.json";
+const GRAPH: &[u8] = br#"{"graph":{"4":{"fixed":"keep","inputs":["default",3,true]}}}"#;
+
+fn workflow() -> Value {
+    let mut definition = adapter("submit_poll_fetch");
+    definition["workflow"] = json!(WORKFLOW);
+    definition["request_map"] = json!({
+        "prompt": "graph.4.inputs[0]",
+        "options[0].seconds": "graph.4.inputs[1]",
+        "flag": "graph.4.inputs[2]"
+    });
+    definition
+}
+
+#[test]
+fn workflow_submits_only_the_releases_graph_and_exact_mapped_values() {
+    let expected =
+        r#"{"graph":{"4":{"fixed":"keep","inputs":["a \"quoted\" fox",9007199254740993,false]}}}"#;
+    let engine = engine(&["--expect-job-body", expected]);
+    let root = tempfile::tempdir().unwrap();
+    let jobs = with_document(engine.port, root.path(), workflow(), limits(), Some(GRAPH));
+    let body = br#"{"model":"model.video","graph":{"extra":"ignore"},"prompt":"a \"quoted\" fox","flag":false,"options":[{"seconds":9007199254740993}]}"#;
+    let client = ask(&jobs, RouteMethod::Post, None, false, None, body);
+    assert_eq!(client.status, Some(200));
+    let job = client.document()["id"].as_str().unwrap().to_owned();
+    run_next(&jobs);
+    assert_eq!(read(&jobs, &job, None).document()["status"], "done");
+    let text =
+        std::fs::read_to_string(root.path().join("jobs").join(job).join("job.json")).unwrap();
+    assert!(!text.contains("quoted") && !text.contains("graph"));
+}
+
+#[test]
+fn workflow_must_resolve_before_a_job_is_queued() {
+    let root = tempfile::tempdir().unwrap();
+    let body = br#"{"model":"model.video","prompt":"x"}"#;
+    for document in [
+        None,
+        Some(b"broken".as_slice()),
+        Some(b"[]"),
+        Some(b"{}"),
+        Some(br#"{"graph":{},"graph":{"4":{"inputs":[1,2,3]}}}"#),
+    ] {
+        let jobs = with_document(9, root.path(), workflow(), limits(), document);
+        ask(&jobs, RouteMethod::Post, None, false, None, body).refused("ADAPTER_INVALID", 503);
+        assert!(jobs.take_job().is_none());
+    }
+    let mut collision = workflow();
+    collision["request_map"]["flag"] = json!("graph.4.inputs[0]");
+    let jobs = with_document(9, root.path(), collision, limits(), Some(GRAPH));
+    ask(&jobs, RouteMethod::Post, None, false, None, body).refused("ADAPTER_INVALID", 503);
+    assert!(jobs.take_job().is_none());
+}
+
+#[test]
+fn workflow_does_not_accept_a_client_graph_or_ambiguous_values() {
+    let root = tempfile::tempdir().unwrap();
+    let jobs = with_document(9, root.path(), workflow(), limits(), Some(GRAPH));
+    for input in [r#"{"nodes":[1]}"#, r#"["next",0]"#] {
+        let body = format!(r#"{{"model":"model.video","prompt":{input}}}"#);
+        ask(&jobs, RouteMethod::Post, None, false, None, body.as_bytes())
+            .refused("FIELD_NOT_SUPPORTED", 400);
+    }
+    let duplicate = br#"{"model":"model.video","prompt":"one","pro\u006dpt":"two"}"#;
+    ask(&jobs, RouteMethod::Post, None, false, None, duplicate).refused("BODY_NOT_JSON", 400);
+    assert!(jobs.take_job().is_none());
+}
+
+#[test]
+fn workflow_checks_the_template_and_the_filled_body_against_the_limit() {
+    let root = tempfile::tempdir().unwrap();
+    let body = br#"{"model":"model.video","prompt":"too long"}"#;
+    let mut tight = limits();
+    tight.max_body_bytes = GRAPH.len() as u64 - 1;
+    let jobs = with_document(9, root.path(), workflow(), tight, Some(GRAPH));
+    ask(&jobs, RouteMethod::Post, None, false, None, body).refused("ADAPTER_INVALID", 503);
+    assert!(jobs.take_job().is_none());
+    let mut tight = limits();
+    tight.max_body_bytes = GRAPH.len() as u64;
+    let jobs = with_document(9, root.path(), workflow(), tight, Some(GRAPH));
+    ask(&jobs, RouteMethod::Post, None, false, None, body).refused("BODY_TOO_LARGE", 413);
+    assert!(jobs.take_job().is_none());
 }
 
 #[test]
