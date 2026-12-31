@@ -273,6 +273,12 @@ It prints, per finding, the commit, the path and which check and which line of a
 text. It runs over both repositories (`ever-co/fire` and `ever-co/fire-kb`). RC-9 and RC-10 run the same checks over
 the commits since the previous release.
 
+For both word lists, the caller sends complete UTF-8 lines to `kb naming-check`. A long line stays
+in one request, and the next line retains its original line number. Each request must finish writing
+and return either the checker's clean report with exit code 0 or a nonempty set of in-range finding
+lines with exit code 1. An incomplete exchange or any other reply fails the check. Diagnostics must
+not reproduce the checker's output.
+
 **D-F20-17 — The third-party notices are generated and shipped.**
 `cargo xtask notices` writes `THIRD-PARTY-NOTICES.txt` at the root from two sources: the resolved dependency graph
 of the shipped programs (`fire`, `fire-helper`; `cargo metadata --locked`, normal dependencies only) — for each

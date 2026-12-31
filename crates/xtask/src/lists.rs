@@ -5,7 +5,7 @@
 //! and prints the line of each hit — never what matched. Neither list is ever read, printed or
 //! copied here: only its path is handed to the checker.
 
-use std::io::{Read, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -22,7 +22,7 @@ pub(crate) struct Checker {
     list: PathBuf,
 }
 
-/// The most text handed to the checker in one run; a longer text is cut at line ends.
+/// Target request size. A single longer line stays together.
 const CHUNK_BYTES: usize = 16 * 1024 * 1024;
 
 impl Checker {
@@ -33,7 +33,7 @@ impl Checker {
         }
     }
 
-    fn run(&self, text: &str) -> Result<Vec<usize>, String> {
+    fn run(&self, text: &str, line_count: usize) -> Result<Vec<usize>, String> {
         let mut child = Command::new(&self.program)
             .arg("naming-check")
             .arg("--denylist")
@@ -41,45 +41,59 @@ impl Checker {
             .arg("-")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
+            // Only the checker's structured stdout is part of the report.
+            .stderr(Stdio::null())
             .spawn()
             .map_err(|error| {
                 format!("cannot run the checker {}: {error}", self.program.display())
             })?;
         let mut stdin = child.stdin.take().ok_or("the checker has no input")?;
-        let owned = text.to_owned();
-        let writer = std::thread::spawn(move || stdin.write_all(owned.as_bytes()));
-        let mut said = String::new();
-        if let Some(mut stdout) = child.stdout.take() {
-            stdout
-                .read_to_string(&mut said)
-                .map_err(|error| format!("cannot read the checker's answer: {error}"))?;
-        }
-        let mut complained = String::new();
-        if let Some(mut stderr) = child.stderr.take() {
-            let _ = stderr.read_to_string(&mut complained);
-        }
-        let status = child
-            .wait()
-            .map_err(|error| format!("the checker did not end: {error}"))?;
-        let _ = writer.join();
-        // 0: nothing found; 1: findings. Anything else is the checker failing — its own
-        // message names the list's line, never an entry, so its first line can be shown.
-        if !matches!(status.code(), Some(0 | 1)) {
-            let first = complained.lines().next().unwrap_or("no message");
-            return Err(format!("the checker failed: {first}"));
-        }
-        Ok(parse(&said))
+        // Drain the reply while writing. An early exit must not count as a complete check.
+        let (output, written) = std::thread::scope(|scope| {
+            let writer = scope.spawn(move || stdin.write_all(text.as_bytes()));
+            (child.wait_with_output(), writer.join())
+        });
+        let output =
+            output.map_err(|error| format!("cannot read the checker's answer: {error}"))?;
+        written
+            .map_err(|_| "the checker input thread stopped")?
+            .map_err(|error| format!("cannot send all input to the checker: {error}"))?;
+        let reply = std::str::from_utf8(&output.stdout)
+            .map_err(|_| "the checker returned invalid UTF-8")?;
+        parse(output.status.code(), reply, line_count)
     }
 }
 
-/// The lines of the checker's answer for its standard input: `-:<line>: <code>`.
-fn parse(said: &str) -> Vec<usize> {
-    said.lines()
-        .filter_map(|line| line.strip_prefix("-:"))
-        .filter_map(|rest| rest.split_once(':'))
-        .filter_map(|(number, _)| number.trim().parse().ok())
-        .collect()
+/// Match the exit code to the entire stdin report. Never echo an unexpected reply.
+fn parse(code: Option<i32>, reply: &str, line_count: usize) -> Result<Vec<usize>, String> {
+    const CLEAN: &str = "naming check: no deny-listed term found";
+    match code {
+        Some(0) if reply.lines().eq([CLEAN]) => Ok(Vec::new()),
+        Some(1) if !reply.is_empty() => reply
+            .lines()
+            .map(|line| {
+                line.strip_prefix("-:")
+                    .and_then(|hit| hit.strip_suffix(": C09_NAMING"))
+                    .and_then(|number| number.parse::<usize>().ok())
+                    .filter(|number| (1..=line_count).contains(number))
+                    .ok_or_else(|| "invalid finding from kb naming-check".to_owned())
+            })
+            .collect(),
+        Some(0 | 1) => Err("inconsistent or empty kb naming-check report".to_owned()),
+        _ => Err("kb naming-check failed. Check the program and list".to_owned()),
+    }
+}
+
+/// Split only at line ends, even when the byte limit falls inside a UTF-8 character.
+fn split_chunk(text: &str, limit: usize) -> (&str, &str) {
+    if text.len() <= limit {
+        return (text, "");
+    }
+    let end = text[..text.floor_char_boundary(limit)]
+        .rfind('\n')
+        .or_else(|| text.find('\n'))
+        .map_or(text.len(), |at| at + 1);
+    text.split_at(end)
 }
 
 impl ListCheck for Checker {
@@ -88,16 +102,14 @@ impl ListCheck for Checker {
         let mut offset = 0;
         let mut rest = text;
         while !rest.is_empty() {
-            let cut = if rest.len() <= CHUNK_BYTES {
-                rest.len()
-            } else {
-                rest[..CHUNK_BYTES]
-                    .rfind('\n')
-                    .map_or(rest.len(), |at| at + 1)
-            };
-            let (chunk, after) = rest.split_at(cut);
-            found.extend(self.run(chunk)?.into_iter().map(|line| line + offset));
-            offset += chunk.lines().count();
+            let (chunk, after) = split_chunk(rest, CHUNK_BYTES);
+            let line_count = chunk.lines().count();
+            found.extend(
+                self.run(chunk, line_count)?
+                    .into_iter()
+                    .map(|line| line + offset),
+            );
+            offset += line_count;
             rest = after;
         }
         Ok(found)
@@ -171,13 +183,45 @@ pub(crate) mod tests {
     #[test]
     fn reads_the_checkers_answer_by_line_only() {
         assert_eq!(
-            parse("-:3: C09_NAMING\n-:17: C09_NAMING\nnaming check: no deny-listed term found\n"),
-            [3, 17]
+            parse(Some(1), "-:3: C09_NAMING\r\n-:17: C09_NAMING\r\n", 17),
+            Ok(vec![3, 17])
         );
         assert_eq!(
-            parse("naming check: no deny-listed term found\n"),
-            Vec::<usize>::new()
+            parse(Some(0), "naming check: no deny-listed term found\n", 1),
+            Ok(Vec::new())
         );
+    }
+
+    #[test]
+    fn incomplete_or_conflicting_reports_fail_without_echoing_text() {
+        for (code, reply) in [
+            (0, ""),
+            (1, ""),
+            (0, "-:1: C09_NAMING\n"),
+            (1, "naming check: no deny-listed term found\n"),
+            (1, "-:0: C09_NAMING\n"),
+            (1, "-:3: C09_NAMING\n"),
+            (1, "-:1: C09_NAMING\n-:2: other\n"),
+            (
+                1,
+                "-:1: C09_NAMING\nnaming check: no deny-listed term found\n",
+            ),
+            (1, "sample reply\n"),
+            (2, "sample reply\n"),
+        ] {
+            let Err(message) = parse(Some(code), reply, 2) else {
+                panic!("unexpected success for exit code {code}");
+            };
+            assert!(!message.contains("sample reply"));
+        }
+    }
+
+    #[test]
+    fn chunks_keep_whole_lines_when_the_byte_limit_splits_a_character() {
+        assert_eq!(split_chunk("a\né\nb", 3), ("a\n", "é\nb"));
+        assert_eq!(split_chunk("éé\nb\nc", 3), ("éé\n", "b\nc"));
+        assert_eq!(split_chunk("éé", 3), ("éé", ""));
+        assert_eq!(split_chunk("ab\r\nc", 4), ("ab\r\n", "c"));
     }
 
     #[test]
