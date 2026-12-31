@@ -22,7 +22,7 @@ workspace = true
 default = []
 # The executor: the order of an effect, undo, resume, and every kind but the ones that need
 # a supervised service. It writes under the state root, fetches through the store, reads the
-# four archive formats the knowledge base pins, and starts a program through the launcher.
+# archive formats the knowledge base pins, and starts a program through the launcher.
 exec = [
   "dep:crc32fast",
   "dep:fire-engines",
@@ -32,6 +32,7 @@ exec = [
   "dep:flate2",
   "dep:lzma-rust2",
   "dep:ruzstd",
+  "dep:sevenz-rust2",
   "dep:sha2",
   "dep:tar",
 ]
@@ -56,6 +57,7 @@ fire-store = { workspace = true, optional = true, features = ["store"] }
 flate2 = { workspace = true, optional = true }
 lzma-rust2 = { workspace = true, optional = true }
 ruzstd = { workspace = true, optional = true }
+sevenz-rust2 = { workspace = true, optional = true }
 sha2 = { workspace = true, optional = true }
 tar = { workspace = true, optional = true }
 
@@ -78,5 +80,6 @@ fire-store = { workspace = true, features = ["store"] }
 flate2 = { workspace = true }
 # The tests make `tar.xz` archives with the same crate's encoder.
 lzma-rust2 = { workspace = true, features = ["encoder"] }
+sevenz-rust2 = { workspace = true, features = ["compress"] }
 tar = { workspace = true }
 tempfile = { workspace = true }

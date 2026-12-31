@@ -74,6 +74,7 @@ the parts listed in crates/xtask/src/notices.rs. Do not edit it by hand: `cargo 
 - linux-raw-sys 0.12.1: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT; texts L55, L6, L56, L3
 - log 0.4.35: MIT OR Apache-2.0; texts L6, L8
 - lzma-rust2 0.25.0: Apache-2.0; texts L22
+- lzma-rust2 0.27.0: Apache-2.0; texts L22
 - memchr 2.8.3: Unlicense OR MIT; texts L15, L16, L17
 - miniz_oxide 0.8.9: MIT OR Zlib OR Apache-2.0; texts L57, L39, L58, L59
 - miniz_oxide 0.9.1: MIT OR Zlib OR Apache-2.0; texts L57, L39, L58, L59
@@ -113,6 +114,7 @@ the parts listed in crates/xtask/src/notices.rs. Do not edit it by hand: `cargo 
 - serde_derive 1.0.230: MIT OR Apache-2.0; texts L34, L3
 - serde_derive_internals 0.30.0: MIT OR Apache-2.0; texts L34, L3
 - serde_json 1.0.157: MIT OR Apache-2.0; texts L34, L3
+- sevenz-rust2 0.30.0: Apache-2.0; texts L22
 - sha2 0.11.1: MIT OR Apache-2.0; texts L9, L91
 - signature 3.0.0: Apache-2.0 OR MIT; texts L9, L36
 - simd-adler32 0.3.10: MIT; texts L92

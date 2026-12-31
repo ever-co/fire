@@ -54,7 +54,7 @@ The second column is the exit code a code ends the command with when it stops a 
 | `DIGEST_MISMATCH` | 23 | What arrived is not the content the release pins. |
 | `HOST_NOT_ALLOWED` | 23 | The download's host is not one the release allows. |
 | `REDIRECT_NOT_ALLOWED` | 23 | The download was sent on to a host the release does not allow. |
-| `UNPACK_REFUSED` | 23 | The archive holds an entry Fire does not unpack. |
+| `UNPACK_REFUSED` | 23 | Fire could not read the archive, an entry is unsupported or the archive exceeds the setup limits. For `7z`, use unencrypted Copy, LZMA or LZMA2 data with at most one x86 or ARM64 branch filter. |
 | `MANIFEST_MISMATCH` | 23 | The program on disk is not the one that was unpacked. |
 | `FORMAT_NOT_STATED` | 23 | The release does not state what kind of archive the file is. |
 | `RELEASE_NOT_VERIFIED` | 23 | The helper could not verify the knowledge base the action comes from. |

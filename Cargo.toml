@@ -162,6 +162,9 @@ crc32fast = "1.5"
 # knowledge-base client already uses. An xz stream is read by `lzma-rust2` (Apache-2.0) with its
 # speed-ups off: the crate then forbids unsafe code. Its encoder is turned on by tests alone.
 lzma-rust2 = { version = "0.25", default-features = false, features = ["std", "xz"] }
+# D-F04-179. No filesystem extraction helpers, optional codecs or encryption. This
+# reader enables optimizations on its own LZMA dependency. Keep the XZ reader separate.
+sevenz-rust2 = { version = "0.30.0", default-features = false }
 
 # ── the machine probe (spec F02, D-F02-28) ───────────────────────────────────
 # Each of these is permissive and needs no vendor development kit, no platform framework and no C

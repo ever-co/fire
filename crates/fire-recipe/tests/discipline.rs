@@ -379,11 +379,16 @@ fn sources_hold_no_engine_model_or_option() {
             );
         }
         // No number that could read as a judgement about a machine. The bounds of the
-        // mechanism are one value, `Limits`, in one module; everywhere else a number of two
-        // digits or more has no business in the code. Two more files hold numbers, and none
-        // of them is a decision: the sizes and offsets of an archive format's fixed records,
-        // and the unit a decoder's memory bound is given in.
-        if ["src/effects.rs", "src/exec/zip.rs", "src/exec/streams.rs"].contains(&name.as_str()) {
+        // mechanism are one value, `Limits`, in one module. The archive readers also name
+        // fixed format fields, file attribute bits and the units of decoder memory limits.
+        if [
+            "src/effects.rs",
+            "src/exec/zip.rs",
+            "src/exec/streams.rs",
+            "src/exec/unpack/seven.rs",
+        ]
+        .contains(&name.as_str())
+        {
             continue;
         }
         let mut previous = ' ';
@@ -440,7 +445,7 @@ fn without_exec_the_manifest_links_no_launcher() {
     // Everything the model half links. Anything more is a decision, and is made here.
     assert_eq!(always, ["fire-kb", "fire-types", "serde", "serde_json"]);
     // Everything the executor adds, and each of it only through the feature: the state root,
-    // the store, a digest, what reads the four archive formats, and the launcher a `run` step's
+    // the store, a digest, what reads the archive formats, and the launcher a `run` step's
     // program is started by. No supervisor and no server is among them in this build; the day
     // one is, this test is taught its name. The program the tests start in place of an engine
     // is no dependency at all: it is named under the tests' own table and nowhere else.
@@ -460,6 +465,7 @@ fn without_exec_the_manifest_links_no_launcher() {
             "flate2",
             "lzma-rust2",
             "ruzstd",
+            "sevenz-rust2",
             "sha2",
             "tar"
         ]
