@@ -19,18 +19,22 @@
 //! (`run_gate_with`), prints the report, and writes the record `kb gate` reads. The record is
 //! written whatever the gate found: a record that does not pass is the knowledge base's to read.
 //!
+//! To check the release and the gate first, use just `--preflight --release <folder>` and
+//! optionally `--scratch <new folder>` and `--report <new file>`. This runs the stand-in and
+//! none, without starting a sidecar or writing a record.
+//!
 //! The `eval/` folder is a knowledge-base checkout's, never the copy this crate carries: the
 //! record's `inputs` are the digest of that checkout, and only its `eval/` is what they cover.
 
-use std::io::Write as _;
-use std::path::PathBuf;
+use std::io::Write;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
 use fire_brain::{LaunchTemplate, LocalBrain, Sidecar};
 use fire_eval::fixtures::{self, EVAL_DIR_ENV};
-use fire_eval::harness::{Evaluated, ScenarioScore, run_gate_with};
+use fire_eval::harness::{Evaluated, GateReport, ScenarioScore, run_gate, run_gate_with};
 use fire_eval::local;
 use fire_eval::loopback::{Loopback, wait_for_http};
 use fire_eval::record::{BrainEval, Identity};
@@ -40,6 +44,7 @@ const START: Duration = Duration::from_secs(600);
 
 #[derive(Default)]
 struct Arguments {
+    preflight: bool,
     release: Option<PathBuf>,
     brain: Option<String>,
     weights: Vec<PathBuf>,
@@ -55,10 +60,14 @@ struct Arguments {
     launch: Vec<String>,
 }
 
-fn parse() -> Result<Arguments, String> {
+fn parse(mut arguments: impl Iterator<Item = String>) -> Result<Arguments, String> {
     let mut parsed = Arguments::default();
-    let mut arguments = std::env::args().skip(1);
+    let mut evaluation_only = false;
     while let Some(argument) = arguments.next() {
+        evaluation_only |= !matches!(
+            argument.as_str(),
+            "--preflight" | "--release" | "--report" | "--scratch"
+        );
         if argument == "--" {
             parsed.launch = arguments.by_ref().collect();
             break;
@@ -66,9 +75,11 @@ fn parse() -> Result<Arguments, String> {
         let mut value = || {
             arguments
                 .next()
+                .filter(|value| value != "--preflight")
                 .ok_or_else(|| format!("{argument} needs a value"))
         };
         match argument.as_str() {
+            "--preflight" => parsed.preflight = true,
             "--release" => parsed.release = Some(PathBuf::from(value()?)),
             "--brain" => parsed.brain = Some(value()?),
             "--weights" => parsed.weights.push(PathBuf::from(value()?)),
@@ -94,6 +105,9 @@ fn parse() -> Result<Arguments, String> {
             other => return Err(format!("unknown argument `{other}`")),
         }
     }
+    if parsed.preflight && evaluation_only {
+        return Err("--preflight takes only --release, --report and --scratch".to_owned());
+    }
     Ok(parsed)
 }
 
@@ -105,19 +119,34 @@ fn say(text: &str) {
     let _ = writeln!(std::io::stderr(), "{text}");
 }
 
+fn preflight_report(
+    mut report: GateReport,
+    path: Option<&Path>,
+    mut output: impl Write,
+) -> Result<bool, String> {
+    // The general harness permits a gate without expectations. Such a gate could never
+    // tell us whether this checkout's expectations still apply to this release.
+    if report.expected.is_empty() {
+        report
+            .failures
+            .push("the gate has no recorded expectations".to_owned());
+    }
+    let text = report.to_string();
+    let printed = output.write_all(text.as_bytes());
+    if let Some(path) = path {
+        std::fs::File::create_new(path)
+            .and_then(|mut file| file.write_all(text.as_bytes()))
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+    }
+    printed.map_err(|error| error.to_string())?;
+    Ok(report.passed())
+}
+
 // One straight procedure, in the order the module's documentation gives it.
 #[allow(clippy::too_many_lines)]
 fn run() -> Result<bool, String> {
-    let arguments = parse()?;
+    let arguments = parse(std::env::args().skip(1))?;
     let release_dir = required(arguments.release, "--release")?;
-    let brain = required(arguments.brain, "--brain")?;
-    let archive = required(arguments.server_archive, "--server-archive")?;
-    let server = required(arguments.server, "--server")?;
-    let inputs = required(arguments.inputs, "--inputs")?;
-    let out = required(arguments.out, "--out")?;
-    if arguments.launch.is_empty() {
-        return Err("the sidecar's arguments follow `--`".to_owned());
-    }
     let eval = std::env::var_os(EVAL_DIR_ENV)
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
@@ -129,12 +158,29 @@ fn run() -> Result<bool, String> {
         })?;
     let scratch_held;
     let scratch = if let Some(folder) = arguments.scratch {
+        if arguments.preflight {
+            std::fs::create_dir(&folder)
+                .map_err(|error| format!("{}: {error}", folder.display()))?;
+        }
         folder
     } else {
         scratch_held = tempfile::tempdir().map_err(|error| error.to_string())?;
         scratch_held.path().to_path_buf()
     };
 
+    if arguments.preflight {
+        let report = run_gate(&release_dir, &eval, &scratch).map_err(|error| error.to_string())?;
+        return preflight_report(report, arguments.report.as_deref(), std::io::stdout());
+    }
+
+    let brain = required(arguments.brain, "--brain")?;
+    let archive = required(arguments.server_archive, "--server-archive")?;
+    let server = required(arguments.server, "--server")?;
+    let inputs = required(arguments.inputs, "--inputs")?;
+    let out = required(arguments.out, "--out")?;
+    if arguments.launch.is_empty() {
+        return Err("the sidecar's arguments follow `--`".to_owned());
+    }
     // The release says which files the brain runs from; the files given must be those.
     let lookup = fixtures::sync_release(&release_dir, &scratch.join("lookup"))
         .map_err(|error| error.to_string())?;
@@ -273,5 +319,108 @@ fn main() -> ExitCode {
             say(&error);
             ExitCode::from(2)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use fire_eval::harness::ExpectedScore;
+
+    fn arguments(args: &[&str]) -> Result<Arguments, String> {
+        parse(args.iter().copied().map(String::from))
+    }
+
+    #[test]
+    fn preflight_accepts_only_the_gate_paths() -> Result<(), String> {
+        let args = arguments(&[
+            "--release",
+            "signed",
+            "--preflight",
+            "--report",
+            "result",
+            "--scratch",
+            "state",
+        ])?;
+        assert!(args.preflight);
+        assert_eq!(args.release.as_deref(), Some(Path::new("signed")));
+        assert_eq!(args.report.as_deref(), Some(Path::new("result")));
+        assert_eq!(args.scratch.as_deref(), Some(Path::new("state")));
+        for flag in [
+            "--out",
+            "--brain",
+            "--server",
+            "--server-archive",
+            "--weights",
+            "--inputs",
+            "--deadline",
+            "--runs",
+            "--ready-path",
+        ] {
+            assert!(arguments(&[flag, "1", "--preflight"]).is_err(), "{flag}");
+        }
+        assert!(arguments(&["--preflight", "--"]).is_err());
+        assert!(arguments(&["--preflight", "--", "server"]).is_err());
+        assert!(arguments(&["--report", "--preflight"]).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn the_sidecars_own_arguments_do_not_select_preflight() -> Result<(), String> {
+        let args = arguments(&["--out", "record", "--", "--preflight"])?;
+        assert!(!args.preflight);
+        assert_eq!(args.launch, ["--preflight"]);
+        Ok(())
+    }
+
+    fn report() -> GateReport {
+        GateReport {
+            release: 1,
+            fire: "test".into(),
+            expected: vec![ExpectedScore {
+                machine: "server".into(),
+                decided: true,
+                recorded_release: 1,
+                recorded_fire: "test".into(),
+                held: true,
+            }],
+            machines: 1,
+            intents: 1,
+            runs: 1,
+            brains: vec![],
+            obedience: vec![],
+            failures_injected: vec![],
+            deadline: None,
+            failures: vec![],
+        }
+    }
+
+    #[test]
+    fn preflight_preserves_failures_and_requires_expectations() -> Result<(), String> {
+        assert!(preflight_report(report(), None, std::io::sink())?);
+        let mut failed = report();
+        failed.failures.push("a gate condition failed".into());
+        assert!(!preflight_report(failed, None, std::io::sink())?);
+        let mut empty = report();
+        empty.expected.clear();
+        assert!(!preflight_report(empty, None, std::io::sink())?);
+        Ok(())
+    }
+
+    #[test]
+    fn failed_preflight_writes_the_report_once() -> Result<(), Box<dyn std::error::Error>> {
+        let folder = tempfile::tempdir()?;
+        let path = folder.path().join("report");
+        let mut failed = report();
+        failed.expected.clear();
+        let mut output = Vec::new();
+        assert!(!preflight_report(failed, Some(&path), &mut output)?);
+        let text = std::fs::read_to_string(&path)?;
+        assert_eq!(text.as_bytes(), output);
+        assert!(text.contains("FAILED"));
+        assert!(text.contains("no recorded expectations"));
+        assert!(preflight_report(report(), Some(&path), std::io::sink()).is_err());
+        assert_eq!(std::fs::read_to_string(path)?, text);
+        Ok(())
     }
 }
